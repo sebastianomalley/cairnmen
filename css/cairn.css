@@ -1,0 +1,57 @@
+/* Cairn: same family as Everything Is Already All Right, earthier palette */
+.cairn { --terra: #5E6B4C; --gold: #D9CBB4; --ink: #262823; --muted: #5C5F55; --plum: #3D4237; --rule: rgba(38,40,35,.16); background: #EEE8DC var(--grain); color: var(--ink); }
+.cairn h1 em, .cairn h2 em { color: #6E7B57; }
+.cairn .eyebrow { color: #6E7B57; }
+.cairn .head { background: #EEE8DC; }
+.cairn .nav a:not(.btn)::after { background: #5E6B4C; }
+.cairn .btn { background: #262823; border-color: #262823; }
+.cairn .btn:hover { background: #3D4237; border-color: #3D4237; }
+.cairn .btn-stone { background: #D9CBB4; color: #262823; border-color: #D9CBB4; }
+.cairn .btn-stone:hover { background: #E6DCC9; border-color: #E6DCC9; }
+.cairn .btn-line { background: transparent; color: inherit; border-color: currentColor; }
+
+.c-hero { color: #EFE8DA; min-height: 84vh;
+  background: radial-gradient(ellipse 70% 55% at 25% 112%, rgba(217,203,180,.55), transparent 65%), radial-gradient(ellipse 45% 50% at 95% 90%, rgba(142,154,120,.6), transparent 70%), linear-gradient(180deg, #23261F 0%, #2F342A 55%, #4E5A40 100%); }
+.c-hero h1 em, .c-hero .eyebrow { color: #D9CBB4; }
+.c-hero .lede { color: #E2DACB; font-family: var(--serif); }
+.c-hero-stones { position: absolute; right: 6vw; bottom: -2vw; width: min(42vw, 520px); opacity: .12; z-index: -1; }
+
+.c-sand { background: linear-gradient(160deg, #EFE8DA, #E4DAC6); }
+.c-moss { background: linear-gradient(125deg, #DDE2CF 0%, #C8D0B4 55%, #E2D8BE 100%); }
+.c-slate { color: #EFE8DA; background: radial-gradient(ellipse 60% 70% at 100% 110%, rgba(142,154,120,.55), transparent 65%), linear-gradient(130deg, #23261F, #343A2E 70%); }
+.c-slate h2 em, .c-slate .eyebrow { color: #D9CBB4; }
+.c-slate .split > .main { border-color: rgba(239,232,218,.2); }
+.c-sand, .c-moss, .c-slate { isolation: isolate; overflow: hidden; }
+.c-slate::before { content: ""; position: absolute; inset: 0; background-image: var(--grain); z-index: -1; }
+
+.weeks { list-style: none; padding: 0; margin: 46px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid rgba(239,232,218,.22); }
+.weeks li { font-family: var(--serif); font-size: 1.6rem; padding: 26px 18px 26px 0; border-bottom: 1px solid rgba(239,232,218,.22); }
+.weeks li span { display: block; font-size: .95rem; font-style: italic; color: #B9C29F; margin-bottom: 4px; }
+.c-note { margin-top: 30px; color: #CFC6B5; }
+
+.c-side-note { color: #D8D0C0; margin-top: 16px; }
+.c-form .field { margin-bottom: 20px; }
+.c-form label { display: block; font-family: var(--serif); font-size: 1.2rem; margin-bottom: 6px; }
+.c-form label span { font-family: var(--sans); font-size: .82rem; color: #B9B19F; }
+.c-form input:not([type=checkbox]), .c-form textarea { width: 100%; font: inherit; font-size: 1rem; padding: 13px 15px; border-radius: 10px; border: 1px solid rgba(239,232,218,.3); background: rgba(239,232,218,.07); color: #EFE8DA; }
+.c-form input:focus, .c-form textarea:focus { outline: 2px solid #B9C29F; outline-offset: 1px; }
+.c-form .form-status { color: #D9CBB4; }
+
+.c-foot { background: #1F211C; }
+.cairn .step::before { color: #5E6B4C; }
+@media (max-width: 960px) {
+  .weeks { grid-template-columns: 1fr 1fr; }
+  .cairn .nav { background: #23261F; }
+  .c-hero-stones { width: 70vw; right: -10vw; }
+}
+
+.c-themes { font-family: var(--serif); font-size: clamp(1.5rem, 2.8vw, 2.1rem); line-height: 1.35; margin-top: 60px; color: #EFE8DA; max-width: 30ch; }
+.c-themes em { color: #D9CBB4; }
+.c-slate .step + .step { border-color: rgba(239,232,218,.2); }
+.c-slate .step::before { color: #D9CBB4; }
+.c-slate .step p { color: #D8D0C0; }
+.c-about { display: grid; grid-template-columns: .7fr 1.3fr; gap: clamp(40px, 7vw, 100px); align-items: center; }
+.c-photo { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 4px; filter: saturate(.85); box-shadow: 0 40px 70px -34px rgba(35,38,31,.55); }
+.c-sign { font-family: var(--serif); font-style: italic; font-size: 1.3rem; color: #5E6B4C; margin-top: 20px; }
+.c-foot .row { grid-template-columns: 1.4fr 1fr; }
+@media (max-width: 960px) { .c-about { grid-template-columns: 1fr; } .c-photo { max-width: 320px; } }
