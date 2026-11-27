@@ -55,3 +55,7 @@
 .c-sign { font-family: var(--serif); font-style: italic; font-size: 1.3rem; color: #5E6B4C; margin-top: 20px; }
 .c-foot .row { grid-template-columns: 1.4fr 1fr; }
 @media (max-width: 960px) { .c-about { grid-template-columns: 1fr; } .c-photo { max-width: 320px; } }
+#books .shelf h3 { color: #5E6B4C; }
+#books .shelf .buy a { color: #3A4032; border-color: rgba(58,64,50,.35); }
+#books .shelf .buy a:hover { background: #3A4032; color: #EFE8DA; }
+#books .shelf .spine:has(img) { background: #DDE2CF; }
