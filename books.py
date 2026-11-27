@@ -7,7 +7,7 @@ AMAZON_TAG = ""   # add your Amazon Associates tag here when you have one, e.g. 
 SHELVES = [
   ('Knowing yourself', 'Looking honestly at the patterns, parts and shadows that run the show.', [
     ('No Bad Parts', 'Richard C. Schwartz', '9781683646686', 'Meeting every part of yourself with curiosity instead of a fight.'),
-    ('How to Do the Work', 'Nicole LePera', '9780063076815', 'Seeing your patterns, and starting to change them.'),
+    ('How to Do the Work', 'Nicole LePera', '9780063012097', 'Seeing your patterns, and starting to change them.'),
     ('Inner Work', 'Robert A. Johnson', '9780062504319', 'Using dreams and imagination to listen inward.'),
     ('Meeting the Shadow', 'Connie Zweig and Jeremiah Abrams', '9780874776188', "Essays on the parts of us we'd rather not look at."),
   ]),

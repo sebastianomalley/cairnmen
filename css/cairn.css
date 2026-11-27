@@ -126,3 +126,24 @@
   .shelf-head { position: static; }
   .shelf-panel .shelf ul { grid-template-columns: 1fr; }
 }
+
+/* ---------- Workbook preview ---------- */
+.c-wb { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(40px, 6vw, 90px); align-items: center; }
+.mini-h { font-size: .72rem; letter-spacing: .26em; text-transform: uppercase; color: #5E6B4C; font-weight: 600; margin: 28px 0 10px; }
+.c-topics { list-style: none; padding: 0; margin: 0 0 18px; columns: 2; column-gap: 30px; }
+.c-topics li { font-family: var(--serif); font-size: 1.2rem; padding: 7px 0; border-bottom: 1px solid rgba(35,38,31,.14); break-inside: avoid; }
+.c-topics .n { font-family: var(--sans); font-size: .72rem; letter-spacing: .15em; color: #8E9A78; margin-right: 12px; }
+.c-wb-pages { position: relative; height: 520px; }
+.c-wb-pages img { position: absolute; width: 58%; box-shadow: 0 40px 60px -30px rgba(35,38,31,.55), 0 0 0 1px rgba(0,0,0,.05); border-radius: 3px; }
+.c-wb-pages img:nth-child(1) { left: 0; top: 30px; transform: rotate(-4deg); z-index: 1; }
+.c-wb-pages img:nth-child(2) { left: 22%; top: 0; transform: rotate(1deg); z-index: 2; }
+.c-wb-pages img:nth-child(3) { left: 42%; top: 50px; transform: rotate(4deg); z-index: 3; }
+@media (max-width: 960px) { .c-wb { grid-template-columns: 1fr; } .c-wb-pages { height: 400px; } .c-topics { columns: 1; } }
+/* Week pages */
+.c-q { font-family: var(--serif); font-size: 1.35rem; line-height: 1.35; color: #EFE8DA; margin: 0; }
+.c-weeknav { background: #23261F; padding: 30px 0; }
+.c-weeknav .wrap { display: flex; justify-content: space-between; gap: 20px; }
+.c-weeknav a { color: #D9CBB4; text-decoration: none; font-family: var(--serif); font-size: 1.2rem; }
+.c-weeknav a:hover { color: #EFE8DA; }
+.cairn .head .wrap > .btn { margin-left: auto; }
+.fit-list.one { columns: 1; max-width: 560px; }
