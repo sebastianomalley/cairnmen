@@ -6,6 +6,13 @@ import os, re, sys, hashlib
 sys.path.insert(0, "workbook")
 from conversations import CONVERSATIONS
 import books
+from readings import READINGS
+
+# Release schedule for the group page. First gathering date, YYYY-MM-DD.
+# Each week unlocks 7 days after the last. Leave blank until the date is set.
+START = ""
+# Group chat invite link (WhatsApp, Signal, GroupMe). Leave blank until set.
+GROUP_CHAT = ""
 
 WORKBOOK = "files/cairn-workbook-r8m4.pdf"
 FORM_KEY = "19f84a20-0e99-46cd-95c0-8a7e95db971e"
@@ -92,6 +99,48 @@ def write(path, html):
     d = os.path.dirname(path)
     if d: os.makedirs(d, exist_ok=True)
     open(path, "w").write(html)
+
+
+def item(t, who, kind, url, note):
+    head_ = f'<a href="{url}" target="_blank" rel="noopener">{t}</a>' if url else f'{t} <span class="c-soon">link coming</span>'
+    by = f'<span class="by">{who}</span>' if who else ''
+    return f'<li><span class="c-kind">{kind}</span><div><b>{head_}</b>{by}<p>{note}</p></div></li>'
+
+def week_body(i, c, r):
+    title, opener, themes, further, qs = c
+    rd = READINGS.get(title, {"try": [], "items": []})
+    tries = "".join(f"<li>{t}</li>" for t in rd["try"])
+    items = "".join(item(*x) for x in rd["items"])
+    chat = f'<p class="c-chat"><a class="btn btn-stone" href="{GROUP_CHAT}" target="_blank" rel="noopener">Talk about it in the group chat</a></p>' if GROUP_CHAT else ''
+    return f'''
+<section class="sec c-sand">
+  <div class="wrap split">
+    <div class="side"><div class="stick"><p class="eyebrow">This week</p><h2>What we might <em>talk about</em></h2></div></div>
+    <ul class="main fit-list one reveal">{"".join(f"<li>{t}</li>" for t in themes)}</ul>
+  </div>
+</section>
+<section class="sec c-moss">
+  <div class="wrap split">
+    <div class="side"><div class="stick"><p class="eyebrow">Between gatherings</p><h2>This week, <em>try</em></h2><p class="side-note">Pick one, or none. Showing up is enough.</p></div></div>
+    <ul class="main fit-list one reveal">{tries}</ul>
+  </div>
+</section>
+<section class="sec c-sand">
+  <div class="wrap split">
+    <div class="side"><div class="stick"><p class="eyebrow">Only if you want</p><h2>Read, watch <em>or listen</em></h2></div></div>
+    <ul class="main c-reads reveal">{items}</ul>
+  </div>
+</section>
+<section class="sec c-slate">
+  <div class="wrap">
+    <p class="eyebrow">To sit with</p>
+    <h2>A few <em>questions</em></h2>
+    <div class="steps three reveal">{"".join(f'<div class="step"><p class="c-q">{q}</p></div>' for q in qs)}</div>
+    <p class="c-note">There's space for these on pages {2*i+2} and {2*i+3} of your workbook. <a href="{r}{WORKBOOK}" download style="color:inherit">Download it here</a>.</p>
+    {chat}
+  </div>
+</section>
+'''
 
 PAGES = {}
 
@@ -257,31 +306,47 @@ def week(i, title, opener, themes, further, qs):
     r = "../../"
     prev_ = f'<a href="../{slug(CONVERSATIONS[i-2][0])}/">&larr; {CONVERSATIONS[i-2][0]}</a>' if i > 1 else '<span></span>'
     next_ = f'<a href="../{slug(CONVERSATIONS[i][0])}/">{CONVERSATIONS[i][0]} &rarr;</a>' if i < N else '<span></span>'
-    return head(r, f"{title} | Cairn", opener) + header(r, None) + page_hero(f"Week {i:02d} of {N:02d}", title, opener) + f'''
-<section class="sec c-sand">
-  <div class="wrap split">
-    <div class="side"><div class="stick"><p class="eyebrow">This week</p><h2>What we might <em>talk about</em></h2></div></div>
-    <ul class="main fit-list one reveal">{"".join(f"<li>{t}</li>" for t in themes)}</ul>
-  </div>
-</section>
-<section class="sec c-moss">
-  <div class="wrap split">
-    <div class="side"><div class="stick"><p class="eyebrow">Only if you want</p><h2>Going <em>further</em></h2><p class="side-note">Pick one, some or none. Showing up is enough.</p></div></div>
-    <ul class="main fit-list one reveal">{"".join(f"<li>{t}</li>" for t in further)}</ul>
-  </div>
-</section>
-<section class="sec c-slate">
-  <div class="wrap">
-    <p class="eyebrow">To sit with</p>
-    <h2>A few <em>questions</em></h2>
-    <div class="steps three reveal">{"".join(f'<div class="step"><p class="c-q">{q}</p></div>' for q in qs)}</div>
-    <p class="c-note">There's space for these on pages {2*i+2} and {2*i+3} of your workbook. <a href="{r}{WORKBOOK}" download style="color:inherit">Download it here</a>.</p>
-  </div>
-</section>
-<nav class="c-weeknav"><div class="wrap">{prev_}{next_}</div></nav>
-''' + footer(r)
+    return head(r, f"{title} | Cairn", opener) + header(r, None) + page_hero(f"Week {i:02d} of {N:02d}", title, opener) + week_body(i, (title, opener, themes, further, qs), r) + f'<nav class="c-weeknav"><div class="wrap">{prev_}{next_}</div></nav>\n' + footer(r)
 
 for i, c in enumerate(CONVERSATIONS, 1):
     write(f"w/{slug(c[0])}/index.html", week(i, *c))
+
+# ---------------------------------------------------------------- GROUP PAGE (hidden)
+blocks = []
+for i, c in enumerate(CONVERSATIONS, 1):
+    rd = READINGS.get(c[0], {"try": [], "items": []})
+    blocks.append(f'''<article class="c-wk" data-week="{i}">
+  <div class="wrap">
+    <p class="eyebrow">Week {i:02d}</p>
+    <h2>{c[0]}</h2>
+    <p class="c-wk-open">{c[1]}</p>
+    <div class="c-wk-grid">
+      <div><p class="mini-h">This week, try</p><ul class="fit-list one">{"".join(f"<li>{t}</li>" for t in rd["try"])}</ul></div>
+      <div><p class="mini-h">Read, watch or listen</p><ul class="c-reads">{"".join(item(*x) for x in rd["items"])}</ul></div>
+    </div>
+    <p><a class="btn btn-line" href="../w/{slug(c[0])}/">The full week, with questions</a></p>
+  </div>
+</article>''')
+chat = f'<a class="btn btn-stone" href="{GROUP_CHAT}" target="_blank" rel="noopener">Join the group chat</a>' if GROUP_CHAT else ''
+group = head("../", "Your group | Cairn", "Weekly topics for Cairn members.") + header("../", None) + page_hero(
+"For Cairn members", "Your <em>group.</em>",
+"A new conversation shows up here each week, newest on top. Nothing to keep up with. Read what calls to you.") + f'''
+<section class="c-group" data-start="{START}">
+  <div class="wrap c-group-bar"><p class="c-group-status" id="groupStatus"></p>{chat}<a class="btn" href="../{WORKBOOK}" download>Download the workbook</a></div>
+  <div class="c-stack">{"".join(reversed(blocks))}</div>
+</section>
+<script>
+(function(){{
+  var g=document.querySelector('.c-group'), start=g.dataset.start, all=/all/.test(location.search+location.hash);
+  var weeks=[].slice.call(document.querySelectorAll('.c-wk')), n=0, st=document.getElementById('groupStatus');
+  if(all){{ n=weeks.length; st.textContent='Preview. Showing all '+n+' weeks.'; }}
+  else if(start){{ var d=Math.floor((Date.now()-new Date(start+'T00:00:00'))/864e5); n=d<0?0:Math.min(weeks.length,Math.floor(d/7)+1);
+    st.textContent = n ? 'Week '+n+' of '+weeks.length : 'The first week opens soon.'; }}
+  else {{ st.textContent='The first week opens soon.'; }}
+  weeks.forEach(function(w){{ if(+w.dataset.week>n) w.remove(); }});
+}})();
+</script>
+''' + footer("../")
+write("group/index.html", group)
 
 print("pages:", ", ".join(PAGES), "| books:", nbooks, "| weeks:", N)

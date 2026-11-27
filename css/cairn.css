@@ -209,3 +209,25 @@
   .c-land { min-height: calc(100svh - 96px); }
   .c-path { margin-top: 10px; }
 }
+
+/* ---------- Readings and the group page */
+.c-reads { list-style: none; padding: 0; margin: 0; }
+.c-reads li { display: grid; grid-template-columns: 70px 1fr; gap: 10px; padding: 18px 0; border-bottom: 1px solid rgba(35,38,31,.14); }
+.c-reads li:first-child { padding-top: 0; }
+.c-kind { font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: #6E7B57; padding-top: 6px; }
+.c-reads b { font-family: var(--serif); font-weight: 400; font-size: 1.3rem; line-height: 1.25; display: block; }
+.c-reads b a { color: inherit; text-decoration-color: rgba(94,107,76,.5); text-underline-offset: 3px; }
+.c-reads b a:hover { color: #5E6B4C; }
+.c-reads .by { display: block; font-size: .85rem; color: #6E7B57; margin-top: 2px; }
+.c-reads p { margin: 6px 0 0; color: #4A4D44; font-size: .95rem; }
+.c-soon { font-family: var(--sans); font-size: .65rem; letter-spacing: .14em; text-transform: uppercase; color: #8C7A5C; border: 1px solid rgba(140,122,92,.45); padding: 2px 7px; border-radius: 3px; vertical-align: middle; margin-left: 6px; }
+.c-chat { margin-top: 30px; }
+.c-group { background: linear-gradient(160deg, #EFE8DA, #E4DAC6); padding: 40px 0 80px; }
+.c-group-bar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; padding-bottom: 30px; border-bottom: 1px solid rgba(35,38,31,.14); }
+.c-group-status { margin: 0; font-family: var(--serif); font-size: 1.25rem; color: #3A4032; }
+.c-wk { padding: 60px 0; border-bottom: 1px solid rgba(35,38,31,.14); }
+.c-wk:first-child { padding-top: 50px; }
+.c-wk:first-child h2::after { content: "New"; font-family: var(--sans); font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; background: #5E6B4C; color: #EFE8DA; padding: 4px 9px; border-radius: 3px; margin-left: 14px; vertical-align: middle; }
+.c-wk-open { font-family: var(--serif); font-size: 1.3rem; color: #4A4D44; max-width: 46ch; }
+.c-wk-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 50px; margin: 30px 0; }
+@media (max-width: 960px) { .c-wk-grid { grid-template-columns: 1fr; gap: 20px; } .c-reads li { grid-template-columns: 1fr; gap: 4px; } .c-kind { padding-top: 0; } }
