@@ -19,6 +19,8 @@ SHELVES = [
   ('Mind and body', 'Steadying the nervous system, the mind and the habits.', [
     ('From Panic to Power', 'Lucinda Bassett', '9780060927585', 'Practical tools for anxiety and fear.'),
     ('Meditation for Beginners', 'Jack Kornfield', '9781591799429', 'A simple, warm start to sitting still.'),
+    ('Breath', 'James Nestor', '9780735213623', 'How the way you breathe changes your body and mind.'),
+    ('The Heart of Yoga', 'T. K. V. Desikachar', '9780892817641', 'A gentle, personal yoga practice, built for your body.'),
     ('The Let Them Theory', 'Mel Robbins', '9781401971366', "Letting go of what you can't control."),
   ]),
   ('Love and connection', 'Partners, closeness and the courage it takes to be known.', [
