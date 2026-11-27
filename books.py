@@ -1,5 +1,5 @@
-# Builds the "Books that helped" section of index.html.
-# Edit BOOKS below, then run: python3 books.py
+# Book data and the Resources page shelves. Edit SHELVES, then run: python3 build.py
+# (build.py imports this file)
 import re
 BOOKSHOP_ID = "132116"
 AMAZON_TAG = ""   # add your Amazon Associates tag here when you have one, e.g. "yourname-20"
@@ -52,30 +52,18 @@ def book(n, title, author, isbn, why):
             f'<span class="buy"><a href="{bs}" target="_blank" rel="noopener sponsored">Bookshop.org</a>'
             f'<a href="{az}" target="_blank" rel="noopener sponsored">Amazon</a></span></div></li>')
 
-n = 0; shelves = []
-TONES = ["t1", "t2", "t3", "t4", "t5"]
-for k, (name, blurb, items) in enumerate(SHELVES):
-    lis = []
-    for t in items:
-        lis.append(book(n, *t)); n += 1
-    shelves.append(f'<div class="shelf-panel {TONES[k % len(TONES)]}"><div class="wrap"><div class="shelf-head reveal"><span class="shelf-num">0{k+1}</span><h3>{name}</h3><p>{blurb}</p></div><div class="shelf"><ul>{"".join(lis)}</ul></div></div></div>')
-note = "Some of these are affiliate links. If you buy through them I may earn a small commission, at no extra cost to you."
-if AMAZON_TAG: note += " As an Amazon Associate I earn from qualifying purchases."
-section = f'''<!-- BOOKS:START -->
-<section class="c-books" id="books">
-  <div class="sec c-moss books-intro"><div class="wrap">
-    <p class="eyebrow">Reading</p>
-    <h2>Books that <em>helped</em></h2>
-    <p style="max-width:56ch">A few that have meant something to me and to men I've sat with. No homework. Pick one up if it calls to you.</p>
-  </div></div>
+
+def render():
+    n = 0; shelves = []
+    TONES = ["t1", "t2", "t3", "t4", "t5"]
+    for k, (name, blurb, items) in enumerate(SHELVES):
+        lis = []
+        for t in items:
+            lis.append(book(n, *t)); n += 1
+        shelves.append(f'<div class="shelf-panel {TONES[k % len(TONES)]}"><div class="wrap"><div class="shelf-head reveal"><span class="shelf-num">0{k+1}</span><h3>{name}</h3><p>{blurb}</p></div><div class="shelf"><ul>{"".join(lis)}</ul></div></div></div>')
+    note = "Some of these are affiliate links. If you buy through them I may earn a small commission, at no extra cost to you."
+    if AMAZON_TAG: note += " As an Amazon Associate I earn from qualifying purchases."
+    return f'''<section class="c-books" id="books">
   {"".join(shelves)}
   <div class="books-note"><div class="wrap"><p class="small">{note}</p></div></div>
-</section>
-<!-- BOOKS:END -->'''
-h = open("index.html").read()
-if "<!-- BOOKS:START -->" in h:
-    h = re.sub(r"<!-- BOOKS:START -->.*?<!-- BOOKS:END -->", section, h, flags=re.S)
-else:
-    h = h.replace('<section class="sec c-slate" id="join">', section + '\n\n<section class="sec c-slate" id="join">', 1)
-open("index.html", "w").write(h)
-print("books:", n)
+</section>''', n
