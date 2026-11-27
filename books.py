@@ -42,8 +42,8 @@ def book(n, title, author, isbn, why):
     bs = f"https://bookshop.org/a/{BOOKSHOP_ID}/{isbn}"
     az = f"https://www.amazon.com/dp/{isbn10(isbn)}" + (f"?tag={AMAZON_TAG}" if AMAZON_TAG else "")
     last = author.split(" and ")[0].split()[-1]
-    return (f'<li><span class="cover spine" style="--c:{SPINES[n % len(SPINES)]}"><span class="st">{title}</span><span class="sa">{last}</span>'
-            f'<img src="https://images-us.bookshop.org/ingram/{isbn}.jpg?width=300" alt="Cover of {title}" loading="lazy" onerror="this.remove()"></span>'
+    return (f'<li><a class="cover spine" href="{bs}" target="_blank" rel="noopener sponsored" style="--c:{SPINES[n % len(SPINES)]}"><span class="st">{title}</span><span class="sa">{last}</span>'
+            f'<img src="https://images-us.bookshop.org/ingram/{isbn}.jpg?width=300" alt="Cover of {title}" loading="lazy" onerror="this.remove()"></a>'
             f'<div class="info"><b><i>{title}</i></b><span class="by">{author}</span><span class="why">{why}</span>'
             f'<span class="buy"><a href="{bs}" target="_blank" rel="noopener sponsored">Bookshop.org</a>'
             f'<a href="{az}" target="_blank" rel="noopener sponsored">Amazon</a></span></div></li>')
