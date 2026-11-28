@@ -456,3 +456,14 @@ body.cairn > main { background: #ECE9E3; }
 .cairn .shelf .buy a:hover { background: #B0713E; border-color: #B0713E; color: #fff; }
 .cairn .shelf .buy a:hover::after { transform: translateX(4px); }
 .cairn.nav-open .nav-toggle { border-color: rgba(239,232,218,.6); color: #EFE8DA; }
+
+/* ---------- Group page: chronological, newest marked, share blocks */
+.c-wk:first-child h2::after { content: none; }
+.c-wk.is-new h2::after { content: "New"; font-family: var(--sans); font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; background: #B0713E; color: #fff; padding: 4px 9px; border-radius: 2px; margin-left: 14px; vertical-align: middle; }
+.c-jump { color: #B0713E; font-weight: 600; text-decoration: none; margin-left: 6px; }
+.c-share { margin: 34px 0 26px; padding: 22px 24px; border-left: 3px solid #B0713E; background: rgba(38,44,49,.06); }
+.c-slate .c-share { background: rgba(239,232,218,.06); }
+.c-share p { margin: 0 0 10px; }
+.c-share .mini-h { margin-bottom: 8px; }
+.c-share-soon { font-size: .88rem; opacity: .7; font-style: italic; }
+.cairn .c-sign { line-height: 1.3; }

@@ -28,7 +28,7 @@ CONVERSATIONS = [
    ["Next time anger comes up, name what's underneath before you do anything", "Catch one moment you needed to be right", "Take a walk before you answer someone"],
    ["What tends to set me off...", "What's often underneath it...", "Where my ego is protecting something..."]),
   ("Courage and taking a stand", "There's never a right time. The right time is now.",
-   ["Respect as a core value, and what I do when it's missing", "What I'm available for, and what I'm not", "Taking a stand with love and curiosity instead of a sword"],
+   ["Respect as a core value, and what I do when it's missing", "What I'm available for, and what I'm not", "Power... leading instead of controlling, and using my strength to protect instead of to win", "Taking a stand with love and curiosity instead of a sword"],
    ["Write down what you're available for in one relationship", "Have one conversation you've been waiting for the right time to have", "Say no to one thing without explaining yourself"],
    ["Where I've been waiting for it to feel comfortable...", "What I'm not available for anymore...", "The invitation I want to offer someone..."]),
   ("Integrity, consistency and trust", "Showing up even when you don't want to. That's how trust gets built.",

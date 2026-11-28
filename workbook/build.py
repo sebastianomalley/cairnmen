@@ -22,11 +22,12 @@ P.append('''<section class="cover">
 P.append('''<section class="page">
   <div class="eyebrow">Welcome</div>
   <h1>Glad you're <em>here.</em></h1>
-  <p class="lead">This workbook is yours. Use it as much or as little as you like.</p>
-  <p>There's no homework here and nothing to keep up with. Each conversation has a few questions and a few ideas if you want to go further. Do one, some, or none. Some weeks you'll fill pages. Some weeks you'll just show up. Both are enough.</p>
-  <p>Every group is different. It becomes whatever the men in it bring. These pages are just markers along the way, like the stones on a trail. Take what helps and leave the rest.</p>\n  <p>A few things we carry every week. Lay a brick and celebrate it. Stay curious. Speak from your own experience. Try things on. Go slow.</p>
-  <p>Write honestly. Nobody reads this but you, unless you choose to share it.</p>
-  <p class="sign">Jason</p>
+  <p class="lead">This is yours. Write in it, scribble in it, skip pages. However you want to use it.</p>
+  <p>Showing up already took something. A lot of us were never taught how to talk about what's going on inside, or we learned it wasn't safe to. I know I did. So go slow. You can't do this work slow enough.</p>
+  <p>Each week has a few things we might talk about, a few things to try on, and some space to write. Keep what fits and leave what doesn't. Some weeks you'll fill pages. Some weeks you'll just show up. Both count.</p>
+  <p>A few things we carry every week. Lay a brick and celebrate it, no matter how small. Stay curious. Speak from your own experience. Hold space for each other, and for yourself. Let it be uncomfortable sometimes. That's usually where the growth is.</p>
+  <p>Nobody reads this but you, unless you choose to share it.</p>
+  <p class="sign">With love,<br>Jason</p>
   <div class="rule"></div>
   <div class="eyebrow">Your name</div>
   <input class="nameline" type="text" name="name">

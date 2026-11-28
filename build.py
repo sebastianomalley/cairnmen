@@ -158,10 +158,17 @@ def week_body(i, c, r):
     <h2>A few <em>questions</em></h2>
     <div class="steps three reveal">{"".join(f'<div class="step"><p class="c-q">{q}</p></div>' for q in qs)}</div>
     <p class="c-note">There's space for these on pages {2*i+2} and {2*i+3} of your workbook. <a href="{r}{WORKBOOK}" download style="color:inherit">Download it here</a>.</p>
-    {chat}
+    {SHARE()}
   </div>
 </section>
 '''
+
+SHARE = lambda: f'''<div class="c-share">
+  <p class="mini-h">Share a reflection</p>
+  <p>Read something, tried something, noticed something? Share it with the group. What stood out, what it stirred up, what you're sitting with.</p>
+  <p>If it feels right, end with a question for the other men. It's an invitation, not homework. If nothing comes, that's fine too. It's a muscle, and it gets easier.</p>
+  {f'<p><a class="btn btn-stone" href="{GROUP_CHAT}" target="_blank" rel="noopener">Share in the group</a></p>' if GROUP_CHAT else '<p class="c-share-soon">The place to share opens when the group starts.</p>'}
+</div>'''
 
 PAGES = {}
 
@@ -249,6 +256,9 @@ PAGES["path/index.html"] = ("path/", "The Path | Cairn",
       <div class="step"><h3>Speak from your own experience</h3><p>No fixing, no lecturing, no advice unless someone asks. Just where you're at. That's the only place any of us can speak from with authority.</p></div>
       <div class="step"><h3>Try things on</h3><p>Every practice is something to try, like clothes in a fitting room. Keep what fits. Leave what doesn't.</p></div>
       <div class="step"><h3>Go slow</h3><p>You can't do this work slow enough. It has to settle in before it becomes yours.</p></div>
+      <div class="step"><h3>Hold space</h3><p>We don't fix and we don't rush to fill the silence. We let each man have his own experience, and we do the same for ourselves.</p></div>
+      <div class="step"><h3>Let it be uncomfortable</h3><p>New muscles and new wiring feel awkward at first. Don't react. Let it move through you.</p></div>
+      <div class="step"><h3>Set yourself up</h3><p>Before a hard step, make a plan. When, where, who you'll tell, and how you'll take care of yourself after.</p></div>
       <div class="step"><h3>Take a Cairn Walk</h3><p>Walk, hike or run until your body goes quiet. Then look around. Bring back one thing that stopped you, like a stone for the pile.</p></div>
     </div>
   </div>
@@ -291,7 +301,7 @@ PAGES["about/index.html"] = ("about/", "About | Cairn",
       <p>Being part of a men's group changed something in me. Sitting in a room with like-minded men, with no judgment and no pressure, I found I could just be where I was. Some weeks I shared. Some weeks I listened. Both were enough.</p>
       <p>It changed how I show up, for myself and for the people in my life. Cairn is my way of making that kind of space for other men.</p>
       <p>I'm not here to lead anyone anywhere. I'm here to open the door, hold the space, and sit alongside you.</p>
-      <p class="c-sign">Jason O'Malley</p>
+      <p class="c-sign">With love,<br>Jason</p>
     </div>
   </div>
 </section>
@@ -376,16 +386,30 @@ for i, c in enumerate(CONVERSATIONS, 1):
       <div><p class="mini-h">Read, watch or listen</p><ul class="c-reads">{"".join(item(*x) for x in rd["items"])}</ul></div>
     </div>
     {('<p class="mini-h">Go deeper</p>' + books.week_books(BOOKS.get(c[0], []), "../")) if BOOKS.get(c[0]) else ""}
+    {SHARE()}
     <p><a class="btn btn-line" href="../w/{slug(c[0])}/">The full week, with questions</a></p>
   </div>
 </article>''')
 chat = f'<a class="btn btn-stone" href="{GROUP_CHAT}" target="_blank" rel="noopener">Join the group chat</a>' if GROUP_CHAT else ''
 group = head("../", "Your group | Cairn", "Weekly topics for Cairn members.") + header("../", None) + page_hero(
 "For Cairn members", "Your <em>group.</em>",
-"A new conversation shows up here each week, newest on top. Nothing to keep up with. Read what calls to you.") + f'''
+"A new conversation shows up here each week, in order from the first. Nothing to keep up with. Read what calls to you.") + f'''
+<section class="sec c-steel" id="how-we-share">
+  <div class="wrap split">
+    <div class="side"><div class="stick"><p class="eyebrow">Before you post</p><h2>How we <em>share here</em></h2><p class="side-note">Each man is on his own road. We're here to support him where he is, and where he isn't yet.</p></div></div>
+    <ul class="main fit-list one reveal">
+      <li><b>Come from curiosity.</b> Not critique, not correcting, not telling anyone they're wrong. We're here to build on the conversation.</li>
+      <li><b>Hold space.</b> No fixing and no jumping in to fill the silence. Let a man have his own experience with what he shared.</li>
+      <li><b>Ask a question if one comes.</b> Ending with "What do you guys think?" invites the others in. Don't force it.</li>
+      <li><b>Set yourself up first.</b> If you're about to share something hard, plan it. Pick a time, put your phone on silent after, and know how you'll take care of yourself while you wait to hear back.</li>
+      <li><b>Let it be uncomfortable.</b> Wanting to fit in is wired into us. Sharing anyway is how new muscles get built. Sit with whatever comes up, for yourself as much as for anyone else.</li>
+      <li><b>What's shared here stays here.</b></li>
+    </ul>
+  </div>
+</section>
 <section class="c-group" data-start="{START}">
   <div class="wrap c-group-bar"><p class="c-group-status" id="groupStatus"></p>{chat}<a class="btn" href="../{WORKBOOK}" download>Download the workbook</a></div>
-  <div class="c-stack">{"".join(reversed(blocks))}</div>
+  <div class="c-stack">{"".join(blocks)}</div>
 </section>
 <script>
 (function(){{
@@ -396,6 +420,9 @@ group = head("../", "Your group | Cairn", "Weekly topics for Cairn members.") + 
     st.textContent = n ? 'Week '+n+' of '+weeks.length : 'The first week opens soon.'; }}
   else {{ st.textContent='The first week opens soon.'; }}
   weeks.forEach(function(w){{ if(+w.dataset.week>n) w.remove(); }});
+  var last=document.querySelector('.c-wk[data-week="'+n+'"]');
+  if(last && n>1){{ last.classList.add('is-new'); last.id='this-week'; var a=document.createElement('a'); a.href='#this-week'; a.className='c-jump'; a.textContent='Jump to this week \u2193'; st.appendChild(document.createTextNode(' ')); st.appendChild(a); }}
+  else if(last) last.classList.add('is-new');
 }})();
 </script>
 ''' + footer("../")

@@ -56,12 +56,12 @@ READINGS = {
   "items": [
     ("Why We Get Mad, and Why It's Healthy", "Ryan Martin, TEDx", "Watch", "https://www.ted.com/talks/ryan_martin_why_we_get_mad_and_why_it_s_healthy", "An anger researcher on why we need it."),
     ("Why Do We Need Anger?", "Ryan Martin, NPR TED Radio Hour", "Listen", "https://www.npr.org/2019/10/18/769450162/ryan-martin-why-do-we-need-anger", "The same idea if you'd rather listen."),
-    ("How to Find Your Power and Avoid Abusing It", "Dacher Keltner, Greater Good", "Read", "https://greatergood.berkeley.edu/article/item/how_to_find_your_power_avoid_abusing_it", "What happens to us when we get a little power, and how to keep it from going to our heads."),
   ]},
 "Courage and taking a stand": {
   "try": ["Pick one relationship. Write down what you're available for, and what you're not.",
           "Have the conversation you've been waiting for the right time to have. Come with curiosity, not a sword."],
   "items": [
+    ("How to Find Your Power and Avoid Abusing It", "Dacher Keltner, Greater Good", "Read", "https://greatergood.berkeley.edu/article/item/how_to_find_your_power_avoid_abusing_it", "Real power is given to us by others, and it can be lost."),
     ("Why the Secret to Gaining Power Is Different Today", "PBS NewsHour", "Read", "https://www.pbs.org/newshour/making-sense/why-the-secret-to-gaining-power-is-different-today/", "Real strength brings people with you instead of pushing them."),
   ]},
 "Integrity, consistency and trust": {
