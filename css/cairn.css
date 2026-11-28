@@ -359,3 +359,10 @@ body.cairn > main { background: #ECE9E3; }
               linear-gradient(rgba(30,34,38,.18), rgba(30,34,38,.18)) left center / 100% 1px no-repeat; }
 .cairn .c-slate h2::after { background: linear-gradient(#C9895A, #C9895A) left center / 110px 3px no-repeat,
               linear-gradient(rgba(239,232,218,.22), rgba(239,232,218,.22)) left center / 100% 1px no-repeat; }
+
+/* ---------- No ring, just the glow */
+.c-biglogo-wrap::after { display: none !important; }
+
+/* ---------- Home landing fills the whole phone screen, under Safari's toolbar too */
+.c-land { min-height: calc(100svh - 96px); }
+@supports (height: 100lvh) { .c-land { min-height: calc(100lvh - 96px); } }
