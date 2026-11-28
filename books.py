@@ -15,6 +15,7 @@ SHELVES = [
   ('Being a man', 'What it means to be a man now, and what so many of us carry quietly.', [
     ('Of Boys and Men', 'Richard V. Reeves', '9780815740667', 'Why so many men are struggling, and what helps.'),
     ("I Don't Want to Talk About It", 'Terrence Real', '9780684835396', 'The quiet pain many men carry, and a way through it.'),
+    ('The Backyard Adventurer', 'Beau Miles', '9781922267306', 'Adventure close to home, with a tin of beans and some elbow grease.'),
     ('Finding Ultra', 'Rich Roll', '9780307952202', 'Hitting bottom at 40 and rebuilding body and life.'),
   ]),
   ('Mind and body', 'Steadying the nervous system, the mind and the habits.', [

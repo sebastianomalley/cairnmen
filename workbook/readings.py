@@ -18,6 +18,7 @@ READINGS = {
           "Say yes once this week to something you'd normally skip."],
   "items": [
     ("How to Take an Awe Walk", "Dacher Keltner, Mindful", "Read", "https://www.mindful.org/how-to-take-an-awe-walk/", "A simple how-to from the scientist who studies awe."),
+    ("Beau Miles on YouTube", "Beau Miles", "Watch", "https://www.youtube.com/@BeauMiles", "Small, odd, everyday adventures near home. Pick any video and you'll want to go outside."),
     ("Go With Your Gut Feeling", "Magnus Walker, TEDxUCLA", "Watch", "https://www.youtube.com/watch?v=KDQrMoksJ4Q", "19 minutes on following your gut instead of the expected path."),
     ("The Adventure We Long For Lies in Our Childlike Heart", "", "Read", "", "Kids feel life instead of thinking it. Getting some of that back."),
   ]},
@@ -98,4 +99,4 @@ READINGS = {
 }
 
 # Books shown at the bottom of each week (titles must match books.py)
-BOOKS = {'Who I am': ['Inner Work', 'Daring Greatly'], 'Play and adventure': ['Finding Ultra'], 'Brotherhood': ['Of Boys and Men', "I Don't Want to Talk About It"], 'Body and health': ['Breath', 'The Heart of Yoga'], 'Where I come from': ['How to Do the Work'], 'Love': ['Eight Dates', 'Fight Right'], 'Anger': ['Dealing with Feeling', 'No Bad Parts'], 'Power': ['The Let Them Theory'], 'The shadow': ['Meeting the Shadow'], 'Spirit': ['The Book of Awakening', 'Think Like a Monk'], 'Death and grief': ['The Five Invitations'], 'Purpose and the road ahead': ["Man's Search for Meaning", 'Let Your Life Speak']}
+BOOKS = {'Who I am': ['Inner Work', 'Daring Greatly'], 'Play and adventure': ['The Backyard Adventurer', 'Finding Ultra'], 'Brotherhood': ['Of Boys and Men', "I Don't Want to Talk About It"], 'Body and health': ['Breath', 'The Heart of Yoga'], 'Where I come from': ['How to Do the Work'], 'Love': ['Eight Dates', 'Fight Right'], 'Anger': ['Dealing with Feeling', 'No Bad Parts'], 'Power': ['The Let Them Theory'], 'The shadow': ['Meeting the Shadow'], 'Spirit': ['The Book of Awakening', 'Think Like a Monk'], 'Death and grief': ['The Five Invitations'], 'Purpose and the road ahead': ["Man's Search for Meaning", 'Let Your Life Speak']}
