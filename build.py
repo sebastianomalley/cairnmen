@@ -28,11 +28,12 @@ NAV = [("", "Home"), ("path/", "The Path"), ("resources/", "Resources"), ("about
 
 def head(r, title, desc, body=""):
     return f'''<!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="c-html">
 <head>
 <meta charset="utf-8">
 <script>try{{if(sessionStorage.getItem("cairnLogo"))document.documentElement.classList.add("logo-seen");sessionStorage.setItem("cairnLogo","1")}}catch(e){{}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F211C">
 <meta name="robots" content="noindex, nofollow">
 <title>{title}</title>
 <meta name="description" content="{desc}">
@@ -278,7 +279,7 @@ PAGES["join/index.html"] = ("join/", "Join | Cairn",
 "The first Cairn group is forming now. Leave your details and Jason will reach out.", "", page_hero(
 "The first gathering", "Get on <em>the list.</em>",
 "The first Cairn group is forming now. Leave your details and I'll reach out with dates, cost and next steps. No pressure.") + f'''
-<section class="sec c-slate" id="join">
+<section class="sec c-sand" id="join">
   <div class="wrap split">
     <div class="side"><div class="stick"><p class="eyebrow">What happens next</p><h2>A simple <em>hello.</em></h2><p class="c-side-note">I'll write back personally. If it feels right, you'll get the details for the next group. If not, no hard feelings.</p></div></div>
     <form class="main c-form" id="contactForm">

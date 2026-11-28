@@ -231,3 +231,43 @@
 .c-wk-open { font-family: var(--serif); font-size: 1.3rem; color: #4A4D44; max-width: 46ch; }
 .c-wk-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 50px; margin: 30px 0; }
 @media (max-width: 960px) { .c-wk-grid { grid-template-columns: 1fr; gap: 20px; } .c-reads li { grid-template-columns: 1fr; gap: 4px; } .c-kind { padding-top: 0; } }
+
+/* ---------- Footer always at the bottom, dark below it */
+html.c-html { background: #1F211C; }
+body.cairn { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+body.cairn > main { flex: 1 0 auto; }
+body.cairn > .c-foot { flex-shrink: 0; }
+
+/* ---------- Clearer section breaks */
+.c-sand { background: linear-gradient(160deg, #F3EDE1, #EAE1CF); }
+.c-moss { background: linear-gradient(125deg, #D3DABF 0%, #C2CBA8 55%, #D8D2B4 100%); }
+.cairn .sec { border-top: 1px solid rgba(35,38,31,.12); }
+.cairn .c-slate { border-top-color: rgba(0,0,0,.3); }
+/* Section label: a small tag with a stone mark */
+.cairn .sec .eyebrow { gap: 9px; padding: 6px 12px 6px 10px; border-radius: 2px; background: rgba(94,107,76,.12); color: #4F5B3F; margin-bottom: 22px; }
+.cairn .sec .eyebrow::before { width: 9px; height: 7px; border-radius: 50%; background: currentColor; opacity: .85; box-shadow: 0 -6px 0 -1px currentColor; margin-top: 5px; }
+.cairn .c-moss .eyebrow { background: rgba(255,255,255,.45); }
+.cairn .c-slate .eyebrow { background: rgba(217,203,180,.14); color: #E2D6BF; }
+/* Short accent bar under each section heading */
+.cairn .sec h2::after { content: ""; display: block; width: 52px; height: 3px; margin-top: 18px; border-radius: 2px; background: #8E9A78; }
+.cairn .c-slate h2::after { background: #C9B48E; }
+.cairn .c-wk h2::after { display: none; }
+
+/* ---------- Group page: alternate each week */
+.c-wk:nth-child(even) { background: linear-gradient(125deg, #D3DABF 0%, #C2CBA8 55%, #D8D2B4 100%); }
+.c-wk { border-bottom: 0; border-top: 1px solid rgba(35,38,31,.12); }
+.c-wk .eyebrow { display: inline-flex; padding: 6px 12px; border-radius: 2px; background: #2B3026; color: #E2D6BF; }
+.c-wk .eyebrow::before { display: none; }
+.c-wk h2 { font-size: clamp(2rem, 6vw, 2.8rem); margin-top: 4px; }
+.c-group { padding-bottom: 0; }
+
+/* ---------- Join form on a light background */
+.c-sand .c-side-note { color: #4A4D44; }
+.c-sand .c-form label span { color: #7A7766; }
+.c-sand .c-form input:not([type=checkbox]), .c-sand .c-form textarea { border-color: rgba(35,38,31,.25); background: #FBF8F1; color: #262823; }
+.c-sand .c-form input:focus, .c-sand .c-form textarea:focus { outline-color: #6E7B57; }
+.c-sand .c-form .btn-stone { background: #262823; color: #EFE8DA; }
+.c-sand .c-form .form-status { color: #4F5B3F; }
+/* Outline buttons on light sections */
+.c-sand .btn-line, .c-moss .btn-line, .c-wk .btn-line { background: rgba(35,38,31,.08); color: #262823; }
+.c-sand .btn-line:hover, .c-moss .btn-line:hover, .c-wk .btn-line:hover { background: rgba(35,38,31,.14); }
