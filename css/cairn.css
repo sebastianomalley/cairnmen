@@ -425,3 +425,11 @@ body.cairn > main { background: #ECE9E3; }
 @media (max-width: 960px) {
   .cairn .nav .btn { font-size: 1.15rem; padding: 16px 44px; margin-top: 10px; letter-spacing: .04em; }
 }
+
+/* ---------- Menu Join: slimmer, wider, brighter copper, refined lettering */
+.cairn .nav .btn { background: linear-gradient(135deg, #C98A57, #B0713E) !important; }
+@media (max-width: 960px) {
+  .cairn .nav .btn { font-size: .92rem; font-weight: 600; text-transform: uppercase; letter-spacing: .24em;
+    padding: 15px 64px 15px 68px; margin-top: 18px;
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+}
