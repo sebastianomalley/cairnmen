@@ -7,7 +7,7 @@ BS = "https://bookshop.org/a/132116/"
 READINGS = {
 "Stepping into yourself": {
   "try": ["Write a few lines on who you are when nobody needs anything from you.",
-          "Notice one story you tell about yourself that might not be true anymore."],
+          "Try a brain dump. Write everything on your mind, unedited, until you've got nothing left. There are pages at the back of your workbook."],
   "items": [
     ("How Much Self-Knowledge Is Too Much?", "Sharon Begley, Mindful", "Read", "https://www.mindful.org/how-much-self-knowledge-is-too-much/", "Knowing yourself can free you, and it can sting. Worth both."),
     ("What Is Self-Knowledge?", "PositivePsychology.com", "Read", "https://positivepsychology.com/self-knowledge/", "Where self-knowledge comes from, and why it's the first step to change."),
@@ -20,7 +20,7 @@ READINGS = {
     ("How Childhood Trauma Affects Health Across a Lifetime", "Nadine Burke Harris, TEDMED", "Watch", "https://www.ted.com/talks/nadine_burke_harris_how_childhood_trauma_affects_health_across_a_lifetime", "Heavy but important. Why where we come from stays in the body."),
   ]},
 "Seen, heard and valued": {
-  "try": ["Anywhere someone wears a name tag, use their name. Ask how to say it if you're not sure. Watch them come back online.",
+  "try": ["Help one person feel seen. I say hey and use their name, at the grocery store, Home Depot, wherever. If that doesn't feel like you, find something small that does. It'll probably feel awkward the first time. Expect that. There's a page for it at the back of your workbook.",
           "Tell one person here something you usually keep to yourself."],
   "items": [
     ("The Power of Vulnerability", "Brené Brown, TEDxHouston", "Watch", "https://www.ted.com/talks/brene_brown_the_power_of_vulnerability", "20 minutes on why being seen takes courage, and why it's worth it."),

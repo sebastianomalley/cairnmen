@@ -59,6 +59,7 @@ P.append('<section class="page"><div class="eyebrow">Tools for the road</div><h1
   '<li><b>What I\'m available for.</b> Getting clear on what you\'ll show up for, and what you won\'t.</li>'
   '<li><b>Complaint to need.</b> Turning what bugs you into what you actually need.</li>'
   '<li><b>Before a hard step.</b> Setting yourself up before you share or stand up for something.</li>'
+  '<li><b>Help someone feel seen.</b> A small daily practice for letting people know they matter.</li>'
   '<li><b>Feelings and needs.</b> Words for when you can\'t find them.</li>'
   '</ul></section>')
 P.append('<section class="page"><div class="eyebrow">Tools &middot; Where it started</div><h2>What home taught me <em>about no.</em></h2>'
@@ -89,6 +90,13 @@ P.append('<section class="page"><div class="eyebrow">Tools &middot; Before a har
   + area("Who I can tell before or after, if I want support...", 0.45)
   + area("Right after, I'll take care of myself by... (phone on silent, a walk, a run, time alone)", 0.6)
   + area("However it goes, I want to remember...", 0.55) + '</section>')
+P.append('<section class="page"><div class="eyebrow">Tools &middot; Help someone feel seen</div><h2>Let people know <em>they matter.</em></h2>'
+  + '<p>Here&rsquo;s something I do. Feel free to try it on. At the grocery store, Home Depot, in the elevator, wherever, I say hey and use the person&rsquo;s name. If I can see a name tag, I use it. If not, I find a natural way to ask, or ask how to pronounce it. You can watch people come back online. They&rsquo;re not just someone at the register nobody gives a shit about.</p>'
+  + '<p>It took me a while to get fluent with it. The first few times will probably feel awkward. Expect that, so it doesn&rsquo;t catch you off guard. Keep it simple, and don&rsquo;t get attached to how it&rsquo;s supposed to look.</p>'
+  + '<p>If using names doesn&rsquo;t feel like you, find something that does. Something small that fits easily into your day. We can come up with ideas together in group.</p>'
+  + area("Small ways I could help someone feel seen...", 1.0)
+  + area("What I tried, and what happened...", 1.1)
+  + area("What it felt like for me...", 0.9) + '</section>')
 NEEDS = [("Connection", "acceptance, affection, appreciation, belonging, closeness, community, companionship, compassion, consistency, empathy, inclusion, intimacy, love, respect, safety, security, stability, support, to know and be known, to see and be seen, to understand and be understood, trust, warmth"),
  ("Physical well-being", "air, food, movement, rest, sleep, sexual expression, safety, shelter, touch, water"),
  ("Honesty", "authenticity, integrity, presence"),
@@ -108,10 +116,22 @@ P.append('<section class="page"><div class="eyebrow">Looking back</div><h1>Where
 rows = "".join(f'<tr><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td></tr>' for _ in range(10))
 P.append(f'''<section class="page"><div class="eyebrow">Stay in touch</div><h1>The men <em>I walked with.</em></h1>
   <table><thead><tr><th style="width:45%">Name</th><th>Phone or email</th></tr></thead><tbody>{rows}</tbody></table>
-  {area("Notes", 2.0)}
-  <p class="end">Cairn &middot; A gathering of men &middot; cairnmen.com</p></section>''')
+  {area("Notes", 2.0)}</section>''')
+# ---------- Brain dump pages at the very end
+P.append('<section class="page"><div class="eyebrow">Brain dump</div><h1>Get it all <em>out.</em></h1>'
+  '<p class="lead">This one comes from a book called <i>The Artist&rsquo;s Way</i> by Julia Cameron. You don&rsquo;t need to read it. Some of you might already know it.</p>'
+  '<p>One of the big things I took from it was what she calls morning pages. The way I use it, you just write down everything that&rsquo;s on your mind, unedited. It doesn&rsquo;t have to make sense or line up. No perfect sentences, no worrying about spelling or punctuation. Whatever thought comes, dump it on the page. Keep going until you feel like you&rsquo;ve got nothing left.</p>'
+  '<p>I get the most out of it first thing in the morning. I&rsquo;ll be honest, I don&rsquo;t do it as often as I know I should. But every time I do, I feel lighter.</p>'
+  '<p>I&rsquo;d invite you to try it at least once during our weeks together. Morning, night, in the car before you walk in somewhere. Whenever feels right. Nobody reads these but you.</p>'
+  '<p class="sign">With love,<br>Jason</p>'
+  + area("", 2.6) + '</section>')
+for i in range(5):
+    end = '<p class="end" style="margin-top:8pt">Cairn &middot; A gathering of men &middot; cairnmen.com</p>' if i == 4 else ''
+    P.append(f'<section class="page"><div class="eyebrow">Brain dump</div>' + area("Date...", 0.3).replace('style="height:0.3in"', 'style="height:0.3in;width:40%"') + f'<textarea name="{fid()}" class="dump"' + (' style="height:7.3in"' if i == 4 else '') + f'></textarea>{end}</section>')
+
 
 CSS = '''
+.dump { width: 100%; height: 7.7in; margin-top: 4pt; background: #F7F3EC repeating-linear-gradient(transparent, transparent 25pt, #DDD5C6 25pt, #DDD5C6 26pt); border: .6pt solid #C8C0AE; border-radius: 4pt; }
 @font-face { font-family: "Cinzel"; src: url("/home/claude/brand/fonts/Cinzel-500.ttf"); }
 @page { size: Letter; margin: 0.65in 0.7in 0.7in; @bottom-center { content: counter(page); font-family: "DM Sans"; font-size: 7.5pt; color: #8E9A78; letter-spacing: .15em; } }
 @page :first { margin: 0; @bottom-center { content: none; } }
