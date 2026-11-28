@@ -135,13 +135,13 @@ def week_body(i, c, r):
     return f'''
 <section class="sec c-sand">
   <div class="wrap split">
-    <div class="side"><div class="stick"><p class="eyebrow">This week</p><h2>What we might <em>talk about</em></h2></div></div>
+    <div class="side"><div class="stick"><p class="eyebrow">This week</p><h2>What we might <em>talk about</em></h2><p class="side-note">Starting points, not answers. Come at it from wherever you are.</p></div></div>
     <ul class="main fit-list one reveal">{"".join(f"<li>{t}</li>" for t in themes)}</ul>
   </div>
 </section>
 <section class="sec c-moss">
   <div class="wrap split">
-    <div class="side"><div class="stick"><p class="eyebrow">Between gatherings</p><h2>This week, <em>try</em></h2><p class="side-note">Pick one, or none. Showing up is enough.</p></div></div>
+    <div class="side"><div class="stick"><p class="eyebrow">Between gatherings</p><h2>Things to <em>try on</em></h2><p class="side-note">Pick one, or none. Showing up is enough.</p></div></div>
     <ul class="main fit-list one reveal">{tries}</ul>
   </div>
 </section>
@@ -249,11 +249,11 @@ PAGES["path/index.html"] = ("path/", "The Path | Cairn",
 <section class="sec c-slate" id="every-week">
   <div class="wrap">
     <p class="eyebrow">Every week</p>
-    <h2>What we <em>carry through.</em></h2>
+    <h2>A few things <em>we try to carry.</em></h2>
     <div class="steps three reveal">
       <div class="step"><h3>Lay a brick</h3><p>We open by sharing one brick we laid since last time. Big or small, it counts. Growth is slow, like turning a big ship, so we celebrate every step.</p></div>
-      <div class="step"><h3>Stay curious</h3><p>None of us has it figured out. The moment you think you do, get curious again. There's always more going on than we can see.</p></div>
-      <div class="step"><h3>Speak from your own experience</h3><p>No fixing, no lecturing, no advice unless someone asks. Just where you're at. That's the only place any of us can speak from with authority.</p></div>
+      <div class="step"><h3>Stay curious</h3><p>None of us has it all figured out, and that's kind of the point. There's always more going on than we can see.</p></div>
+      <div class="step"><h3>Speak from your own experience</h3><p>Just where you're at, no fixing and no advice unless someone asks. Your own experience is the thing only you can bring.</p></div>
       <div class="step"><h3>Try things on</h3><p>Every practice is something to try, like clothes in a fitting room. Keep what fits. Leave what doesn't.</p></div>
       <div class="step"><h3>Go slow</h3><p>You can't do this work slow enough. It has to settle in before it becomes yours.</p></div>
       <div class="step"><h3>Hold space</h3><p>We don't fix and we don't rush to fill the silence. We let each man have his own experience, and we do the same for ourselves.</p></div>
@@ -397,7 +397,7 @@ for i, c in enumerate(CONVERSATIONS, 1):
     <h2>{c[0]}</h2>
     <p class="c-wk-open">{c[1]}</p>
     <div class="c-wk-grid">
-      <div><p class="mini-h">This week, try</p><ul class="fit-list one">{"".join(f"<li>{t}</li>" for t in rd["try"])}</ul></div>
+      <div><p class="mini-h">Things to try on</p><ul class="fit-list one">{"".join(f"<li>{t}</li>" for t in rd["try"])}</ul></div>
       <div><p class="mini-h">Read, watch or listen</p><ul class="c-reads">{"".join(item(*x) for x in rd["items"])}</ul></div>
     </div>
     {('<p class="mini-h">Go deeper</p>' + books.week_books(BOOKS.get(c[0], []), "../")) if BOOKS.get(c[0]) else ""}
@@ -408,7 +408,7 @@ for i, c in enumerate(CONVERSATIONS, 1):
 chat = f'<a class="btn btn-stone" href="{GROUP_CHAT}" target="_blank" rel="noopener">Join the group chat</a>' if GROUP_CHAT else ''
 group = head("../", "Your group | Cairn", "Weekly topics for Cairn members.") + header("../", None) + page_hero(
 "For Cairn members", "Your <em>group.</em>",
-"A new conversation shows up here each week, in order from the first. Nothing to keep up with. Read what calls to you.") + f'''
+"A new conversation shows up here each week. These are starting points, not answers. Come at each one from wherever you are, explore what calls to you, and leave the rest.") + f'''
 <section class="sec c-steel" id="how-we-share">
   <div class="wrap split">
     <div class="side"><div class="stick"><p class="eyebrow">Tips for sharing</p><h2>Try these <em>on.</em></h2><p class="side-note">These aren't rules. They're suggestions, and some of them are muscles to build. For a lot of us this is a new way of doing things, so it's a place to practice laying bricks. Use what works for you.</p></div></div>
