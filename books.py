@@ -28,6 +28,7 @@ SHELVES = [
     ('Daring Greatly', 'Brené Brown', '9781592408412', 'Vulnerability as courage, not weakness.'),
     ('The Seven Principles for Making Marriage Work', 'John Gottman and Nan Silver', '9780553447712', 'What decades of research say keeps couples close.'),
     ('Eight Dates', 'John Gottman and Julie Schwartz Gottman', '9781523504466', 'Eight conversations to have with your partner, on trust, conflict, money, dreams and more.'),
+    ('Fight Right', 'Julie Schwartz Gottman and John Gottman', '9780593579657', 'How to argue so it brings you closer instead of further apart.'),
     ('Mating in Captivity', 'Esther Perel', '9780060753641', 'Keeping desire alive in long love.'),
   ]),
   ('Meaning and spirit', 'Purpose, faith in whatever form, and the quiet stuff.', [

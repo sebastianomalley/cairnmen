@@ -56,6 +56,7 @@ READINGS = {
           "Think about how anger showed up in the house you grew up in."],
   "items": [
     ("Why We Get Mad, and Why It's Healthy", "Ryan Martin, TEDx", "Watch", "https://www.ted.com/talks/ryan_martin_why_we_get_mad_and_why_it_s_healthy", "An anger researcher on why we need it."),
+    ("How to Fight Without Hurting Your Relationship", "The Gottmans, Greater Good", "Read", "https://greatergood.berkeley.edu/article/item/how_to_fight_without_hurting_your_relationship", "Anger at the people closest to us, and how to keep a fight from doing damage."),
     ("Why Do We Need Anger?", "Ryan Martin, NPR TED Radio Hour", "Listen", "https://www.npr.org/2019/10/18/769450162/ryan-martin-why-do-we-need-anger", "The same idea if you'd rather listen."),
   ]},
 "Power": {
@@ -97,4 +98,4 @@ READINGS = {
 }
 
 # Books shown at the bottom of each week (titles must match books.py)
-BOOKS = {'Who I am': ['Inner Work', 'Daring Greatly'], 'Play and adventure': ['Finding Ultra'], 'Brotherhood': ['Of Boys and Men', "I Don't Want to Talk About It"], 'Body and health': ['Breath', 'The Heart of Yoga'], 'Where I come from': ['How to Do the Work'], 'Love': ['Eight Dates', 'The Seven Principles for Making Marriage Work'], 'Anger': ['Dealing with Feeling', 'No Bad Parts'], 'Power': ['The Let Them Theory'], 'The shadow': ['Meeting the Shadow'], 'Spirit': ['The Book of Awakening', 'Think Like a Monk'], 'Death and grief': ['The Five Invitations'], 'Purpose and the road ahead': ["Man's Search for Meaning", 'Let Your Life Speak']}
+BOOKS = {'Who I am': ['Inner Work', 'Daring Greatly'], 'Play and adventure': ['Finding Ultra'], 'Brotherhood': ['Of Boys and Men', "I Don't Want to Talk About It"], 'Body and health': ['Breath', 'The Heart of Yoga'], 'Where I come from': ['How to Do the Work'], 'Love': ['Eight Dates', 'Fight Right'], 'Anger': ['Dealing with Feeling', 'No Bad Parts'], 'Power': ['The Let Them Theory'], 'The shadow': ['Meeting the Shadow'], 'Spirit': ['The Book of Awakening', 'Think Like a Monk'], 'Death and grief': ['The Five Invitations'], 'Purpose and the road ahead': ["Man's Search for Meaning", 'Let Your Life Speak']}
