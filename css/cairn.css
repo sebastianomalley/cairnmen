@@ -371,3 +371,15 @@ body.cairn > main { background: #ECE9E3; }
 .cairn .sec h2::after, .cairn .c-slate h2::after { width: min(260px, 70%); height: 2px; margin-top: 22px; border-radius: 2px;
   background: linear-gradient(90deg, #B0713E 0%, #C08A5C 40%, rgba(192,138,92,0) 100%); }
 .cairn .c-slate h2::after { background: linear-gradient(90deg, #D9A27A 0%, #C9895A 40%, rgba(201,137,90,0) 100%); }
+
+/* ---------- Glow: one soft, even light (no inner/outer band) and a gentle breath */
+.c-biglogo-wrap::before {
+  background: radial-gradient(circle closest-side,
+    rgba(226,180,138,.50) 0%, rgba(222,172,128,.42) 18%, rgba(214,160,116,.30) 38%,
+    rgba(204,146,102,.17) 58%, rgba(196,136,92,.07) 78%, rgba(196,136,92,0) 100%);
+  filter: blur(8px); will-change: opacity, transform; }
+@keyframes c-glow { 0%, 100% { opacity: .72; transform: scale(.985); } 50% { opacity: 1; transform: scale(1.035); } }
+@keyframes c-bloom { 0% { opacity: 0; transform: scale(.4); } 60% { opacity: 1; transform: scale(1.06); } 100% { opacity: .72; transform: scale(.985); } }
+@media (prefers-reduced-motion: no-preference) {
+  .c-biglogo-wrap::before { animation: c-bloom 2s cubic-bezier(.25,.8,.3,1) 2.3s both, c-glow 7s cubic-bezier(.45,0,.55,1) 4.3s infinite; }
+}
