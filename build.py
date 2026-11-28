@@ -231,11 +231,26 @@ topics = "".join(f'<li><span class="n">{i:02d}</span><div><b>{c[0]}</b><span>{c[
 PAGES["path/index.html"] = ("path/", "The Path | Cairn",
 "Twelve conversations Cairn groups walk through together, and the workbook that goes with them.", "", page_hero(
 "The Path", "Twelve <em>conversations.</em>",
-"A loose path we walk together, one conversation at a time. It starts easy and goes deeper as the group gets to know each other.") + f'''
+"A loose path we walk together, one conversation at a time. It starts with who you are, goes deeper as the group builds trust, and ends with letting life lead.") + f'''
 <section class="sec c-sand">
   <div class="wrap split">
     <div class="side"><div class="stick"><p class="eyebrow">What we talk about</p><h2>One step <em>at a time</em></h2><p class="side-note">Each group finds its own pace. These are a starting place, not a syllabus.</p></div></div>
     <ol class="main c-path">{topics}</ol>
+  </div>
+</section>
+
+<section class="sec c-slate" id="every-week">
+  <div class="wrap">
+    <p class="eyebrow">Every week</p>
+    <h2>What we <em>carry through.</em></h2>
+    <div class="steps three reveal">
+      <div class="step"><h3>Lay a brick</h3><p>We open by sharing one brick we laid since last time. Big or small, it counts. Growth is slow, like turning a big ship, so we celebrate every step.</p></div>
+      <div class="step"><h3>Stay curious</h3><p>None of us has it figured out. The moment you think you do, get curious again. There's always more going on than we can see.</p></div>
+      <div class="step"><h3>Speak from your own experience</h3><p>No fixing, no lecturing, no advice unless someone asks. Just where you're at. That's the only place any of us can speak from with authority.</p></div>
+      <div class="step"><h3>Try things on</h3><p>Every practice is something to try, like clothes in a fitting room. Keep what fits. Leave what doesn't.</p></div>
+      <div class="step"><h3>Go slow</h3><p>You can't do this work slow enough. It has to settle in before it becomes yours.</p></div>
+      <div class="step"><h3>Take a Cairn Walk</h3><p>Walk, hike or run until your body goes quiet. Then look around. Bring back one thing that stopped you, like a stone for the pile.</p></div>
+    </div>
   </div>
 </section>
 

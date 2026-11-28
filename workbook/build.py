@@ -24,7 +24,7 @@ P.append('''<section class="page">
   <h1>Glad you're <em>here.</em></h1>
   <p class="lead">This workbook is yours. Use it as much or as little as you like.</p>
   <p>There's no homework here and nothing to keep up with. Each conversation has a few questions and a few ideas if you want to go further. Do one, some, or none. Some weeks you'll fill pages. Some weeks you'll just show up. Both are enough.</p>
-  <p>Every group is different. It becomes whatever the men in it bring. These pages are just markers along the way, like the stones on a trail. Take what helps and leave the rest.</p>
+  <p>Every group is different. It becomes whatever the men in it bring. These pages are just markers along the way, like the stones on a trail. Take what helps and leave the rest.</p>\n  <p>A few things we carry every week. Lay a brick and celebrate it. Stay curious. Speak from your own experience. Try things on. Go slow.</p>
   <p>Write honestly. Nobody reads this but you, unless you choose to share it.</p>
   <p class="sign">Jason</p>
   <div class="rule"></div>
@@ -48,7 +48,7 @@ for i,(title, opener, themes, further, qs) in enumerate(CONVERSATIONS, 1):
 </section>''')
     P.append('<section class="page"><div class="eyebrow">' + f'{i:02d} &middot; {title}' + '</div><h2>Reflections</h2>'
       + "".join(area(q, 1.45) for q in qs)
-      + area("Something I'm taking with me...", 1.0) + '</section>')
+      + area("A brick I laid this week...", 1.0) + '</section>')
 P.append('<section class="page"><div class="eyebrow">Looking back</div><h1>Where I <em>am now.</em></h1><p class="lead">Read your first pages again before you write.</p>'
   + area("What's different from when I started...", 1.6)
   + area("What I want to remember...", 1.6)

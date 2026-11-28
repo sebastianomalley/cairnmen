@@ -24,6 +24,7 @@ SHELVES = [
     ('The Comfort Crisis', 'Michael Easter', '9780593138762', 'Why a little discomfort, and time outside, makes us healthier and happier.'),
   ]),
   ('Mind and body', 'Steadying the nervous system, the mind and the habits.', [
+    ('When Things Fall Apart', 'Pema Chödrön', '9781611803433', 'What to do when everything falls apart. Lean in instead of running.'),
     ('Meditation for Beginners', 'Jack Kornfield', '9781591799429', 'A simple, warm start to sitting still.'),
     ('Breath', 'James Nestor', '9780735213623', 'How the way you breathe changes your body and mind.'),
     ('The Heart of Yoga', 'T. K. V. Desikachar', '9780892817641', 'A gentle, personal yoga practice, built for your body.'),
@@ -31,6 +32,7 @@ SHELVES = [
   ('Love, friendship and connection', 'Friends, partners, closeness and the courage it takes to be known.', [
     ('The Let Them Theory', 'Mel Robbins', '9781401971366', "Letting go of what you can't control."),
     ('Platonic', 'Marisa G. Franco', '9780593331897', 'How to make and keep real friends as an adult.'),
+    ('Dare to Lead', 'Brené Brown', '9780399592522', 'Courage, trust and tough conversations, put into practice.'),
     ('Daring Greatly', 'Brené Brown', '9781592408412', 'Vulnerability as courage, not weakness.'),
     ('Fight Right', 'Julie Schwartz Gottman and John Gottman', '9780593579657', 'How to argue so it brings you closer instead of further apart.'),
     ('Mating in Captivity', 'Esther Perel', '9780060753641', 'Keeping desire alive in long love.'),
@@ -39,6 +41,7 @@ SHELVES = [
     ('Let Your Life Speak', 'Parker J. Palmer', '9781394235100', 'Listening to your life to find your calling.'),
     ("Man's Search for Meaning", 'Viktor E. Frankl', '9780807014271', 'Finding purpose in the hardest places.'),
     ('Think Like a Monk', 'Jay Shetty', '9781982134488', 'Breathwork, meditation and a calmer mind, from a former monk.'),
+    ('The Universe Has Your Back', 'Gabrielle Bernstein', '9781401946548', 'Trading fear for faith, and noticing the signs along the way.'),
     ('The Book of Awakening', 'Mark Nepo', '9781590035009', 'A short reading for every day of the year.'),
     ('The Five Invitations', 'Frank Ostaseski', '9781250076748', 'What sitting with the dying teaches us about living.'),
   ]),
