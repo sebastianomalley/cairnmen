@@ -416,3 +416,12 @@ body.cairn > main { background: #ECE9E3; }
 .c-price-num b { font-weight: 400; font-size: clamp(2.6rem, 8vw, 3.4rem); color: #1E2226; line-height: 1; }
 .c-price-num span { font-family: var(--sans); font-weight: 600; color: #4C5862; margin-left: 8px; }
 .c-price-note { color: #353B40; font-size: .98rem; }
+
+/* ---------- Nav: copper Join button, copper current page */
+.cairn .nav .btn { background: #B0713E !important; color: #fff !important; font-weight: 600; }
+.cairn .nav .btn:hover { background: #C08A5C !important; }
+.cairn .nav a[aria-current="page"] { color: #B0713E; }
+.cairn .nav a:not(.btn)::after, .cairn .nav a[aria-current="page"]::after { background: #B0713E; }
+@media (max-width: 960px) {
+  .cairn .nav .btn { font-size: 1.15rem; padding: 16px 44px; margin-top: 10px; letter-spacing: .04em; }
+}

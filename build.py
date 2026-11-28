@@ -262,7 +262,7 @@ shelves, nbooks = books.render()
 PAGES["resources/index.html"] = ("resources/", "Resources | Cairn",
 "Books that have meant something to Cairn men, on knowing yourself, being a man, body and mind, love and meaning.", "", page_hero(
 "Resources", "Books that <em>helped.</em>",
-"A few that have meant something to me and to men I've sat with. No homework. Pick one up if it calls to you.") + shelves)
+"A few that have meant something to me and to men I've sat with. Pick one up if it calls to you.") + shelves)
 
 # ---------------------------------------------------------------- ABOUT
 PAGES["about/index.html"] = ("about/", "About | Cairn",

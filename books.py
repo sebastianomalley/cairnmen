@@ -25,9 +25,9 @@ SHELVES = [
     ('Meditation for Beginners', 'Jack Kornfield', '9781591799429', 'A simple, warm start to sitting still.'),
     ('Breath', 'James Nestor', '9780735213623', 'How the way you breathe changes your body and mind.'),
     ('The Heart of Yoga', 'T. K. V. Desikachar', '9780892817641', 'A gentle, personal yoga practice, built for your body.'),
-    ('The Let Them Theory', 'Mel Robbins', '9781401971366', "Letting go of what you can't control."),
   ]),
   ('Love, friendship and connection', 'Friends, partners, closeness and the courage it takes to be known.', [
+    ('The Let Them Theory', 'Mel Robbins', '9781401971366', "Letting go of what you can't control."),
     ('Platonic', 'Marisa G. Franco', '9780593331897', 'How to make and keep real friends as an adult.'),
     ('Daring Greatly', 'Brené Brown', '9781592408412', 'Vulnerability as courage, not weakness.'),
     ('Fight Right', 'Julie Schwartz Gottman and John Gottman', '9780593579657', 'How to argue so it brings you closer instead of further apart.'),
@@ -85,7 +85,7 @@ def render():
         for t in items:
             lis.append(book(n, *t)); n += 1
         shelves.append(f'<div class="shelf-panel {TONES[k % len(TONES)]}"><div class="wrap"><div class="shelf-head reveal"><span class="shelf-num">0{k+1}</span><h3>{name}</h3><p>{blurb}</p></div><div class="shelf"><ul>{"".join(lis)}</ul></div></div></div>')
-    note = "Some of these are affiliate links. If you buy through them I may earn a small commission, at no extra cost to you."
+    note = "Some of these are affiliate links. If you buy through one, the price is the same for you, and Cairn earns a small commission. It all goes back into Cairn, including keeping a few pay-what-you-can seats open in every group."
     if AMAZON_TAG: note += " As an Amazon Associate I earn from qualifying purchases."
     return f'''<section class="c-books" id="books">
   {"".join(shelves)}
