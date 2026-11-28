@@ -64,9 +64,18 @@ def by_title(t):
             if it[0] == t: return it
     raise KeyError(t)
 
-def week_books(titles):
+def week_books(titles, r=""):
+    """Books inside a week: cover, title and why, no buy buttons. Buying lives on the Resources page."""
     if not titles: return ""
-    return '<div class="shelf c-wk-books"><ul>' + "".join(book(i, *by_title(t)) for i, t in enumerate(titles)) + '</ul></div>'
+    lis = []
+    for i, t in enumerate(titles):
+        title, author, isbn, why = by_title(t)
+        last = author.split(" and ")[0].split()[-1]
+        lis.append(f'<li><span class="cover spine" style="--c:{SPINES[i % len(SPINES)]}"><span class="st">{title}</span><span class="sa">{last}</span>'
+                   f'<img src="https://images-us.bookshop.org/ingram/{isbn}.jpg?width=300" alt="Cover of {title}" loading="lazy" onerror="this.remove()"></span>'
+                   f'<div class="info"><b><i>{title}</i></b><span class="by">{author}</span><span class="why">{why}</span></div></li>')
+    return (f'<div class="shelf c-wk-books"><ul>{"".join(lis)}</ul></div>'
+            f'<p class="c-wk-books-note">These and more are on the <a href="{r}resources/">Resources</a> page.</p>')
 
 def render():
     n = 0; shelves = []

@@ -404,3 +404,15 @@ body.cairn > main { background: #ECE9E3; }
   .c-land-down { animation: c-fade 1s ease 3.8s both, c-bob 2.6s ease-in-out 4.8s infinite; }
 }
 @media (prefers-reduced-motion: reduce) { .c-biglogo-wrap::before { animation: none; opacity: .9; transform: none; } }
+
+/* ---------- Books inside a week: no buy buttons */
+.c-wk-books .cover { cursor: default; }
+.c-wk-books-note { margin-top: 18px; font-size: .92rem; color: #4C5862; }
+.c-wk-books-note a { color: #1E2226; font-weight: 700; text-underline-offset: 3px; }
+.c-wk-books-note a:hover { color: var(--copper); }
+
+/* ---------- Founding group price */
+.c-price-num { margin-top: 26px; font-family: var(--serif); }
+.c-price-num b { font-weight: 400; font-size: clamp(2.6rem, 8vw, 3.4rem); color: #1E2226; line-height: 1; }
+.c-price-num span { font-family: var(--sans); font-weight: 600; color: #4C5862; margin-left: 8px; }
+.c-price-note { color: #353B40; font-size: .98rem; }

@@ -128,7 +128,7 @@ def week_body(i, c, r):
   <div class="wrap">
     <p class="eyebrow">If you want to go deeper</p>
     <h2>{"A book" if len(bt) == 1 else "Books"} for <em>this week</em></h2>
-    {books.week_books(bt)}
+    {books.week_books(bt, r)}
   </div>
 </section>''' if bt else ""
     chat = f'<p class="c-chat"><a class="btn btn-stone" href="{GROUP_CHAT}" target="_blank" rel="noopener">Talk about it in the group chat</a></p>' if GROUP_CHAT else ''
@@ -298,7 +298,22 @@ PAGES["about/index.html"] = ("about/", "About | Cairn",
 PAGES["join/index.html"] = ("join/", "Join | Cairn",
 "The first Cairn group is forming now. Leave your details and Jason will reach out.", "", page_hero(
 "The first gathering", "Get on <em>the list.</em>",
-"The first Cairn group is forming now. Leave your details and I'll reach out with dates, cost and next steps. No pressure.") + f'''
+"The first Cairn group is forming now. Leave your details and I'll reach out with dates and next steps. No pressure.") + f'''
+<section class="sec c-steel" id="founding">
+  <div class="wrap split">
+    <div class="side"><div class="stick"><p class="eyebrow">The first group</p><h2>The founding <em>group</em></h2></div></div>
+    <div class="main reveal c-price">
+      <p>The first Cairn group is small on purpose, and the men in it help shape what Cairn becomes. It's priced that way.</p>
+      <ul class="fit-list one">
+        <li>12 weekly gatherings, about 90 minutes each</li>
+        <li>6 to 8 men</li>
+        <li>The Cairn workbook and weekly pages included</li>
+      </ul>
+      <p class="c-price-num"><b>$175</b> <span>for all 12 weeks</span></p>
+      <p class="c-price-note">A couple of seats are pay what you can. If money's the only thing in the way, just tell me. Later groups will cost a bit more.</p>
+    </div>
+  </div>
+</section>
 <section class="sec c-sand" id="join">
   <div class="wrap split">
     <div class="side"><div class="stick"><p class="eyebrow">What happens next</p><h2>A simple <em>hello.</em></h2><p class="c-side-note">Most of us have plenty of people around and not many we really talk to. If you're ready to go a little deeper, fill out the form and I'll let you know when the next group starts.</p></div></div>
@@ -345,7 +360,7 @@ for i, c in enumerate(CONVERSATIONS, 1):
       <div><p class="mini-h">This week, try</p><ul class="fit-list one">{"".join(f"<li>{t}</li>" for t in rd["try"])}</ul></div>
       <div><p class="mini-h">Read, watch or listen</p><ul class="c-reads">{"".join(item(*x) for x in rd["items"])}</ul></div>
     </div>
-    {('<p class="mini-h">Go deeper</p>' + books.week_books(BOOKS.get(c[0], []))) if BOOKS.get(c[0]) else ""}
+    {('<p class="mini-h">Go deeper</p>' + books.week_books(BOOKS.get(c[0], []), "../")) if BOOKS.get(c[0]) else ""}
     <p><a class="btn btn-line" href="../w/{slug(c[0])}/">The full week, with questions</a></p>
   </div>
 </article>''')
