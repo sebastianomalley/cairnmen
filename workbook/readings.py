@@ -77,6 +77,7 @@ READINGS = {
   "try": ["Notice where you bring light to someone, and where you could bring a little more.",
           "Five quiet minutes each morning. Sit, breathe, nothing else."],
   "items": [
+    ("Key to Freedom", "Robina Courtin", "Watch", "https://www.youtube.com/@RobinaCourtinYouTube", "A short documentary about a Buddhist nun teaching meditation to men in prison, and what it means to free your mind wherever you are."),
     ("How to Be More Spiritually Aware", "Tris Thorp, Chopra", "Read", "https://chopra.com/blogs/meditation/how-to-be-more-spiritually-aware", "A beginner's way in."),
     ("18 Clear Traits You're a Lightworker", "Sylvia Salow", "Read", "https://sylviasalow.com/2019/03/12/traits-youre-a-lightwoker", "The idea of being someone who brings light."),
     ("Spiritual Beings Having a Human Experience", "Scott Alpert", "Read", "", "A therapist on spirit, for believers and skeptics alike."),
