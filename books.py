@@ -52,11 +52,14 @@ def isbn10(i13):
     core = i13[3:12]; s = sum((10-i)*int(d) for i, d in enumerate(core)) % 11; c = (11-s) % 11
     return core + ("X" if c == 10 else str(c))
 
+import re as _re
+def bslug(t): return "book-" + _re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
+
 def book(n, title, author, isbn, why):
     bs = f"https://bookshop.org/a/{BOOKSHOP_ID}/{isbn}"
     az = f"https://www.amazon.com/dp/{isbn10(isbn)}" + (f"?tag={AMAZON_TAG}" if AMAZON_TAG else "")
     last = author.split(" and ")[0].split()[-1]
-    return (f'<li><a class="cover spine" href="{bs}" target="_blank" rel="noopener sponsored" style="--c:{SPINES[n % len(SPINES)]}"><span class="st">{title}</span><span class="sa">{last}</span>'
+    return (f'<li id="{bslug(title)}"><a class="cover spine" href="{bs}" target="_blank" rel="noopener sponsored" style="--c:{SPINES[n % len(SPINES)]}"><span class="st">{title}</span><span class="sa">{last}</span>'
             f'<img src="https://images-us.bookshop.org/ingram/{isbn}.jpg?width=300" alt="Cover of {title}" loading="lazy" onerror="this.remove()"></a>'
             f'<div class="info"><b><i>{title}</i></b><span class="by">{author}</span><span class="why">{why}</span>'
             f'<span class="buy"><a href="{bs}" target="_blank" rel="noopener sponsored">Bookshop.org</a>'
@@ -76,9 +79,11 @@ def week_books(titles, r=""):
     for i, t in enumerate(titles):
         title, author, isbn, why = by_title(t)
         last = author.split(" and ")[0].split()[-1]
-        lis.append(f'<li><span class="cover spine" style="--c:{SPINES[i % len(SPINES)]}"><span class="st">{title}</span><span class="sa">{last}</span>'
-                   f'<img src="https://images-us.bookshop.org/ingram/{isbn}.jpg?width=300" alt="Cover of {title}" loading="lazy" onerror="this.remove()"></span>'
-                   f'<div class="info"><b><i>{title}</i></b><span class="by">{author}</span><span class="why">{why}</span></div></li>')
+        href = f"{r}resources/#{bslug(title)}"
+        lis.append(f'<li><a class="cover spine" href="{href}" style="--c:{SPINES[i % len(SPINES)]}" aria-label="More about {title}"><span class="st">{title}</span><span class="sa">{last}</span>'
+                   f'<img src="https://images-us.bookshop.org/ingram/{isbn}.jpg?width=300" alt="Cover of {title}" loading="lazy" onerror="this.remove()"></a>'
+                   f'<div class="info"><a class="c-bk-t" href="{href}"><b><i>{title}</i></b></a><span class="by">{author}</span><span class="why">{why}</span>'
+                   f'<a class="c-bk-more" href="{href}">More about this book &rarr;</a></div></li>')
     return (f'<div class="shelf c-wk-books"><ul>{"".join(lis)}</ul></div>'
             f'<p class="c-wk-books-note">These and more are on the <a href="{r}resources/">Resources</a> page.</p>')
 

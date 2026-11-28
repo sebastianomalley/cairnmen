@@ -467,3 +467,14 @@ body.cairn > main { background: #ECE9E3; }
 .c-share .mini-h { margin-bottom: 8px; }
 .c-share-soon { font-size: .88rem; opacity: .7; font-style: italic; }
 .cairn .c-sign { line-height: 1.3; }
+
+/* ---------- Week books link to their spot on Resources */
+.cairn .c-wk-books .c-bk-t { color: inherit; text-decoration: none; }
+.cairn .c-wk-books .c-bk-t:hover { color: #B0713E; }
+.cairn .c-bk-more { display: inline-block; margin-top: 8px; font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #B0713E; text-decoration: none; }
+.cairn .c-bk-more:hover { text-decoration: underline; }
+.cairn .c-wk-books a.cover { transition: transform .25s ease; }
+.cairn .c-wk-books a.cover:hover { transform: translateY(-3px); }
+.cairn .shelf li[id] { scroll-margin-top: 110px; }
+.cairn .shelf li:target { outline: 2px solid #B0713E; outline-offset: 10px; border-radius: 2px; animation: c-bk-flash 2.4s ease-out 1; }
+@keyframes c-bk-flash { 0% { background: rgba(176,113,62,.18); } 100% { background: transparent; } }
