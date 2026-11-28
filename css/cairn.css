@@ -366,3 +366,8 @@ body.cairn > main { background: #ECE9E3; }
 /* ---------- Home landing fills the whole phone screen, under Safari's toolbar too */
 .c-land { min-height: calc(100svh - 96px); }
 @supports (height: 100lvh) { .c-land { min-height: calc(100lvh - 96px); } }
+
+/* ---------- Heading line: one copper stroke that fades out */
+.cairn .sec h2::after, .cairn .c-slate h2::after { width: min(260px, 70%); height: 2px; margin-top: 22px; border-radius: 2px;
+  background: linear-gradient(90deg, #B0713E 0%, #C08A5C 40%, rgba(192,138,92,0) 100%); }
+.cairn .c-slate h2::after { background: linear-gradient(90deg, #D9A27A 0%, #C9895A 40%, rgba(201,137,90,0) 100%); }
