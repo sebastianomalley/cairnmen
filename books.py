@@ -41,7 +41,7 @@ SHELVES = [
     ('Let Your Life Speak', 'Parker J. Palmer', '9781394235100', 'Listening to your life to find your calling.'),
     ("Man's Search for Meaning", 'Viktor E. Frankl', '9780807014271', 'Finding purpose in the hardest places.'),
     ('Think Like a Monk', 'Jay Shetty', '9781982134488', 'Breathwork, meditation and a calmer mind, from a former monk.'),
-    ('The Universe Has Your Back', 'Gabrielle Bernstein', '9781401946548', 'Trading fear for faith, and noticing the signs along the way.'),
+    ('The Universe Has Your Back', 'Gabrielle Bernstein', '9781401946555', 'Trading fear for faith, and noticing the signs along the way.'),
     ('The Book of Awakening', 'Mark Nepo', '9781590035009', 'A short reading for every day of the year.'),
     ('The Five Invitations', 'Frank Ostaseski', '9781250076748', 'What sitting with the dying teaches us about living.'),
   ]),
