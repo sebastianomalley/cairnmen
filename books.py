@@ -17,11 +17,13 @@ SHELVES = [
     ('Iron John', 'Robert Bly', '9780306824265', 'Fathers, sons, and what boys need to become men.'),
     ('Of Boys and Men', 'Richard V. Reeves', '9780815740667', 'Why so many men are struggling, and what helps.'),
     ("I Don't Want to Talk About It", 'Terrence Real', '9780684835396', 'The quiet pain many men carry, and a way through it.'),
+  ]),
+  ('Adventure and the outdoors', 'Getting outside, pushing a little, and finding the fun again.', [
     ('The Backyard Adventurer', 'Beau Miles', '9781922267306', 'Adventure close to home, with a tin of beans and some elbow grease.'),
     ('Finding Ultra', 'Rich Roll', '9780307952202', 'Hitting bottom at 40 and rebuilding body and life.'),
+    ('The Comfort Crisis', 'Michael Easter', '9780593138762', 'Why a little discomfort, and time outside, makes us healthier and happier.'),
   ]),
   ('Mind and body', 'Steadying the nervous system, the mind and the habits.', [
-    ('The Comfort Crisis', 'Michael Easter', '9780593138762', 'Why a little discomfort, and time outside, makes us healthier and happier.'),
     ('Meditation for Beginners', 'Jack Kornfield', '9781591799429', 'A simple, warm start to sitting still.'),
     ('Breath', 'James Nestor', '9780735213623', 'How the way you breathe changes your body and mind.'),
     ('The Heart of Yoga', 'T. K. V. Desikachar', '9780892817641', 'A gentle, personal yoga practice, built for your body.'),
