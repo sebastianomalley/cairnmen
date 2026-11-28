@@ -127,11 +127,11 @@ P.append('<section class="page"><div class="eyebrow">Brain dump</div><h1>Get it 
   + area("", 2.6) + '</section>')
 for i in range(5):
     end = '<p class="end" style="margin-top:8pt">Cairn &middot; A gathering of men &middot; cairnmen.com</p>' if i == 4 else ''
-    P.append(f'<section class="page"><div class="eyebrow">Brain dump</div>' + area("Date...", 0.3).replace('style="height:0.3in"', 'style="height:0.3in;width:40%"') + f'<textarea name="{fid()}" class="dump"' + (' style="height:7.3in"' if i == 4 else '') + f'></textarea>{end}</section>')
+    P.append(f'<section class="page"><div class="eyebrow">Brain dump</div>' + area("Date:", 0.3).replace('style="height:0.3in"', 'style="height:0.3in;width:40%"') + f'<textarea name="{fid()}" class="dump"' + (' style="height:521.2pt"' if i == 4 else '') + f'></textarea>{end}</section>')
 
 
 CSS = '''
-.dump { width: 100%; height: 7.7in; margin-top: 4pt; background: #F7F3EC repeating-linear-gradient(transparent, transparent 25pt, #DDD5C6 25pt, #DDD5C6 26pt); border: .6pt solid #C8C0AE; border-radius: 4pt; }
+.dump { width: 100%; padding: 0; box-sizing: border-box; height: 547.2pt; margin-top: 4pt; background: #F7F3EC repeating-linear-gradient(transparent, transparent 25pt, #DDD5C6 25pt, #DDD5C6 26pt); border: .6pt solid #C8C0AE; border-radius: 4pt; }
 @font-face { font-family: "Cinzel"; src: url("/home/claude/brand/fonts/Cinzel-500.ttf"); }
 @page { size: Letter; margin: 0.65in 0.7in 0.7in; @bottom-center { content: counter(page); font-family: "DM Sans"; font-size: 7.5pt; color: #8E9A78; letter-spacing: .15em; } }
 @page :first { margin: 0; @bottom-center { content: none; } }
