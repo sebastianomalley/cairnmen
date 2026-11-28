@@ -1,12 +1,6 @@
 # Cairn
 
-https://cairnmen.com
+https://cairnmen.com is showing a coming soon page.
 
-Pages: Home, The Path, Resources, About, Join, plus hidden weekly pages at /w/<topic>/.
-
-- Words and page layout: build.py
-- The 12 topics: workbook/conversations.py
-- Books: books.py
-- Workbook PDF: cd workbook && python3 build.py
-
-Then run python3 build.py to rebuild every page.
+The full site (Home, The Path, Resources, About, Join, the group page, weekly pages, workbook) lives on the `full-site` branch.
+To go live: merge `full-site` into `main`, or set GitHub Pages to build from `full-site`.
