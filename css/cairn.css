@@ -386,13 +386,13 @@ body.cairn > main { background: #ECE9E3; }
 
 /* ---------- Glow: rises behind the stones like the sun coming up, then breathes */
 @keyframes c-sunrise {
-  0%   { opacity: 0;   transform: translateY(38%) scale(.55); filter: blur(10px) saturate(1.7) brightness(.75) hue-rotate(-14deg); }
-  35%  { opacity: .55; transform: translateY(22%) scale(.72); filter: blur(9px) saturate(1.45) brightness(.85) hue-rotate(-9deg); }
-  75%  { opacity: .95; transform: translateY(3%) scale(.98);  filter: blur(8px) saturate(1.1) brightness(1) hue-rotate(-2deg); }
+  0%   { opacity: 0;   transform: translateY(38%) scale(.55); filter: blur(10px) saturate(1.7) brightness(.8) hue-rotate(-14deg); }
+  18%  { opacity: .5;  transform: translateY(28%) scale(.66); filter: blur(9px) saturate(1.55) brightness(.85) hue-rotate(-11deg); }
+  70%  { opacity: .95; transform: translateY(4%) scale(.97);  filter: blur(8px) saturate(1.15) brightness(1) hue-rotate(-3deg); }
   100% { opacity: .9;  transform: translateY(0) scale(1);    filter: blur(8px); }
 }
 @keyframes c-glow { 0%, 100% { opacity: .9; transform: scale(1); } 50% { opacity: .6; transform: scale(.96); } }
 @media (prefers-reduced-motion: no-preference) {
-  .c-biglogo-wrap::before { animation: c-sunrise 4.2s cubic-bezier(.33,0,.2,1) 2.1s both, c-glow 8s ease-in-out 6.3s infinite; }
+  .c-biglogo-wrap::before { animation: c-sunrise 3.8s cubic-bezier(.3,0,.25,1) 1.5s both, c-glow 8s ease-in-out 5.3s infinite; }
 }
 @media (prefers-reduced-motion: reduce) { .c-biglogo-wrap::before { animation: none; opacity: .9; transform: none; } }
