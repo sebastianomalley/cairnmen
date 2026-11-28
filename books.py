@@ -34,6 +34,7 @@ SHELVES = [
     ('Think Like a Monk', 'Jay Shetty', '9781982134488', 'Ancient wisdom for a calmer, clearer mind.'),
     ('The Book of Awakening', 'Mark Nepo', '9781590035009', 'A short reading for every day of the year.'),
     ('Water, Water', 'Billy Collins', '9780593731048', 'Poems about the small wonders of ordinary days.'),
+    ('The Five Invitations', 'Frank Ostaseski', '9781250076748', 'What sitting with the dying teaches us about living.'),
   ]),
 ]
 SPINES = ["#3A4032", "#5E6B4C", "#7A6A55", "#4B5560", "#8C7A5C", "#2F3A33"]
@@ -52,6 +53,16 @@ def book(n, title, author, isbn, why):
             f'<span class="buy"><a href="{bs}" target="_blank" rel="noopener sponsored">Bookshop.org</a>'
             f'<a href="{az}" target="_blank" rel="noopener sponsored">Amazon</a></span></div></li>')
 
+
+def by_title(t):
+    for _, _, items in SHELVES:
+        for it in items:
+            if it[0] == t: return it
+    raise KeyError(t)
+
+def week_books(titles):
+    if not titles: return ""
+    return '<div class="shelf c-wk-books"><ul>' + "".join(book(i, *by_title(t)) for i, t in enumerate(titles)) + '</ul></div>'
 
 def render():
     n = 0; shelves = []

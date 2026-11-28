@@ -26,7 +26,7 @@ READINGS = {
           "Ask a friend how he's really doing, then just listen."],
   "items": [
     ("What the World Needs From Men", "Dan Doty, TEDxBozeman", "Watch", "https://www.youtube.com/watch?v=DdAHdbULmNg", "20 minutes on why men need to come together."),
-    ("Brotherhood as an Organized Social Relationship", "Mikaela Sundberg", "Read", "https://doi.org/10.1017/9781108604994.013", "Academic and dense. The short version... you can't decide to be friends, but you can choose brotherhood."),
+    ("Brotherhood as an Organized Social Relationship", "Mikaela Sundberg", "Read", "https://www.cambridge.org/core/product/identifier/9781108604994%23CN-BP-13/type/BOOK_PART", "Academic and dense. The short version... you can't decide to be friends, but you can choose brotherhood."),
     ("Experiencing Brotherhood", "Wyn Mitton", "Read", "", "Brotherhood as something we already share."),
     ("Brotherhood and the Individual", "Mark Davidson", "Read", "", "Why brotherhood starts inside each of us."),
   ]},
@@ -35,8 +35,7 @@ READINGS = {
           "One night this week, phone out of the bedroom."],
   "items": [
     ("Physical, Mental, Emotional, and Spiritual Health Are One", "Murray Blehart", "Read", "", "Health is more than the body, and none of it needs religion."),
-    ("Breath", "James Nestor", "Book", BS + "9780735213623", "How the way you breathe changes your body and mind."),
-    ("The Four Bodies", "Jill Willard", "Read", "", "Physical, emotional, mental, spiritual, and keeping them in balance."),
+    ("The History of Fitness", "Lance Dalleck and Len Kravitz, University of New Mexico", "Read", "https://www.unm.edu/~lkravitz/Article%20folder/history.html", "From hunter-gatherers to the modern gym. How far we've drifted from moving every day."),
   ]},
 "Where I come from": {
   "try": ["Sketch a simple family map. You, your parents, their parents. Note one thing that got handed down.",
@@ -71,7 +70,6 @@ READINGS = {
           "Write down one part of yourself you'd rather people didn't see."],
   "items": [
     ("Why You Need to Get to Know Your Shadow Self", "Psychology Today", "Read", "https://www.psychologytoday.com/us/blog/buddhist-psychology-east-meets-west/202407/why-you-need-to-get-to-know-your-shadow-self", "Jung's shadow, explained plainly."),
-    ("Meeting the Shadow", "Connie Zweig and Jeremiah Abrams", "Book", BS + "9780874776188", "The classic collection on the hidden side of us."),
   ]},
 "Spirit": {
   "try": ["Notice where you bring light to someone, and where you could bring a little more.",
@@ -80,7 +78,7 @@ READINGS = {
     ("How to Be More Spiritually Aware", "Tris Thorp, Chopra", "Read", "https://chopra.com/blogs/meditation/how-to-be-more-spiritually-aware", "A beginner's way in."),
     ("18 Clear Traits You're a Lightworker", "Sylvia Salow", "Read", "https://sylviasalow.com/2019/03/12/traits-youre-a-lightwoker", "The idea of being someone who brings light."),
     ("Spiritual Beings Having a Human Experience", "Scott Alpert", "Read", "", "A therapist on spirit, for believers and skeptics alike."),
-    ("How and When Does the Soul Enter the Human Body?", "Daaji, Heartfulness", "Watch", "", "7 minutes on where the soul comes from."),
+    ("The Existence and Journey of the Soul", "Daaji, Heartfulness", "Read", "https://www.daaji.org/existence-and-journey-of-soul-in-human-body", "Where the soul comes from and how it travels, from the Heartfulness guide."),
   ]},
 "Death and grief": {
   "try": ["Tell someone something you'd regret not saying.",
@@ -95,6 +93,8 @@ READINGS = {
   "items": [
     ("Seven Ways to Find Your Purpose in Life", "Jill Suttie, Greater Good", "Read", "https://greatergood.berkeley.edu/article/item/seven_ways_to_find_your_purpose_in_life", "Practical, research-backed ways in."),
     ("How to Find Your Purpose in Life", "Greater Good", "Read", "https://greatergood.berkeley.edu/article/item/how_to_find_your_purpose_in_life", "Why purpose grows out of connection."),
-    ("Man's Search for Meaning", "Viktor E. Frankl", "Book", BS + "9780807014271", "Finding purpose in the hardest places."),
   ]},
 }
+
+# Books shown at the bottom of each week (titles must match books.py)
+BOOKS = {'Who I am': ['Inner Work', 'Daring Greatly'], 'Play and adventure': ['Finding Ultra'], 'Brotherhood': ['Of Boys and Men', "I Don't Want to Talk About It"], 'Body and health': ['Breath', 'The Heart of Yoga'], 'Where I come from': ['How to Do the Work'], 'Love': ['The Seven Principles for Making Marriage Work', 'Mating in Captivity'], 'Anger': ['No Bad Parts'], 'Power': ['The Let Them Theory'], 'The shadow': ['Meeting the Shadow'], 'Spirit': ['The Book of Awakening', 'Think Like a Monk'], 'Death and grief': ['The Five Invitations'], 'Purpose and the road ahead': ["Man's Search for Meaning", 'Let Your Life Speak']}

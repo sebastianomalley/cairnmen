@@ -6,7 +6,7 @@ import os, re, sys, hashlib
 sys.path.insert(0, "workbook")
 from conversations import CONVERSATIONS
 import books
-from readings import READINGS
+from readings import READINGS, BOOKS
 
 # Release schedule for the group page. First gathering date, YYYY-MM-DD.
 # Each week unlocks 7 days after the last. Leave blank until the date is set.
@@ -103,15 +103,34 @@ def write(path, html):
 
 
 def item(t, who, kind, url, note):
-    head_ = f'<a href="{url}" target="_blank" rel="noopener">{t}</a>' if url else f'{t} <span class="c-soon">link coming</span>'
+    if url:
+        u = url.lower()
+        if "youtube.com" in u or "youtu.be" in u: act = "Watch on YouTube"
+        elif u.endswith(".pdf"): act = "Open the PDF"
+        elif kind == "Watch": act = "Watch it"
+        elif kind == "Listen": act = "Listen"
+        else: act = "Read it"
+        link = f'<a class="c-go" href="{url}" target="_blank" rel="noopener">{act} <span aria-hidden="true">&#8599;</span></a>'
+        head_ = f'<a href="{url}" target="_blank" rel="noopener">{t}</a>'
+    else:
+        link = '<span class="c-soon">Link coming</span>'
+        head_ = t
     by = f'<span class="by">{who}</span>' if who else ''
-    return f'<li><span class="c-kind">{kind}</span><div><b>{head_}</b>{by}<p>{note}</p></div></li>'
+    return f'<li><span class="c-kind">{kind}</span><div><b>{head_}</b>{by}<p>{note}</p>{link}</div></li>'
 
 def week_body(i, c, r):
     title, opener, themes, further, qs = c
     rd = READINGS.get(title, {"try": [], "items": []})
     tries = "".join(f"<li>{t}</li>" for t in rd["try"])
     items = "".join(item(*x) for x in rd["items"])
+    bt = BOOKS.get(title, [])
+    bk = f'''<section class="sec c-steel">
+  <div class="wrap">
+    <p class="eyebrow">If you want to go deeper</p>
+    <h2>{"A book" if len(bt) == 1 else "Books"} for <em>this week</em></h2>
+    {books.week_books(bt)}
+  </div>
+</section>''' if bt else ""
     chat = f'<p class="c-chat"><a class="btn btn-stone" href="{GROUP_CHAT}" target="_blank" rel="noopener">Talk about it in the group chat</a></p>' if GROUP_CHAT else ''
     return f'''
 <section class="sec c-sand">
@@ -132,6 +151,7 @@ def week_body(i, c, r):
     <ul class="main c-reads reveal">{items}</ul>
   </div>
 </section>
+{bk}
 <section class="sec c-slate">
   <div class="wrap">
     <p class="eyebrow">To sit with</p>
@@ -325,6 +345,7 @@ for i, c in enumerate(CONVERSATIONS, 1):
       <div><p class="mini-h">This week, try</p><ul class="fit-list one">{"".join(f"<li>{t}</li>" for t in rd["try"])}</ul></div>
       <div><p class="mini-h">Read, watch or listen</p><ul class="c-reads">{"".join(item(*x) for x in rd["items"])}</ul></div>
     </div>
+    {('<p class="mini-h">Go deeper</p>' + books.week_books(BOOKS.get(c[0], []))) if BOOKS.get(c[0]) else ""}
     <p><a class="btn btn-line" href="../w/{slug(c[0])}/">The full week, with questions</a></p>
   </div>
 </article>''')

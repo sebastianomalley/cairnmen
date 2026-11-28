@@ -271,3 +271,64 @@ body.cairn > .c-foot { flex-shrink: 0; }
 /* Outline buttons on light sections */
 .c-sand .btn-line, .c-moss .btn-line, .c-wk .btn-line { background: rgba(35,38,31,.08); color: #262823; }
 .c-sand .btn-line:hover, .c-moss .btn-line:hover, .c-wk .btn-line:hover { background: rgba(35,38,31,.14); }
+
+/* =========================================================
+   Stone, steel and charcoal palette with copper accents
+   ========================================================= */
+.cairn { --copper: #B0713E; --steel: #3E4A52; --char: #1E2226; }
+html.c-html, .c-foot { background: #1A1D20; }
+.c-sand { background: linear-gradient(165deg, #ECE9E3, #DEDAD2); }
+.c-moss, .c-steel { background: linear-gradient(165deg, #CDD4D7, #B9C3C7); }
+.c-slate { background: radial-gradient(ellipse 60% 70% at 100% 110%, rgba(176,113,62,.22), transparent 65%), linear-gradient(135deg, #1E2226, #2C343A 70%); }
+.c-slate h2 em, .c-slate .eyebrow { color: #D9B08C; }
+.cairn h2 em { color: #46535C; }
+.c-slate h2 em { color: #D9B08C; }
+/* Section label tags */
+.cairn .sec .eyebrow { background: #262C31; color: #E9E4DA; }
+.cairn .c-moss .eyebrow, .cairn .c-steel .eyebrow { background: #262C31; }
+.cairn .c-slate .eyebrow { background: rgba(217,176,140,.16); color: #E7C7A6; }
+.cairn .sec .eyebrow::before { opacity: 1; color: var(--copper); background: var(--copper); box-shadow: 0 -6px 0 -1px var(--copper); }
+/* Copper bar under headings */
+.cairn .sec h2::after, .cairn .c-slate h2::after { background: var(--copper); }
+/* List bullets */
+.cairn .fit-list li::before { border-color: var(--steel); }
+.cairn .fit-list li::after { background: var(--copper); }
+.cairn .fit-list li { border-color: rgba(30,34,38,.16); }
+/* Group page weeks: stone / steel alternating, charcoal week tags */
+.c-group { background: linear-gradient(165deg, #ECE9E3, #DEDAD2); }
+.c-wk:nth-child(even) { background: linear-gradient(165deg, #CDD4D7, #B9C3C7); }
+.c-wk .eyebrow { background: var(--copper); color: #fff; }
+.c-wk:first-child h2::after { background: var(--copper); }
+/* Path list numbers and reading kinds */
+.c-path .n, .c-door .n { color: var(--copper); }
+.c-kind { color: var(--copper); font-weight: 700; }
+
+/* ---------- Readable, obvious links */
+.c-reads b { font-family: var(--sans); font-weight: 700; font-size: 1.12rem; line-height: 1.35; }
+.c-reads b a { text-decoration: none; color: #1E2226; }
+.c-reads b a:hover { color: var(--copper); }
+.c-reads .by { color: #4C5862; font-weight: 600; }
+.c-reads p { color: #353B40; }
+.c-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 8px 14px; background: #262C31; color: #F2EEE6 !important; text-decoration: none; font-size: .85rem; font-weight: 700; letter-spacing: .02em; border-radius: 3px; transition: background .2s ease; }
+.c-go:hover { background: var(--copper); }
+.c-soon { display: inline-block; margin-top: 10px; margin-left: 0; color: #6B5A45; border-color: rgba(107,90,69,.45); }
+.fit-list li { font-weight: 500; }
+.c-q { font-weight: 600; }
+.mini-h { font-weight: 700; color: var(--steel); }
+
+/* ---------- Books inside a week */
+.c-wk-books ul { list-style: none; padding: 0; margin: 26px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+.c-wk-books li { border-color: rgba(30,34,38,.16); }
+.c-wk-books .info b { font-size: 1.15rem; }
+.c-wk-books .buy a { font-weight: 700; }
+@media (max-width: 960px) { .c-wk-books ul { grid-template-columns: 1fr; } }
+
+/* ---------- Charcoal and steel tops */
+.c-hero { background: radial-gradient(ellipse 60% 60% at 90% 110%, rgba(176,113,62,.28), transparent 65%), radial-gradient(ellipse 50% 60% at 0% 0%, rgba(90,108,120,.35), transparent 70%), linear-gradient(140deg, #1A1D20 0%, #262D33 60%, #323C43 100%) !important; }
+.c-hero h1 em, .c-hero .eyebrow { color: #D9B08C; }
+.c-orbs span:nth-child(1) { background: #5A6C78 !important; }
+.c-orbs span:nth-child(2) { background: #B0713E !important; opacity: .18 !important; }
+.c-orbs span:nth-child(3) { background: #3E4A52 !important; }
+.c-land { background: radial-gradient(ellipse 70% 55% at 50% 112%, rgba(176,113,62,.35), transparent 65%), radial-gradient(ellipse 45% 50% at 95% 90%, rgba(90,108,120,.45), transparent 70%), linear-gradient(180deg, #16191C 0%, #232A30 55%, #303A41 100%); }
+.c-biglogo-wrap::before { background: radial-gradient(circle, rgba(217,176,140,.22), transparent 65%); }
+.c-land-down { color: #D9B08C; border-color: rgba(217,176,140,.35); }
