@@ -50,6 +50,57 @@ for i,(title, opener, themes, further, qs) in enumerate(CONVERSATIONS, 1):
     P.append('<section class="page"><div class="eyebrow">' + f'{i:02d} &middot; {title}' + '</div><h2>Reflections</h2>'
       + "".join(area(q, 1.45) for q in qs)
       + area("A brick I laid this week...", 1.0) + '</section>')
+
+# ---------- Tools at the back (after week 12 so week page numbers don't shift)
+P.append('<section class="page"><div class="eyebrow">Tools for the road</div><h1>A few things <em>to reach for.</em></h1>'
+  '<p class="lead">These pages aren\'t tied to one week. Come back to them whenever something comes up.</p>'
+  '<ul class="themes">'
+  '<li><b>Where it started.</b> What the house you grew up in taught you about saying no.</li>'
+  '<li><b>What I\'m available for.</b> Getting clear on what you\'ll show up for, and what you won\'t.</li>'
+  '<li><b>Complaint to need.</b> Turning what bugs you into what you actually need.</li>'
+  '<li><b>Before a hard step.</b> Setting yourself up before you share or stand up for something.</li>'
+  '<li><b>Feelings and needs.</b> Words for when you can\'t find them.</li>'
+  '</ul></section>')
+P.append('<section class="page"><div class="eyebrow">Tools &middot; Where it started</div><h2>What home taught me <em>about no.</em></h2>'
+  + '<p>Before we learn how to hold a line, it helps to see where we learned not to. Go easy. Write what comes.</p>'
+  + area("Growing up, when I spoke up or said no, what happened was...", 0.85)
+  + area("What I saw the adults around me do when someone crossed a line...", 0.85)
+  + area("What I learned I had to do to stay safe, or to be loved...", 0.85)
+  + area("Where I still do that today...", 0.85)
+  + area("What I'd tell the boy I was, knowing what I know now...", 0.85) + '</section>')
+P.append('<section class="page"><div class="eyebrow">Tools &middot; What I&rsquo;m available for</div><h2>Here&rsquo;s what <em>I&rsquo;m available for.</em></h2>'
+  + '<p>Instead of making a list of everything someone does wrong, get clear on what you want. Then make the invitation, and let them choose whether to meet you there.</p>'
+  + area("The relationship or situation...", 0.45)
+  + area("What I value most here...", 0.45)
+  + area("What I'm available for...", 0.65)
+  + area("What I'm not available for anymore...", 0.65)
+  + area("The invitation I want to make, in my own words...", 0.65)
+  + area("However they respond, how I'll take care of myself...", 0.55) + '</section>')
+rows3 = "".join(f'<tr><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td></tr>' for _ in range(9))
+P.append('<section class="page"><div class="eyebrow">Tools &middot; Complaint to need</div><h2>What bugs me, <em>and what&rsquo;s under it.</em></h2>'
+  + '<p>Most complaints are a need in disguise. "He never calls" might be a need for connection. "She always cuts me off" might be a need to be heard. Write the complaint, find the need, then think about what you could actually ask for. The feelings and needs page can help.</p>'
+  + f'<table><thead><tr><th style="width:36%">What bugs me</th><th style="width:28%">What I need</th><th>What I could ask for</th></tr></thead><tbody>{rows3}</tbody></table>'
+  + area("What I noticed doing this...", 1.0) + '</section>')
+P.append('<section class="page"><div class="eyebrow">Tools &middot; Before a hard step</div><h2>Set yourself <em>up.</em></h2>'
+  + '<p>Some steps are harder than others. Sharing something you&rsquo;ve kept quiet, setting a boundary, having the conversation you&rsquo;ve been putting off. It&rsquo;s easy to psych yourself out and bail. That&rsquo;s biology. We&rsquo;re wired to fit in. A plan helps you follow through, and take care of yourself after.</p>'
+  + area("The step I want to take...", 0.5)
+  + area("When and where I'll do it...", 0.45)
+  + area("What I'm afraid will happen...", 0.6)
+  + area("Who I can tell before or after, if I want support...", 0.45)
+  + area("Right after, I'll take care of myself by... (phone on silent, a walk, a run, time alone)", 0.6)
+  + area("However it goes, I want to remember...", 0.55) + '</section>')
+NEEDS = [("Connection", "acceptance, affection, appreciation, belonging, closeness, community, companionship, compassion, consistency, empathy, inclusion, intimacy, love, respect, safety, security, stability, support, to know and be known, to see and be seen, to understand and be understood, trust, warmth"),
+ ("Physical well-being", "air, food, movement, rest, sleep, sexual expression, safety, shelter, touch, water"),
+ ("Honesty", "authenticity, integrity, presence"),
+ ("Play", "joy, humor"),
+ ("Peace", "beauty, communion, ease, equality, harmony, inspiration, order"),
+ ("Autonomy", "choice, freedom, independence, space, spontaneity"),
+ ("Meaning", "awareness, celebration of life, challenge, clarity, competence, consciousness, contribution, creativity, discovery, efficacy, effectiveness, growth, hope, learning, mourning, participation, purpose, self-expression, stimulation, to matter, understanding")]
+P.append('<section class="page"><div class="eyebrow">Tools &middot; Feelings and needs</div><h2>When you can&rsquo;t find <em>the words.</em></h2>'
+  + '<p>Feelings point to needs. When a need is met, we feel good. When it isn&rsquo;t, we feel something hard. If you&rsquo;re stuck, scan this list for what you might need right now.</p>'
+  + "".join(f'<p><b>{k}.</b> {v}</p>' for k, v in NEEDS)
+  + '<p class="mini-note">Needs list &copy; 2005 by Center for Nonviolent Communication. Website: www.cnvc.org. Email: cnvc@cnvc.org. Phone: +1.505-244-4041. Their full feelings and needs inventory is free at cnvc.org.</p>'
+  + '</section>')
 P.append('<section class="page"><div class="eyebrow">Looking back</div><h1>Where I <em>am now.</em></h1><p class="lead">Read your first pages again before you write.</p>'
   + area("What's different from when I started...", 1.6)
   + area("What I want to remember...", 1.6)

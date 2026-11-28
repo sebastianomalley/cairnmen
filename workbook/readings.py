@@ -15,7 +15,7 @@ READINGS = {
   ]},
 "Where I come from": {
   "try": ["Sketch a simple family map. You, your parents, their parents. Note one thing that got handed down.",
-          "Ask an older relative one question you've never asked."],
+          "Fill in the Where it started page at the back of your workbook. What did saying no feel like in your house?"],
   "items": [
     ("How Childhood Trauma Affects Health Across a Lifetime", "Nadine Burke Harris, TEDMED", "Watch", "https://www.ted.com/talks/nadine_burke_harris_how_childhood_trauma_affects_health_across_a_lifetime", "Heavy but important. Why where we come from stays in the body."),
   ]},
@@ -58,10 +58,11 @@ READINGS = {
     ("Why Do We Need Anger?", "Ryan Martin, NPR TED Radio Hour", "Listen", "https://www.npr.org/2019/10/18/769450162/ryan-martin-why-do-we-need-anger", "The same idea if you'd rather listen."),
   ]},
 "Courage and taking a stand": {
-  "try": ["Pick one relationship. Write down what you're available for, and what you're not.",
+  "try": ["Pick one relationship and fill in the What I'm available for page at the back of your workbook.",
           "Have the conversation you've been waiting for the right time to have. Come with curiosity, not a sword."],
   "items": [
     ("How to Find Your Power and Avoid Abusing It", "Dacher Keltner, Greater Good", "Read", "https://greatergood.berkeley.edu/article/item/how_to_find_your_power_avoid_abusing_it", "Real power is given to us by others, and it can be lost."),
+    ("Living BIG, Part 1", "Brené Brown and Ashley Brown Ruiz, Unlocking Us", "Listen", "https://brenebrown.com/podcast/living-big-part-1-of-2/", "Boundaries, integrity and generosity. What has to be in place for me to stay true to myself and still assume the best about you?"),
     ("Why the Secret to Gaining Power Is Different Today", "PBS NewsHour", "Read", "https://www.pbs.org/newshour/making-sense/why-the-secret-to-gaining-power-is-different-today/", "Real strength brings people with you instead of pushing them."),
   ]},
 "Integrity, consistency and trust": {
@@ -73,9 +74,10 @@ READINGS = {
   ]},
 "Love, conflict and growth": {
   "try": ["Tell someone you see the effort they're making, even if it isn't how you'd do it.",
-          "In your next disagreement, ask one real question before you make your point."],
+          "Pick one thing that keeps bugging you and run it through the Complaint to need page at the back of your workbook."],
   "items": [
     ("How to Fight Without Hurting Your Relationship", "The Gottmans, Greater Good", "Read", "https://greatergood.berkeley.edu/article/item/how_to_fight_without_hurting_your_relationship", "How to keep a fight with someone you love from doing damage."),
+    ("Feelings and Needs Inventory", "Center for Nonviolent Communication", "Read", "https://www.cnvc.org/store/feelings-and-needs-inventory", "A free list of feelings and the needs under them. Handy when you can't find the words. Also at the back of your workbook."),
     ("The Practice of Love", "John Welwood, Lion's Roar", "Read", "https://www.lionsroar.com/the-practice-of-love/", "Opening your heart to yourself, maybe the hardest part."),
     ("Three Love Lessons From Existentialism", "Bradon Matthews", "Read", "https://medium.com/hello-love/three-love-lessons-from-existentialism-82613d5bf81d", "What philosophy says about real love."),
     ("John O'Donohue on Beauty, Love and Desire", "The Marginalian", "Read", "https://www.themarginalian.org/2015/09/21/john-odonohue-beauty-love-desire/", "Desire as what pulls us out of our shells toward another heart."),
