@@ -51,7 +51,7 @@ def head(r, title, desc, body=""):
 
 def header(r, active):
     cur = ' aria-current="page"'
-    links = "".join(f'<a href="{r}{h or "./"}"{cur if h == active else ""}>{t}</a>' for h, t in NAV)
+    links = "".join(f'<a href="{r}{h or "./"}"{cur if h and h == active else ""}>{t}</a>' for h, t in NAV)
     return f'''<header class="head">
   <div class="wrap">
     <a class="brand" href="{r or "./"}" aria-label="Cairn home">{LOGO_HEAD}</a>

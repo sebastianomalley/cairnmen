@@ -433,3 +433,9 @@ body.cairn > main { background: #ECE9E3; }
     padding: 15px 64px 15px 68px; margin-top: 18px;
     clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
 }
+
+/* ---------- Menu Join: clean rectangle, no slant */
+.cairn .nav .btn { clip-path: none !important; border-radius: 2px !important; }
+@media (max-width: 960px) {
+  .cairn .nav .btn { padding: 14px 0 !important; width: 220px; text-align: center; margin-top: 22px; font-size: .9rem; letter-spacing: .26em; }
+}
