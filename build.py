@@ -34,6 +34,7 @@ def head(r, title, desc, body=""):
 <script>try{{if(sessionStorage.getItem("cairnLogo"))document.documentElement.classList.add("logo-seen");sessionStorage.setItem("cairnLogo","1")}}catch(e){{}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#EEE8DC">
+<script>if(/^#book-/.test(location.hash)){{var d=document.documentElement;d.style.scrollBehavior="auto";addEventListener("load",function(){{var t=document.querySelector(location.hash);if(t){{t.classList.add("in","is-in","visible");t.scrollIntoView({{block:"center"}});}}setTimeout(function(){{d.style.scrollBehavior="";}},300);}});}}</script>
 <meta name="robots" content="noindex, nofollow">
 <title>{title}</title>
 <meta name="description" content="{desc}">

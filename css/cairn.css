@@ -478,3 +478,12 @@ body.cairn > main { background: #ECE9E3; }
 .cairn .shelf li[id] { scroll-margin-top: 110px; }
 .cairn .shelf li:target { outline: 2px solid #B0713E; outline-offset: 10px; border-radius: 2px; animation: c-bk-flash 2.4s ease-out 1; }
 @keyframes c-bk-flash { 0% { background: rgba(176,113,62,.18); } 100% { background: transparent; } }
+
+/* ---------- Arriving at a book: no race down the page, soft fade-in outline */
+.cairn .shelf li:target { outline: 2px solid #B0713E; outline-offset: 10px; animation: c-bk-settle 1.8s ease-out 1 both; }
+@keyframes c-bk-settle {
+  0%   { outline-color: rgba(176,113,62,0); background: rgba(176,113,62,0); }
+  35%  { outline-color: rgba(176,113,62,1); background: rgba(176,113,62,.14); }
+  100% { outline-color: rgba(176,113,62,1); background: rgba(176,113,62,0); }
+}
+@media (prefers-reduced-motion: reduce) { .cairn .shelf li:target { animation: none; } }
