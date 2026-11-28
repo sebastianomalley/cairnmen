@@ -13,6 +13,7 @@ SHELVES = [
     ('Meeting the Shadow', 'Connie Zweig and Jeremiah Abrams', '9780874776188', "Essays on the parts of us we'd rather not look at."),
   ]),
   ('Being a man', 'What it means to be a man now, and what so many of us carry quietly.', [
+    ('King, Warrior, Magician, Lover', 'Robert Moore and Douglas Gillette', '9780062506061', 'Four sides of a mature man, and what each looks like when it goes wrong.'),
     ('Of Boys and Men', 'Richard V. Reeves', '9780815740667', 'Why so many men are struggling, and what helps.'),
     ("I Don't Want to Talk About It", 'Terrence Real', '9780684835396', 'The quiet pain many men carry, and a way through it.'),
     ('The Backyard Adventurer', 'Beau Miles', '9781922267306', 'Adventure close to home, with a tin of beans and some elbow grease.'),
