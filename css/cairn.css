@@ -332,3 +332,30 @@ html.c-html, .c-foot { background: #1A1D20; }
 .c-land { background: radial-gradient(ellipse 70% 55% at 50% 112%, rgba(176,113,62,.35), transparent 65%), radial-gradient(ellipse 45% 50% at 95% 90%, rgba(90,108,120,.45), transparent 70%), linear-gradient(180deg, #16191C 0%, #232A30 55%, #303A41 100%); }
 .c-biglogo-wrap::before { background: radial-gradient(circle, rgba(217,176,140,.22), transparent 65%); }
 .c-land-down { color: #D9B08C; border-color: rgba(217,176,140,.35); }
+
+/* ---------- Dark all the way down (iPhone Safari paints below the footer with the body color) */
+body.cairn { background: #1A1D20; }
+body.cairn > main { background: #ECE9E3; }
+.c-foot { padding-bottom: calc(36px + env(safe-area-inset-bottom)); }
+
+/* ---------- Glow behind the stones: blooms once the last stone lands, then breathes */
+.c-biglogo-wrap::before { left: 12%; top: 31%; width: 76%; margin-top: -38%; transform: none;
+  background: radial-gradient(circle, rgba(232,190,150,.55) 0%, rgba(176,113,62,.28) 38%, transparent 68%);
+  animation: c-glow 6s ease-in-out infinite; }
+.c-biglogo-wrap::after { content: ""; position: absolute; left: 22%; top: 31%; width: 56%; margin-top: -28%; aspect-ratio: 1; border-radius: 50%;
+  border: 1.5px solid rgba(217,176,140,.7); opacity: 0; z-index: -1; pointer-events: none; }
+@keyframes c-glow { 0%, 100% { opacity: .65; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes c-bloom { 0% { opacity: 0; transform: scale(.3); } 55% { opacity: 1; transform: scale(1.22); } 100% { opacity: .8; transform: scale(1); } }
+@keyframes c-ring { 0% { opacity: .8; transform: scale(.55); } 100% { opacity: 0; transform: scale(1.9); } }
+@media (prefers-reduced-motion: no-preference) {
+  .c-biglogo-wrap::before { animation: c-bloom 1.6s cubic-bezier(.2,.8,.3,1) 2.3s both, c-glow 6s ease-in-out 3.9s infinite; }
+  .c-biglogo-wrap::after { animation: c-ring 1.8s ease-out 2.35s both; }
+}
+@media (prefers-reduced-motion: reduce) { .c-biglogo-wrap::before { animation: none; opacity: .8; } }
+
+/* ---------- Heading line: copper accent on a full-width rule */
+.cairn .sec h2::after { width: 100%; max-width: 560px; height: 3px; border-radius: 0;
+  background: linear-gradient(var(--copper), var(--copper)) left center / 110px 3px no-repeat,
+              linear-gradient(rgba(30,34,38,.18), rgba(30,34,38,.18)) left center / 100% 1px no-repeat; }
+.cairn .c-slate h2::after { background: linear-gradient(#C9895A, #C9895A) left center / 110px 3px no-repeat,
+              linear-gradient(rgba(239,232,218,.22), rgba(239,232,218,.22)) left center / 100% 1px no-repeat; }
