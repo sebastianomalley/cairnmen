@@ -298,10 +298,23 @@ PAGES["about/index.html"] = ("about/", "About | Cairn",
   <div class="wrap c-about">
     <img class="c-photo reveal" src="../img/jason.jpg" alt="Jason O'Malley, smiling, with a grey beard">
     <div class="reveal">
-      <p>Being part of a men's group changed something in me. Sitting in a room with like-minded men, with no judgment and no pressure, I found I could just be where I was. Some weeks I shared. Some weeks I listened. Both were enough.</p>
-      <p>It changed how I show up, for myself and for the people in my life. Cairn is my way of making that kind of space for other men.</p>
-      <p>I'm not here to lead anyone anywhere. I'm here to open the door, hold the space, and sit alongside you.</p>
+      <p>I grew up in a house where criticism came easy and support didn't. There was rage, there were fists, and "I love you" didn't always line up with how I was treated. I learned early to keep chasing approval that was never going to come.</p>
+      <p>I was sexually assaulted three times, by people I knew and trusted. A teacher who saw I wasn't getting what I needed at home took advantage of that too. For a long time I didn't tell anyone. When I tried, it didn't land. So I buried it, and it came out sideways.</p>
+      <p>When I was 29, my brother Scott died at 25. He'd just turned his life around. It knocked the light out of me. I left LA and the acting work I loved, and I numbed out with drinking and cigarettes.</p>
+      <p>Then, slowly, I started laying bricks. Therapy. A lot of workbooks. Learning how to have conflict without it turning into a war. A men's group where I could just be where I was. Training as an end-of-life doula, sitting with people at the end and hearing, again and again, that everyone's a work in progress.</p>
+      <p>None of it defines me, and none of it has to define you. That's why I started Cairn. I'm not here to lead anyone anywhere. I'm here to open the door, hold the space, and sit alongside you.</p>
       <p class="c-sign">With love,<br>Jason</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec c-steel">
+  <div class="wrap split">
+    <div class="side"><div class="stick"><p class="eyebrow">What I believe</p><h2>Room for <em>both stories.</em></h2></div></div>
+    <div class="main reveal">
+      <p>We all go through things, some small and some that knock us flat. It's easy to get stuck in the story where it happened to us and that's all it is. If that's where you are right now, that's all right. You're welcome here exactly as you are.</p>
+      <p>I just want to offer another lens. Alongside the story where you got hurt, what's the story where you're not only the one it happened to? You don't have to pick one and throw out the other. There's room for both.</p>
+      <p>That's what a cairn is. You don't knock down what's already there. You build on it, one stone at a time. Stay curious, keep seeing things a little differently, and keep building on what you know.</p>
     </div>
   </div>
 </section>
