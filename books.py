@@ -6,6 +6,7 @@ AMAZON_TAG = ""   # add your Amazon Associates tag here when you have one, e.g. 
 
 SHELVES = [
   ('Knowing yourself', 'Looking honestly at the patterns, parts and shadows that run the show.', [
+    ('Dealing with Feeling', 'Marc Brackett', '9781250329592', 'How to work with your emotions instead of against them. It helped me with anger.'),
     ('No Bad Parts', 'Richard C. Schwartz', '9781683646686', 'Meeting every part of yourself with curiosity instead of a fight.'),
     ('How to Do the Work', 'Nicole LePera', '9780063012097', 'Seeing your patterns, and starting to change them.'),
     ('Inner Work', 'Robert A. Johnson', '9780062504319', 'Using dreams and imagination to listen inward.'),
@@ -26,6 +27,7 @@ SHELVES = [
   ('Love and connection', 'Partners, closeness and the courage it takes to be known.', [
     ('Daring Greatly', 'Brené Brown', '9781592408412', 'Vulnerability as courage, not weakness.'),
     ('The Seven Principles for Making Marriage Work', 'John Gottman and Nan Silver', '9780553447712', 'What decades of research say keeps couples close.'),
+    ('Eight Dates', 'John Gottman and Julie Schwartz Gottman', '9781523504466', 'Eight conversations to have with your partner, on trust, conflict, money, dreams and more.'),
     ('Mating in Captivity', 'Esther Perel', '9780060753641', 'Keeping desire alive in long love.'),
   ]),
   ('Meaning and spirit', 'Purpose, faith in whatever form, and the quiet stuff.', [
