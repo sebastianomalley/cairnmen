@@ -14,31 +14,29 @@ SHELVES = [
   ]),
   ('Being a man', 'What it means to be a man now, and what so many of us carry quietly.', [
     ('King, Warrior, Magician, Lover', 'Robert Moore and Douglas Gillette', '9780062506061', 'Four sides of a mature man, and what each looks like when it goes wrong.'),
+    ('Iron John', 'Robert Bly', '9780306824265', 'Fathers, sons, and what boys need to become men.'),
     ('Of Boys and Men', 'Richard V. Reeves', '9780815740667', 'Why so many men are struggling, and what helps.'),
     ("I Don't Want to Talk About It", 'Terrence Real', '9780684835396', 'The quiet pain many men carry, and a way through it.'),
     ('The Backyard Adventurer', 'Beau Miles', '9781922267306', 'Adventure close to home, with a tin of beans and some elbow grease.'),
     ('Finding Ultra', 'Rich Roll', '9780307952202', 'Hitting bottom at 40 and rebuilding body and life.'),
   ]),
   ('Mind and body', 'Steadying the nervous system, the mind and the habits.', [
-    ('From Panic to Power', 'Lucinda Bassett', '9780060927585', 'Practical tools for anxiety and fear.'),
+    ('The Comfort Crisis', 'Michael Easter', '9780593138762', 'Why a little discomfort, and time outside, makes us healthier and happier.'),
     ('Meditation for Beginners', 'Jack Kornfield', '9781591799429', 'A simple, warm start to sitting still.'),
     ('Breath', 'James Nestor', '9780735213623', 'How the way you breathe changes your body and mind.'),
     ('The Heart of Yoga', 'T. K. V. Desikachar', '9780892817641', 'A gentle, personal yoga practice, built for your body.'),
     ('The Let Them Theory', 'Mel Robbins', '9781401971366', "Letting go of what you can't control."),
   ]),
-  ('Love and connection', 'Partners, closeness and the courage it takes to be known.', [
+  ('Love, friendship and connection', 'Friends, partners, closeness and the courage it takes to be known.', [
+    ('Platonic', 'Marisa G. Franco', '9780593331897', 'How to make and keep real friends as an adult.'),
     ('Daring Greatly', 'Brené Brown', '9781592408412', 'Vulnerability as courage, not weakness.'),
-    ('The Seven Principles for Making Marriage Work', 'John Gottman and Nan Silver', '9780553447712', 'What decades of research say keeps couples close.'),
-    ('Eight Dates', 'John Gottman and Julie Schwartz Gottman', '9781523504466', 'Eight conversations to have with your partner, on trust, conflict, money, dreams and more.'),
     ('Fight Right', 'Julie Schwartz Gottman and John Gottman', '9780593579657', 'How to argue so it brings you closer instead of further apart.'),
     ('Mating in Captivity', 'Esther Perel', '9780060753641', 'Keeping desire alive in long love.'),
   ]),
   ('Meaning and spirit', 'Purpose, faith in whatever form, and the quiet stuff.', [
     ('Let Your Life Speak', 'Parker J. Palmer', '9781394235100', 'Listening to your life to find your calling.'),
     ("Man's Search for Meaning", 'Viktor E. Frankl', '9780807014271', 'Finding purpose in the hardest places.'),
-    ('Think Like a Monk', 'Jay Shetty', '9781982134488', 'Ancient wisdom for a calmer, clearer mind.'),
     ('The Book of Awakening', 'Mark Nepo', '9781590035009', 'A short reading for every day of the year.'),
-    ('Water, Water', 'Billy Collins', '9780593731048', 'Poems about the small wonders of ordinary days.'),
     ('The Five Invitations', 'Frank Ostaseski', '9781250076748', 'What sitting with the dying teaches us about living.'),
   ]),
 ]
