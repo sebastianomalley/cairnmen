@@ -301,7 +301,7 @@ PAGES["join/index.html"] = ("join/", "Join | Cairn",
 "The first Cairn group is forming now. Leave your details and I'll reach out with dates, cost and next steps. No pressure.") + f'''
 <section class="sec c-sand" id="join">
   <div class="wrap split">
-    <div class="side"><div class="stick"><p class="eyebrow">What happens next</p><h2>A simple <em>hello.</em></h2><p class="c-side-note">I'll write back personally. If it feels right, you'll get the details for the next group. If not, no hard feelings.</p></div></div>
+    <div class="side"><div class="stick"><p class="eyebrow">What happens next</p><h2>A simple <em>hello.</em></h2><p class="c-side-note">If you've been wanting more connection and now feels like the right time, fill out the form and I'll let you know when the next group starts.</p></div></div>
     <form class="main c-form" id="contactForm">
       <input type="hidden" name="access_key" value="{FORM_KEY}">
       <input type="hidden" name="subject" value="New Cairn interest from the website">
