@@ -58,12 +58,12 @@ P.append('''<section class="page welcome">
 </section>''')
 def tli(href, n, t, cls=""):
     return f'<li class="{cls}"><a href="#{href}"><span class="tn">{n}</span><span class="tt">{t}</span></a></li>'
-toc = tli("start", "&middot;", "Where I&rsquo;m starting") + tli("men", "&middot;", "The men in my group") + tli("trail", "&middot;", "The trail")
+toc = tli("start", "&middot;", "Where I&rsquo;m starting") + tli("trail", "&middot;", "The trail")
 for i, c in enumerate(CONVERSATIONS, 1):
     toc += tli(f"w{i}", f"{i:02d}", c[0])
     if i == 6:
         toc += tli("overlook", "&middot;", "The overlook", "tov")
-toc += tli("lookback", "&middot;", "What I&rsquo;m carrying forward") + tli("tools", "&middot;", "Tools for the road") + tli("dump", "&middot;", "Brain dump")
+toc += tli("lookback", "&middot;", "What I&rsquo;m carrying forward") + tli("tools", "&middot;", "Tools for the road") + tli("dump", "&middot;", "Brain dump") + tli("men", "&middot;", "The men in my group")
 P.append(f'<section class="page"><div class="eyebrow">Inside</div><h1>The <em>path.</em></h1><ol class="toc">{toc}</ol></section>')
 P.append('<section class="page"><div class="eyebrow">Every week</div><h1>How a gathering <em>goes.</em></h1>'
   '<p class="lead">About 90 minutes. We start by checking in, spend most of our time on one conversation, and close by saying what we&rsquo;re taking with us.</p>'
@@ -71,9 +71,9 @@ P.append('<section class="page"><div class="eyebrow">Every week</div><h1>How a g
   '<li><b>Check in, about 20 minutes.</b> How are you showing up today? If you took a small step since last time, that&rsquo;s a stone on the pile. Big or small, it counts.</li>'
   '<li><b>The conversation, about 50 minutes.</b> One question to start us off. We follow wherever the men take it.</li>'
   '<li><b>Close, about 20 minutes.</b> What you&rsquo;re taking with you, and anything you want to try this week.</li>'
-  '</ul></section>')
-P.append('<section class="page"><div class="eyebrow">Every week</div><h1>What we <em>carry.</em></h1>'
-  '<p class="lead">These aren&rsquo;t rules. They&rsquo;re how we try to be with each other, and some of them are muscles to build.</p>'
+  '</ul>'
+  '<h2 class="carry">What we <em>carry.</em></h2>'
+  '<p class="carry-note">Not rules. Just how we try to be with each other.</p>'
   '<ul class="themes rhythm">'
   '<li><b>Pass anytime.</b> Listening counts as showing up.</li>'
   '<li><b>Speak from your own experience.</b> Just where you&rsquo;re at.</li>'
@@ -86,11 +86,6 @@ P.append('<section class="page" id="start"><div class="eyebrow">Before we start<
   + area("How I'm doing right now, honestly...", 1.6)
   + area("What brought me here...", 1.6)
   + area("What I'm hoping for, if anything...", 1.6) + '</section>')
-rows = "".join(f'<tr><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td></tr>' for _ in range(9))
-P.append(f'<section class="page" id="men"><div class="eyebrow">Our first gathering</div><h1>The men <em>in my group.</em></h1>'
-  '<p class="lead">Write their names down at our first gathering, and use them. Add a way to reach each other whenever you&rsquo;re ready.</p>'
-  f'<table><thead><tr><th style="width:30%">Name</th><th style="width:32%">Phone or email</th><th>Something I learned about him</th></tr></thead><tbody>{rows}</tbody></table>'
-  '</section>')
 P.append('<section class="page" id="trail"><div class="eyebrow">The trail</div><h1>Where we&rsquo;re <em>headed.</em></h1><p class="lead">Twelve conversations, with a stop halfway to catch our breath.</p><div class="map">' + trail_map([c[0] for c in CONVERSATIONS]) + '</div></section>')
 for i, (title, opener, themes, further, qs) in enumerate(CONVERSATIONS, 1):
     bridge, follow, reflect, tryit = WORKBOOK[title]
@@ -184,8 +179,14 @@ P.append('<section class="page" id="dump"><div class="eyebrow">Brain dump</div><
   '<p class="sign">With love,<br>Jason</p>'
   + area("", 2.6) + '</section>')
 for i in range(5):
-    end = '<p class="end" style="margin-top:8pt">Cairn &middot; A gathering of men &middot; cairnmen.com</p>' if i == 4 else ''
-    P.append(f'<section class="page"><div class="eyebrow">Brain dump</div>' + area("Date:", 0.3).replace('style="height:0.3in"', 'style="height:0.3in;width:40%"') + lined(500 if i == 4 else 540, "dump") + f'{end}</section>')
+    P.append(f'<section class="page"><div class="eyebrow">Brain dump</div>' + area("Date:", 0.3).replace('style="height:0.3in"', 'style="height:0.3in;width:40%"') + lined(540, "dump") + '</section>')
+rows = "".join(f'<tr><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td></tr>' for _ in range(12))
+P.append(f'<section class="page" id="men"><div class="eyebrow">Keep in touch</div><h1>The men <em>in my group.</em></h1>'
+  '<p class="lead">Write their names down at our first gathering, and use them. Add a way to reach each other whenever you&rsquo;re ready.</p>'
+  f'<table><thead><tr><th style="width:30%">Name</th><th style="width:32%">Phone or email</th><th>Something I learned about him</th></tr></thead><tbody>{rows}</tbody></table>'
+  '</section>')
+P.append('<section class="page" id="notes"><div class="eyebrow">Notes</div>' + lined(600, "dump") + '<p class="end" style="margin-top:10pt">Cairn &middot; A gathering of men &middot; cairnmen.com</p></section>')
+
 
 CSS = '''
 .dump { margin-top: 4pt; }
@@ -292,6 +293,8 @@ td input { width: 96%; border: 0; height: 18pt; background: transparent; }
 .brule { position: relative; width: .6in; height: 1.5pt; background: #B0713E; margin: 14pt auto 18pt; }
 .btext { position: relative; max-width: 4.9in; margin: 0 auto 12pt; font-size: 11.5pt; line-height: 1.65; color: #D8D2C7; }
 .burl { position: relative; margin-top: 20pt; font-size: 13pt; letter-spacing: .22em; color: #D9A27A; text-transform: uppercase; }
+.carry { margin-top: 26pt; }
+.carry-note { margin: -4pt 0 8pt; color: #6B7277; font-style: italic; }
 .end { text-align: center; font-size: 7.5pt; letter-spacing: .25em; color: #9A8F80; margin-top: 24pt; text-transform: uppercase; }
 '''
 from weasyprint import HTML as _H
