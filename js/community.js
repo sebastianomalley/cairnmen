@@ -167,6 +167,7 @@ function screen(...kids) {
 
 function renderSignIn(mode, err = "") {
   stopAll();
+  const welcome = location.hash === "#welcome";
   const inv = location.hash.startsWith("#invite=") ? decodeURIComponent(location.hash.slice(8)) : "";
   const invGmail = /@(gmail|googlemail)\.com$/i.test(inv);
   if (!mode) mode = inv && !invGmail ? "up" : "in";
@@ -188,10 +189,11 @@ function renderSignIn(mode, err = "") {
   }, email, pass, h("button", { class: "cm-btn", type: "submit" }, mode === "up" ? "Create account" : "Sign in"));
 
   screen(
-    h("p", { class: "eyebrow" }, inv ? "You're invited" : "Members only"),
+    h("p", { class: "eyebrow" }, inv || welcome ? "You're invited" : "Members only"),
     h("h1", {}, "Welcome ", h("em", {}, "in.")),
     h("p", { class: "cm-lead" }, inv
       ? (invGmail ? `Glad you're here. Since ${inv} is a Gmail address, just tap Continue with Google.` : `Glad you're here. Create an account with ${inv} and pick a password. You'll get a quick email to confirm it's you.`)
+      : welcome ? "Glad you're here. If your invite went to a Gmail address, tap Continue with Google. Otherwise, tap New here? Create an account below and use the email your invite went to."
       : "This is the private space for men in a Cairn group. Sign in with the email you used to join."),
     h("button", {
       class: "cm-btn cm-google", type: "button", onclick: async () => {
@@ -315,7 +317,7 @@ async function boot(user) {
   } catch (e) { S.profile = null; }
   if (!S.profile) { gate(true); put(root, h("div", { class: "cm-gate-mark", "aria-hidden": "true" }, h("img", { src: HOME + "img/cairn-men-logo-cream.svg", alt: "" })), renderProfileForm(true)); return; }
   startApp();
-  if (location.hash.startsWith("#invite=")) history.replaceState(null, "", location.pathname + "#s=general");
+  if (location.hash.startsWith("#invite=") || location.hash === "#welcome") history.replaceState(null, "", location.pathname + "#s=general");
   render();
 }
 
@@ -731,28 +733,31 @@ function messageNode(chatId, m, showName, onReply) {
 
 // ---------------------------------------------------------------- HOST
 function inviteHref(e) {
-  const link = location.origin + location.pathname + "#invite=" + encodeURIComponent(e);
+  const link = location.origin + location.pathname + "#welcome";
   const gmail = /@(gmail|googlemail)\.com$/i.test(e);
   const body = [
     "Hey,",
     "",
-    "You're in. Welcome to Cairn.",
+    "You're in, and I'm really glad you're here. Welcome to Cairn.",
     "",
-    "Our group has a private space online where we share reflections between gatherings, comment on each other's posts, and message each other. Here's your link to get set up:",
+    "Between our gatherings, we have a private space online just for our group. It's where we share reflections, comment on each other's posts, and message each other.",
     "",
+    "Get set up here:",
     link,
     "",
     gmail
-      ? "Since you use Gmail, just tap \"Continue with Google\" and you're in."
-      : "Tap \"Create an account\", use this email address (" + e + "), and pick a password. You'll get a quick email to confirm it's you.",
+      ? "Tap \"Continue with Google\" and you're in. That's it."
+      : "Tap \"New here? Create an account,\" use this email address, and pick a password. You'll get a quick note to confirm it's you.",
     "",
-    "Then add a photo and a line about yourself so the guys know who you are. Nothing to keep up with. Show up as you are.",
+    "Once you're in, add a photo and a line about yourself so the guys know who you are.",
     "",
-    "Looking forward to it.",
+    "No pressure and nothing to keep up with. Just come as you are.",
+    "",
+    "Excited for what's ahead.",
     "",
     "With love,",
     "Jason"
-  ].join("\n");
+  ].join("\r\n");
   return "mailto:" + encodeURIComponent(e) + "?subject=" + encodeURIComponent("You're in. Welcome to Cairn") + "&body=" + encodeURIComponent(body);
 }
 
