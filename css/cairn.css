@@ -881,3 +881,11 @@ body.cm-body { overflow-x: clip; } .cm-wrap { overflow: clip !important; } .cm-c
 .cm-cbox { align-items: center; }
 .cm-cbox textarea { flex: 1 1 auto; min-width: 0; min-height: 44px; height: 44px; padding: 11px 12px; font-size: .95rem; line-height: 1.4; resize: none; }
 .cm-cbox .cm-btn { height: 44px; display: inline-flex; align-items: center; }
+/* Reactions: quiet, right-aligned, no boxes; the smiley holds the far right */
+.cm-post .cm-react { justify-content: flex-end; gap: 14px; }
+.cm-msg.mine .cm-react { justify-content: flex-end; }
+.cm-react .cm-chip { background: none !important; border: 0 !important; padding: 4px 2px !important; font-size: 1.05rem; color: #6B7277; box-shadow: none; }
+.cm-react .cm-chip b { font-size: .8rem; font-weight: 600; color: #8A9196; margin-left: 2px; }
+.cm-react .cm-chip.mine b { color: #B0713E; }
+.cm-react .cm-add { padding: 4px 2px !important; }
+.cm-react .cm-pick { left: auto; right: 0; }
