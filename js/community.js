@@ -745,8 +745,8 @@ async function sendInvite(e, first) {
         link: base + "community/#welcome",
         logo_url: base + "img/cairn-email-header-v5.png",
         assets: base + "img/",
-        signin_tip: gmail ? "Since you use Gmail, just tap Continue with Google and you're in. That's it!"
-          : "Tap \"New here? Create an account,\" use this email address, and pick a password. You'll get a quick note to confirm it's you."
+        signin_tip: gmail ? "Once inside, just tap Continue with Google."
+          : "Once inside, tap \"New here? Create an account,\" use this email address, and pick a password. You'll get a quick note to confirm it's you."
       }
     })
   });
@@ -758,22 +758,22 @@ function inviteHref(e, first) {
   const body = [
     first ? `Hey ${first},` : "Hey,",
     "",
-    "You're in, and I'm really glad you're here. Welcome to Cairn!",
+    "You're in, and I'm really glad you're here. Welcome to Cairn.",
     "",
     "Between our gatherings, we have a private space online just for our group. It's where we share reflections, comment on each other's posts, and message each other.",
     "",
-    "Get set up here:",
+    "Come on in:",
     link,
     "",
     gmail
-      ? "Tap \"Continue with Google\" and you're in. That's it!"
-      : "Tap \"New here? Create an account,\" use this email address, and pick a password. You'll get a quick note to confirm it's you.",
+      ? "Once inside, just tap Continue with Google."
+      : "Once inside, tap \"New here? Create an account,\" use this email address, and pick a password. You'll get a quick note to confirm it's you.",
     "",
     "Once you're in, add a photo and a line about yourself so the guys know who you are.",
     "",
     "No pressure and nothing to keep up with. Just come as you are.",
     "",
-    "Excited for what's ahead!",
+    "Excited for what's ahead!!",
     "",
     "With love,",
     "Jason"
