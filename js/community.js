@@ -26,7 +26,8 @@ const EMOJI = ["👍", "❤️", "🙏", "🔥", "💪", "😂"];
 const S = {
   user: null, admin: false, profile: null,
   profiles: {}, chats: [], view: null,
-  unsubs: [], viewUnsubs: [], openComments: new Set()
+  unsubs: [], viewUnsubs: [], openComments: new Set(),
+  openThrough: 1
 };
 
 // ---------------------------------------------------------------- tiny DOM helper (text only, never innerHTML)
@@ -152,6 +153,9 @@ function stopAll() { stopView(); S.unsubs.forEach(u => u()); S.unsubs = []; }
 
 // ---------------------------------------------------------------- spaces + release
 function weekNow() {
+  return S.openThrough;
+}
+function weekByDate() {
   if (!START) return 99;
   const d = (Date.now() - new Date(START + "T00:00:00").getTime()) / 86400000;
   return d < 0 ? 0 : Math.floor(d / 7) + 1;
@@ -323,6 +327,12 @@ async function boot(user) {
 }
 
 function startApp() {
+  S.unsubs.push(onSnapshot(doc(db, "settings", "group"), d => {
+    const n = d.exists() && Number.isInteger(d.data().openThrough) ? d.data().openThrough : 1;
+    const changedNow = n !== S.openThrough;
+    S.openThrough = n;
+    if (changedNow && S.profile && (location.hash.startsWith("#s=") || location.hash === "#host" || !location.hash)) render();
+  }, () => {}));
   S.unsubs.push(onSnapshot(collection(db, "profiles"), snap => {
     snap.docChanges().forEach(ch => { if (ch.type === "removed") delete S.profiles[ch.doc.id]; else S.profiles[ch.doc.id] = ch.doc.data(); });
     document.querySelectorAll("[data-needs-profiles]").forEach(el => el.dispatchEvent(new Event("profiles")));
@@ -407,7 +417,7 @@ function renderSpaces(id) {
   const chips = h("div", { class: "cm-spaces", role: "list" },
     SPACES.map(s => h("a", {
       role: "listitem", href: "#s=" + encodeURIComponent(s.id),
-      class: "cm-space" + (s.id === space.id ? " on" : "") + (spaceOpen(s) ? "" : " locked")
+      class: "cm-space" + (s.id === space.id ? " on" : "") + (s.week && s.week > weekNow() ? " locked" : "")
     }, s.week ? h("small", {}, `Week ${String(s.week).padStart(2, "0")}`) : h("small", { "aria-hidden": "true", style: "visibility:hidden" }, "Week 00"), s.short || s.name)));
   const feed = h("div", { class: "cm-feed" });
   const body = h("div", { class: "cm-main" },
@@ -417,7 +427,8 @@ function renderSpaces(id) {
       h("h1", {}, space.name),
       space.blurb ? h("p", { class: "cm-lead" }, space.blurb) : null,
       space.week ? h("a", { class: "cm-small-link", href: `${HOME}w/${space.id}/` }, "Open this week's topic and readings ↗") : null),
-    open ? composer(space.id) : h("div", { class: "cm-note" }, h("p", {}, "This space opens when the group reaches this week.")),
+    (S.admin && space.week && space.week > weekNow()) ? h("div", { class: "cm-note" }, h("p", {}, "Only you can see inside this one for now. Open it for the group from the Host tab when you're ready.")) : null,
+    open ? composer(space.id) : h("div", { class: "cm-note" }, h("p", {}, "This space opens when the group reaches this week. Have a look at what's ahead in the meantime.")),
     feed);
   shell("spaces", body);
   setTimeout(() => { const on = chips.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
@@ -844,8 +855,24 @@ function renderHost() {
       backup.disabled = false; backup.textContent = "Download a backup";
     }
   }, "Download a backup");
+  const weeks = SPACES.filter(s => s.week);
+  const setOpen = async n => {
+    try { await setDoc(doc(db, "settings", "group"), { openThrough: n, updatedAt: serverTimestamp() }); toast(n ? `Open through Week ${String(n).padStart(2, "0")} ✓` : "All weeks closed"); }
+    catch (x) { toast(niceError(x)); }
+  };
+  const n = weekNow();
+  const cur = weeks.find(w => w.week === n);
+  const next = weeks.find(w => w.week === n + 1);
+  const weekCard = h("div", { class: "cm-card flat" },
+    h("h2", {}, "Weeks open to the group"),
+    h("p", { class: "cm-small" }, "The guys can see every week in the menu. They can post in the ones you've opened, and see what's ahead in the rest."),
+    h("p", { class: "cm-weeknow" }, n ? h("span", {}, h("small", {}, "Open through"), `Week ${String(n).padStart(2, "0")}`, cur ? h("em", {}, cur.name) : null) : h("span", {}, h("small", {}, "Open through"), "Base Camp only")),
+    h("div", { class: "cm-weekbtns" },
+      next ? h("button", { class: "cm-btn sm", onclick: () => setOpen(n + 1) }, `Open Week ${String(n + 1).padStart(2, "0")}`) : h("span", { class: "cm-small" }, "Every week is open."),
+      n > 0 ? h("button", { class: "cm-ghost", onclick: () => { if (confirm(`Close Week ${String(n).padStart(2, "0")} again?`)) setOpen(n - 1); } }, "Step back a week") : null));
   shell("host", h("div", { class: "cm-main" },
     h("header", { class: "cm-space-head" }, h("p", { class: "eyebrow" }, "Only you see this"), h("h1", {}, "Host ", h("em", {}, "tools"))),
+    weekCard,
     h("div", { class: "cm-card flat" },
       h("h2", {}, "Who can get in"),
       h("p", { class: "cm-small" }, "Add his first name and the email he'll sign in with, then send the invite. It opens your email app with a welcome note to him, ready to send."),

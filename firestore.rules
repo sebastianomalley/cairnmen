@@ -32,6 +32,15 @@ service cloud.firestore {
       allow list, write: if isAdmin();
     }
 
+    // ---------- Group settings (which weeks are open; only Jason changes them)
+    match /settings/{id} {
+      allow read: if isMember();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['openThrough', 'updatedAt'])
+        && request.resource.data.openThrough is int
+        && request.resource.data.openThrough >= 0 && request.resource.data.openThrough <= 12;
+    }
+
     // ---------- Profiles
     match /profiles/{uid} {
       allow read: if isMember();

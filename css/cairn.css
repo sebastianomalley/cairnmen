@@ -811,3 +811,11 @@ body.cm-body { overflow-x: clip; } .cm-wrap { overflow: clip !important; } .cm-c
 @media (max-width: 360px) { .cm-tab { letter-spacing: .14em; font-size: .64rem; } }
 .cm-tabs { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; transition: background .2s; }
 .cm-tabs.stuck { background: #16191C; box-shadow: 0 0 0 100vmax #16191C; clip-path: inset(0 -100vmax 0); border-bottom-color: rgba(239,232,218,.10); }
+.cm-weeknow { margin: 14px 0 16px; }
+.cm-weeknow span { display: grid; gap: 4px; font-family: var(--serif, Georgia, serif); font-size: 1.5rem; color: #23272B; }
+.cm-weeknow small { font-family: inherit; font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: #B0713E; font-family: system-ui, sans-serif; }
+.cm-weeknow em { font-size: 1.05rem; color: #5A6168; }
+.cm-weekbtns { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.cm-space.locked small::after { content: " · soon"; }
+.cm-wrap .cm-note { background: rgba(239,232,218,.06); border-left: 2px solid #C08A5C; color: #D8D2C7; margin: 0 0 18px; }
+.cm-wrap .cm-note p:last-child { margin-bottom: 0; }
