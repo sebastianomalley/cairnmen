@@ -5,7 +5,12 @@ from weasyprint import HTML
 _n = itertools.count(1)
 def fid(p="f"): return f"{p}{next(_n)}"
 def area(label, h=1.0):
-    pt = max(1, round(h * 72 / 20)) * 20
+    # Standard sizes so every page feels the same: 3, 4 or 5 lines, or a big open space
+    if h <= 0.7: lines = 3
+    elif h <= 1.1: lines = 4
+    elif h <= 1.8: lines = 5
+    else: lines = round(h * 72 / 20)
+    pt = lines * 20
     return f'<div class="q"><label>{label}</label><textarea name="{fid()}" style="height:{pt}pt"></textarea></div>'
 def checks(items):
     return '<div class="checks">' + "".join(f'<div class="ck"><input type="checkbox" name="{fid("c")}"><span>{i}</span></div>' for i in items) + '</div>'
@@ -20,24 +25,33 @@ P.append('''<section class="cover">
   <div class="glow"></div>
   <img class="mark" src="cairn-men-mark-cream.svg" alt="">
   <div class="cname">CAIRN</div>
+  <div class="ctag">A GATHERING OF MEN</div>
   <div class="crule"></div>
+  <div class="ctitle">The Path</div>
   <div class="csub">Twelve conversations for a small group of men</div>
-  <div class="ced">Founding group workbook</div>
-  <div class="cfoot">CAIRNMEN.COM</div>
+  <div class="ced">Founding Group &middot; Program Workbook</div>
+  <div class="cfoot">EST. 2026 &middot; CAIRNMEN.COM</div>
 </section>''')
-P.append('<section class="page blank"></section>')
-P.append('''<section class="page">
-  <div class="eyebrow">Welcome</div>
-  <h1>Glad you're <em>here.</em></h1>
-  <p class="lead">This is yours. Write in it before we meet, during the conversation, or a few days later. Use whatever helps you pay attention to what comes up.</p>
-  <p>Showing up already took something. A lot of us were never taught how to talk about what's going on inside, or we learned it wasn't safe to. I know I did. So go slow. You can't do this work slow enough.</p>
-  <p>Each week gets two pages. The left one is for the night itself, with one question to start us off and room for notes. The right one is for after, once it's had time to settle, with one thing to try if you want it. Some weeks you'll fill the page. Some weeks you'll just show up. Both count.</p>
-  <p>A few things we carry every week. Check in and lay a stone, whatever small step you took. Stay curious. Speak from your own experience. Pass whenever you want. Hold space for each other, and for yourself.</p>
-  <p>Nobody reads this but you, unless you choose to share it.</p>
+P.append('''<section class="page inside-cover">
+  <div class="found">
+    <div class="ftitle">If you find this workbook...</div>
+    <div class="fsub">Please return it to</div>
+    <input class="fline" type="text" name="found1"><input class="fline" type="text" name="found2"><input class="fline" type="text" name="found3"><input class="fline" type="text" name="found4">
+  </div>
+  <div class="copy">&copy; 2026 CAIRN &middot; CAIRNMEN.COM</div>
+</section>''')
+P.append('''<section class="page welcome">
+  <div class="whead">
+    <img class="wphoto" src="jason-bw.jpg" alt="Jason">
+    <div class="wtitle"><div class="eyebrow">A note from Jason</div><h1>Welcome <em>in.</em></h1><div class="wname">Your name</div><input class="nameline" type="text" name="name"></div>
+  </div>
+  <p class="lead">I&rsquo;m really glad you&rsquo;re here. Saying yes to something like this takes guts.</p>
+  <p>Most of us were never taught how to talk about what&rsquo;s going on inside, or we learned it wasn&rsquo;t safe to. I know I did. So the fact that you&rsquo;re holding this means something.</p>
+  <p>Over the next twelve weeks we&rsquo;ll talk about how we show up, play and adventure, where we come from, who we are underneath it all, being seen, friendship, our bodies, anger, courage, love, letting go, and what death can teach us about living. Each conversation builds on the last, and each one brings us a little closer.</p>
+  <p>This workbook is yours. Each week gets two pages. The left one is for the night itself. The right one is for after, once it&rsquo;s had time to settle. Write in it before we meet, during, or a few days later. Scribble, skip pages, whatever helps.</p>
+  <p>Don&rsquo;t feel buried by any of it. The readings and the things to try are invitations, not homework, and not getting to everything is fine. The real work happens when you show up... for yourself, for the night, and for the men next to you.</p>
+  <p>Go slow. You can&rsquo;t do this work slow enough.</p>
   <p class="sign">With love,<br>Jason</p>
-  <div class="rule"></div>
-  <div class="eyebrow">Your name</div>
-  <input class="nameline" type="text" name="name">
 </section>''')
 def tli(href, n, t, cls=""):
     return f'<li class="{cls}"><a href="#{href}"><span class="tn">{n}</span><span class="tt">{t}</span></a></li>'
@@ -99,7 +113,7 @@ P.append('<section class="page" id="lookback"><div class="eyebrow">Looking back<
   + area("What's different from when I started...", 1.3)
   + area("What I want to make more room for...", 1.3)
   + area("What that would look like in an ordinary week...", 1.3)
-  + area("What I'd tell a man thinking about joining...", 1.0) + '</section>')
+  + area("What I'd tell a man thinking about joining...", 1.3) + '</section>')
 P.append('<section class="page finale"><img src="cairn-men-mark-stone.svg" alt=""><p>Take what mattered to you here and make a little more room for it in your life.</p><p class="sign">With love,<br>Jason</p></section>')
 
 # ---------- Tools at the back
@@ -122,8 +136,7 @@ P.append('<section class="page"><div class="eyebrow">Tools &middot; Where it sta
   + area("What I'd tell the boy I was, knowing what I know now...", 0.85) + '</section>')
 P.append('<section class="page"><div class="eyebrow">Tools &middot; What I&rsquo;m available for</div><h2>Here&rsquo;s what <em>I&rsquo;m available for.</em></h2>'
   + '<p>Instead of making a list of everything someone does wrong, get clear on what you want. Then make the invitation, and let them choose whether to meet you there.</p>'
-  + area("The relationship or situation...", 0.45)
-  + area("What I value most here...", 0.45)
+  + area("The relationship, and what I value most in it...", 0.45)
   + area("What I'm available for...", 0.65)
   + area("What I'm not available for anymore...", 0.65)
   + area("The invitation I want to make, in my own words...", 0.65)
@@ -135,8 +148,7 @@ P.append('<section class="page"><div class="eyebrow">Tools &middot; Complaint to
   + area("What I noticed doing this...", 1.0) + '</section>')
 P.append('<section class="page"><div class="eyebrow">Tools &middot; Before a hard step</div><h2>Set yourself <em>up.</em></h2>'
   + '<p>Some steps are harder than others. Sharing something you&rsquo;ve kept quiet, setting a boundary, having the conversation you&rsquo;ve been putting off. It&rsquo;s easy to psych yourself out and bail. That&rsquo;s biology. We&rsquo;re wired to fit in. A plan helps you follow through, and take care of yourself after.</p>'
-  + area("The step I want to take...", 0.5)
-  + area("When and where I'll do it...", 0.45)
+  + area("The step I want to take, and when and where I'll do it...", 0.5)
   + area("What I'm afraid will happen...", 0.6)
   + area("Who I can tell before or after, if I want support...", 0.45)
   + area("Right after, I'll take care of myself by... (phone on silent, a walk, a run, time alone)", 0.6)
@@ -186,11 +198,11 @@ body { font-family: "DM Sans"; color: #23272B; font-size: 10.5pt; line-height: 1
 .backcover { page-break-before: always; }
 .glow { position: absolute; left: 50%; top: 3.1in; width: 5in; height: 5in; margin-left: -2.5in; margin-top: -2.5in; border-radius: 50%; background: radial-gradient(circle, rgba(200,150,105,.40) 0%, rgba(200,150,105,.14) 38%, rgba(200,150,105,0) 68%); }
 .backcover .glow { top: 4.2in; }
-.cover .mark { position: relative; width: 2.1in; margin-top: 2.05in; }
-.cname { position: relative; font-family: "Crimson Text"; font-size: 54pt; letter-spacing: .32em; margin: .35in 0 0 .32em; }
-.crule { width: .6in; height: 1.5pt; background: #B0713E; margin: 16pt auto 18pt; }
-.csub { font-family: "Crimson Text"; font-style: italic; font-size: 17pt; color: #E4D9C6; }
-.ced { font-size: 8pt; letter-spacing: .3em; text-transform: uppercase; color: #C98A55; margin-top: 12pt; }
+.cover .mark { position: relative; width: 1.9in; margin-top: 1.75in; }
+.cname { position: relative; font-family: "Crimson Text"; font-size: 54pt; letter-spacing: .32em; margin: .3in 0 0 .32em; line-height: 1; }
+.crule { position: relative; width: .6in; height: 1.5pt; background: #B0713E; margin: 22pt auto 18pt; }
+.csub { position: relative; font-family: "Crimson Text"; font-style: italic; font-size: 17pt; color: #E4D9C6; }
+.ced { position: relative; font-size: 8pt; letter-spacing: .3em; text-transform: uppercase; color: #C98A55; margin-top: 12pt; }
 .cfoot { position: absolute; bottom: .6in; left: 0; right: 0; font-size: 7.5pt; letter-spacing: .3em; color: #8A8F93; }
 .bmark { position: relative; width: 1.1in; margin-top: 3.6in; opacity: .9; }
 .bline { position: relative; font-family: "Crimson Text"; font-style: italic; font-size: 17pt; line-height: 1.45; color: #E4D9C6; max-width: 4.6in; margin: 30pt auto 0; }
@@ -246,6 +258,24 @@ td input { width: 96%; border: 0; height: 18pt; background: transparent; }
 .warm { margin: 12pt 0 0; padding: 7pt 10pt; background: #F3EFE8; border-radius: 3pt; font-family: "Crimson Text"; font-size: 12.5pt; color: #3A4046; }
 .warm .mini { font-family: "DM Sans"; font-size: 7pt; margin-right: 6pt; }
 .aside { margin-top: 14pt; text-align: right; font-family: "Crimson Text"; font-style: italic; font-size: 12.5pt; color: #8A5A30; }
+
+.inside-cover { page: bare; position: relative; height: 11in; }
+.found { position: absolute; left: 1.2in; right: 1.2in; top: 3.4in; background: #F1EDE6; border-radius: 8pt; padding: 26pt 30pt 30pt; text-align: center; }
+.ftitle { font-family: "Crimson Text"; font-size: 24pt; color: #23272B; }
+.fsub { font-size: 8pt; letter-spacing: .22em; text-transform: uppercase; color: #B0713E; margin: 6pt 0 14pt; }
+.fline { display: block; width: 100%; border: 0; border-bottom: .6pt solid #A9A196; height: 24pt; background: transparent; font-size: 11pt; }
+.copy { position: absolute; left: 0; right: 0; bottom: .7in; text-align: center; font-size: 7.5pt; letter-spacing: .25em; color: #8A8F93; }
+.ctag { position: relative; font-size: 8pt; letter-spacing: .42em; color: #D9CBB4; margin-top: 4pt; }
+.ctitle { position: relative; font-family: "Crimson Text"; font-size: 30pt; color: #EFE8DA; }
+.whead { display: flex; gap: 20pt; align-items: flex-end; margin-bottom: 14pt; }
+.wphoto { width: 2.9in; height: 2.9in; object-fit: cover; border-radius: 3pt; }
+.wtitle { flex: 1; }
+.wtitle h1 { font-size: 40pt; margin: 4pt 0 12pt; }
+.wname { font-size: 7pt; letter-spacing: .22em; text-transform: uppercase; color: #8A8F93; margin-top: 8pt; }
+.welcome p { margin: 0 0 11pt; font-size: 11.5pt; line-height: 1.6; }
+.welcome .sign { font-size: 18pt; }
+.welcome .lead { margin-bottom: 12pt; font-size: 17pt; }
+.whead { margin-bottom: 22pt !important; }
 .end { text-align: center; font-size: 7.5pt; letter-spacing: .25em; color: #9A8F80; margin-top: 24pt; text-transform: uppercase; }
 '''
 from weasyprint import HTML as _H
