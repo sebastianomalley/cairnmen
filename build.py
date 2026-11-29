@@ -370,6 +370,14 @@ PAGES["join/index.html"] = ("join/", "Join | Cairn",
       <button class="btn btn-stone" type="submit">Add me to the list</button>
       <p class="form-status" id="formStatus" role="status"></p>
     </form>
+    <template id="thanksTpl"><div class="main c-thanks" role="status" tabindex="-1">
+      <img class="c-thanks-mark" src="../img/cairn-men-mark-stone.svg" alt="" width="64" height="64">
+      <p class="eyebrow">Got it</p>
+      <h3>Thank you<span data-first></span>.</h3>
+      <p>Reaching out takes something, and I don't take it lightly. I'll get back to you personally soon with dates and next steps.</p>
+      <p>In the meantime, there's nothing you need to do. If you're curious, take a look at <a href="../path/">The Path</a>.</p>
+      <p class="c-thanks-sign">With love,<br>Jason</p>
+    </div></template>
   </div>
 </section>
 ''')

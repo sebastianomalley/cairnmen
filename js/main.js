@@ -45,16 +45,27 @@ if ('IntersectionObserver' in window) {
 const form = document.getElementById('contactForm');
 if (form) {
   const status = document.getElementById('formStatus');
+  const btn = form.querySelector('button[type=submit]');
+  const fail = 'Something went wrong. Please try again, or call or text (917) 753-2905.';
   form.addEventListener('submit', e => {
     e.preventDefault();
     status.textContent = 'Sending...';
+    if (btn) btn.disabled = true;
+    const first = ((form.querySelector('[name=name]') || {}).value || '').trim().split(/\s+/)[0];
     fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(form) })
       .then(r => r.json())
       .then(d => {
-        if (d.success) { form.reset(); status.textContent = "Thank you. I'll be in touch soon."; }
-        else { status.textContent = 'Something went wrong. Please call or text (917) 753-2905.'; }
+        if (!d.success) throw new Error();
+        const tpl = document.getElementById('thanksTpl');
+        if (!tpl) { form.reset(); status.textContent = "Thank you. I'll be in touch soon."; return; }
+        const card = tpl.content.firstElementChild.cloneNode(true);
+        const who = card.querySelector('[data-first]');
+        if (who) who.textContent = first ? ', ' + first : '';
+        form.replaceWith(card);
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        requestAnimationFrame(() => card.classList.add('in'));
       })
-      .catch(() => { status.textContent = 'Something went wrong. Please call or text (917) 753-2905.'; });
+      .catch(() => { status.textContent = fail; if (btn) btn.disabled = false; });
   });
 }
 

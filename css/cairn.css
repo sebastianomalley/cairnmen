@@ -693,3 +693,18 @@ body.cm-gate .c-foot { margin-top: 0; }
 @media (max-width: 600px) { .cm-wrap { padding-top: 84px; } }
 body.cm-gate .cm-wrap { padding-top: 110px; }
 .cm-memrow span { flex: 1; min-width: 0; } .cm-memrow { align-items: center; } #cm-app .cm-err .cm-btn { margin-top: 10px; color: #fff; }
+
+/* ---------- Join form: thank-you card replaces the form */
+.c-thanks { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, #2E353B 0%, #1E2327 60%, #16191C 100%); color: #EFE8DA; border-top: 3px solid #B0713E; border-radius: 2px; padding: 44px 30px 38px; text-align: center; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease; }
+.c-thanks.in { opacity: 1; transform: none; }
+.c-thanks::before { content: ""; position: absolute; left: 50%; top: -60px; width: 340px; height: 340px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(232,164,106,.28) 0%, rgba(176,113,62,0) 70%); pointer-events: none; }
+.c-thanks > * { position: relative; }
+.c-thanks-mark { width: 64px; height: auto; margin: 0 auto 14px; display: block; }
+.c-thanks .eyebrow { color: #E8A46A; justify-content: center; }
+.c-thanks h3 { font-family: "Crimson Text", serif; font-weight: 400; font-size: clamp(2rem, 6vw, 2.6rem); margin: 6px 0 16px; color: #F4EFE6; }
+.c-thanks p { max-width: 42ch; margin: 0 auto 12px; line-height: 1.6; color: #D9D4CA; }
+.c-thanks a { color: #E8A46A; }
+.c-thanks-sign { font-family: "Crimson Text", serif; font-style: italic; font-size: 1.25rem; color: #E8A46A !important; margin-top: 20px !important; }
+@media (prefers-reduced-motion: reduce) { .c-thanks { transition: none; opacity: 1; transform: none; } }
+.cairn .main.c-thanks { padding: 44px 28px 38px; box-sizing: border-box; }
+.cairn .c-thanks .eyebrow { background: transparent; border: 1px solid rgba(232,164,106,.45); }
