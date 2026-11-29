@@ -708,3 +708,21 @@ body.cm-gate .cm-wrap { padding-top: 110px; }
 @media (prefers-reduced-motion: reduce) { .c-thanks { transition: none; opacity: 1; transform: none; } }
 .cairn .main.c-thanks { padding: 44px 28px 38px; box-sizing: border-box; }
 .cairn .c-thanks .eyebrow { background: transparent; border: 1px solid rgba(232,164,106,.45); }
+
+/* ---------- Join form: dark card that matches the thank-you note */
+.cairn .c-sand form.c-form#contactForm { position: relative; overflow: hidden; background: radial-gradient(120% 70% at 50% 0%, #2E353B 0%, #1E2327 60%, #16191C 100%); border-top: 3px solid #B0713E; border-radius: 2px; padding: 34px 26px 30px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); color: #EFE8DA; box-sizing: border-box; }
+.cairn #contactForm::before { content: ""; position: absolute; right: -80px; top: -90px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(232,164,106,.20) 0%, rgba(176,113,62,0) 70%); pointer-events: none; }
+.cairn #contactForm > * { position: relative; }
+.cairn #contactForm .field { margin-bottom: 18px; }
+.cairn #contactForm label { color: #F4EFE6; font-family: "Crimson Text", serif; font-size: 1.15rem; }
+.cairn #contactForm label span { color: #9AA1A6; font-family: "DM Sans", sans-serif; font-size: .8rem; }
+.cairn #contactForm input:not([type=hidden]):not([type=checkbox]), .cairn #contactForm textarea {
+  background: rgba(255,255,255,.06); border: 1px solid rgba(239,232,218,.22); border-radius: 2px; color: #F4EFE6; caret-color: #E8A46A; transition: border-color .25s, background .25s; }
+.cairn #contactForm input:focus, .cairn #contactForm textarea:focus { outline: none; border-color: #E8A46A; background: rgba(255,255,255,.09); box-shadow: 0 0 0 3px rgba(232,164,106,.18); }
+/* Safari / Chrome autofill: no yellow */
+.cairn #contactForm input:-webkit-autofill, .cairn #contactForm input:-webkit-autofill:hover, .cairn #contactForm input:-webkit-autofill:focus, .cairn #contactForm textarea:-webkit-autofill {
+  -webkit-text-fill-color: #F4EFE6; -webkit-box-shadow: 0 0 0 1000px #2A3035 inset; box-shadow: 0 0 0 1000px #2A3035 inset; caret-color: #E8A46A; transition: background-color 9999s; }
+.cairn #contactForm .btn { background: #B0713E !important; color: #fff !important; margin-top: 6px; }
+.cairn #contactForm .btn:hover { background: #C98A57 !important; }
+.cairn #contactForm .btn:disabled { opacity: .6; }
+.cairn #contactForm .form-status { color: #E8A46A; }
