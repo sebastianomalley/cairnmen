@@ -461,7 +461,7 @@ print("pages:", ", ".join(PAGES), "| books:", nbooks, "| weeks:", N)
 
 # ---------------------------------------------------------------- COMMUNITY (members only, Firebase)
 import json as _json
-_spaces = [{"id": "general", "name": "Basecamp", "short": "Basecamp", "blurb": "Anything on your mind. Check-ins, wins, questions, the brick you laid this week."}]
+_spaces = [{"id": "general", "name": "Base Camp", "short": "Base Camp", "blurb": "Anything on your mind. Check-ins, wins, questions, the brick you laid this week."}]
 for _i, _c in enumerate(CONVERSATIONS, 1):
     _spaces.append({"id": slug(_c[0]), "name": _c[0], "short": _c[0], "week": _i, "blurb": _c[1]})
 _JS = ver("js/community.js", "js/firebase-config.js")
