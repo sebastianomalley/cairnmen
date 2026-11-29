@@ -89,7 +89,7 @@ const tsMs = ts => (ts && ts.toMillis ? ts.toMillis() : Date.now());
 const nameOf = uid => (S.profiles[uid] && S.profiles[uid].name) || "A member";
 
 function avatar(uid, size = 40) {
-  const p = S.profiles[uid] || {};
+  const p = S.profiles[uid] || (S.user && uid === S.user.uid ? S.profile : null) || {};
   const box = h("span", { class: "cm-av", style: `--s:${size}px` });
   if (p.photo && /^data:image\//.test(p.photo)) box.append(h("img", { src: p.photo, alt: "" }));
   else box.append((p.name || "?").trim().charAt(0).toUpperCase());
@@ -127,9 +127,15 @@ function compress(file, maxDim, maxChars = 600000) {
   });
 }
 
-function photoPicker(onPick, label = "Add a photo") {
+const svgIcon = d => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("width", "20"); s.setAttribute("height", "20"); s.setAttribute("aria-hidden", "true"); s.innerHTML = d; return s; };
+const ICON_CAM = '<path d="M4 8h3l2-2.5h6L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/>';
+const ICON_SMILE = '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.3" cy="10" r="1.1" fill="currentColor"/><circle cx="14.7" cy="10" r="1.1" fill="currentColor"/>';
+function photoPicker(onPick, label) {
   const input = h("input", { type: "file", accept: "image/*", class: "cm-hide" });
-  const btn = h("button", { type: "button", class: "cm-ghost", onclick: () => input.click() }, label);
+  const btn = label
+    ? h("button", { type: "button", class: "cm-ghost", onclick: () => input.click() }, label)
+    : h("button", { type: "button", class: "cm-ghost cm-icon-btn", "aria-label": "Add a photo", title: "Add a photo", onclick: () => input.click() });
+  if (!label) btn.append(svgIcon(ICON_CAM));
   input.addEventListener("change", () => { if (input.files[0]) onPick(input.files[0]); input.value = ""; });
   return h("span", {}, btn, input);
 }
@@ -447,7 +453,8 @@ function emojiBtn(ta) {
     const p = s + e.length; ta.setSelectionRange(p, p); ta.dispatchEvent(new Event("input"));
     pop.hidden = true;
   } }, e)));
-  const btn = h("button", { type: "button", class: "cm-ghost cm-emoji-btn", "aria-label": "Add an emoji", onclick: ev => { ev.preventDefault(); pop.hidden = !pop.hidden; } }, "🙂");
+  const btn = h("button", { type: "button", class: "cm-ghost cm-icon-btn", "aria-label": "Add an emoji", title: "Add an emoji", onclick: ev => { ev.preventDefault(); pop.hidden = !pop.hidden; } });
+  btn.append(svgIcon(ICON_SMILE));
   document.addEventListener("click", ev => { if (!wrap.contains(ev.target)) pop.hidden = true; });
   put(wrap, btn, pop);
   return wrap;
@@ -747,7 +754,7 @@ function renderChat(id) {
 
   shell("messages", h("div", { class: "cm-main cm-chat" }, head, list,
     h("div", { class: "cm-chat-compose" }, replyBar, imgPrev,
-      h("div", { class: "cm-chat-row" }, photoPicker(async f => { try { image = await compress(f, 1400); showImg(); } catch (x) { msg.textContent = x.message; } }, "📷"), emojiBtn(ta), ta, send), msg)));
+      h("div", { class: "cm-chat-row" }, photoPicker(async f => { try { image = await compress(f, 1400); showImg(); } catch (x) { msg.textContent = x.message; } }), emojiBtn(ta), ta, send), msg)));
 
   let first = true;
   S.viewUnsubs.push(onSnapshot(query(collection(db, "chats", id, "messages"), orderBy("createdAt", "desc"), limit(200)), snap => {

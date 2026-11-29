@@ -864,3 +864,8 @@ body.cm-body { overflow-x: clip; } .cm-wrap { overflow: clip !important; } .cm-c
 .cm-emoji-pop[hidden] { display: none; }
 .cm-emoji-pop button { background: none; border: 0; font-size: 1.35rem; line-height: 1; padding: 6px 0; border-radius: 4px; cursor: pointer; }
 .cm-emoji-pop button:hover, .cm-emoji-pop button:focus-visible { background: rgba(239,232,218,.1); }
+.cm-icon-btn { width: 44px; height: 44px; padding: 0 !important; display: inline-grid; place-items: center; color: #5A6168; border-radius: 3px; }
+.cm-icon-btn:hover { color: #B0713E; }
+.cm-chat-row .cm-icon-btn { color: #D8D2C7; }
+.cm-bar-left { gap: 10px; }
+.cm-compose-bar .cm-btn { height: 44px; display: inline-flex; align-items: center; padding-top: 0; padding-bottom: 0; }
