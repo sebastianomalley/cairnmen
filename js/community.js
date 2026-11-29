@@ -619,6 +619,24 @@ function renderSurvey() {
     S.admin ? h("div", { class: "cm-note" }, h("p", {}, S.surveyOpen ? "This is what the guys see. It's a preview for you, so the button won't send anything." : "Only you can see this for now. Open it for the group from the Host tab after Week 12.")) : null,
     wrap));
   setTimeout(() => { const on = document.querySelector(".cm-spaces .on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
+  // The moment: his stone lands right where he's looking. Nothing scrolls.
+  // Behind it, the page quietly becomes the thank-you, already at the top.
+  const celebrate = () => {
+    const card = h("div", { class: "sv-done fresh" }, stoneScene(true),
+      h("h2", {}, "Your stone's on the ", h("em", {}, "stack.")),
+      h("p", {}, "Thank you, brother. The men who walk this next will be better for it."),
+      h("p", { class: "sv-sign" }, "With love, Jason"));
+    const close = h("button", { class: "cm-ghost sv-moment-close", type: "button" }, "Back to the group");
+    const veil = h("div", { class: "sv-moment", role: "dialog", "aria-label": "Your stone is laid" }, card, close);
+    document.body.append(veil);
+    document.documentElement.classList.add("sv-hold");
+    setTimeout(() => { thanks(false); window.scrollTo(0, 0); }, 600);
+    close.addEventListener("click", () => {
+      veil.classList.add("out");
+      document.documentElement.classList.remove("sv-hold");
+      setTimeout(() => veil.remove(), 500);
+    });
+  };
   const thanks = fall => put(wrap, h("div", { class: "sv-done" + (fall ? " fresh" : "") },
     stoneScene(fall),
     h("h2", {}, "Your stone's on the ", h("em", {}, "stack.")),
@@ -639,7 +657,7 @@ function renderSurvey() {
   });
   form.addEventListener("submit", async e => {
     e.preventDefault();
-    if (S.admin) { window.scrollTo({ top: 0, behavior: "smooth" }); thanks(true); toast("Preview only. Nothing was sent."); return; }
+    if (S.admin) { celebrate(); toast("Preview only. Nothing was sent."); return; }
     const f = new FormData(form);
     const many = k => f.getAll(k).map(Number).filter(n => n >= 1 && n <= 12);
     const one = k => (f.get(k) || "").toString();
@@ -664,7 +682,7 @@ function renderSurvey() {
       b.set(doc(collection(db, "feedback")), data);
       b.set(doc(db, "surveyDone", S.user.uid), { done: true });
       await b.commit();
-      S.surveyDone = true; window.scrollTo({ top: 0, behavior: "smooth" }); thanks(true);
+      S.surveyDone = true; celebrate();
     } catch (x) {
       btn.disabled = false; btn.textContent = "Lay my stone";
       err.textContent = /permission/.test(String(x && (x.code || x.message))) ? "Looks like your stone's already on the stack. Thank you!!" : "That didn't go through. Check your connection and try again.";

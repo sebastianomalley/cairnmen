@@ -1060,3 +1060,16 @@ html { background: #141D18; }
 .cm-sv-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
 .cm-sv-chip { font-size: .82rem; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(216,207,190,.25); color: #A9A496; }
 .cm-sv-chip.on { border-color: #C08A5C; color: #EFE8DA; }
+
+/* The stone moment sits over the page so nothing moves underneath him */
+html.sv-hold, html.sv-hold body { overflow: hidden; }
+.sv-moment { position: fixed; inset: 0; z-index: 300; background: #1E2B24; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; overflow-y: auto; animation: svVeil .5s ease both; }
+.sv-moment.out { animation: svVeilOut .5s ease both; }
+.sv-moment .sv-done { padding: 0; max-width: 520px; }
+.sv-moment .sv-done h2 { color: #EFE8DA; }
+.sv-moment .sv-done p { color: #D8D2C4; }
+.sv-moment .sv-done .sv-sign { color: #C9B48E; }
+.sv-moment-close { margin-top: 26px; animation: svFade 1s ease 3.8s both; }
+@keyframes svVeil { from { opacity: 0; } to { opacity: 1; } }
+@keyframes svVeilOut { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sv-moment-close { animation-delay: .4s; } }
