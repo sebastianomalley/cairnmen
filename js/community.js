@@ -206,7 +206,11 @@ function renderSignIn(mode = "in", err = "") {
         try { await sendPasswordResetEmail(auth, email.value.trim()); msg.textContent = "Check your email for a link to reset your password."; }
         catch (x) { msg.textContent = niceError(x); }
       }
-    }, "Forgot your password?")) : null
+    }, "Forgot your password?")) : null,
+    h("div", { class: "cm-visit" },
+      h("p", {}, "Not in a group yet?"),
+      h("a", { href: HOME + "path/" }, "See what Cairn is about"), " · ",
+      h("a", { href: HOME + "join/" }, "Join the next group"))
   );
 }
 

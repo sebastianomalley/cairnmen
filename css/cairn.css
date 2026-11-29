@@ -683,3 +683,6 @@ body.cm-gate .c-foot { margin-top: 0; }
 /* Google button, styled the way people recognize it */
 .cm-app .cm-google { background: #fff; color: #1F1F1F; border: 1px solid #747775; border-radius: 4px; text-transform: none; letter-spacing: .01em; font-family: Roboto, "Segoe UI", Arial, sans-serif; font-weight: 500; font-size: 15px; padding: 12px 16px; gap: 12px; }
 .cm-app .cm-google:hover { background: #F8F9FA; color: #1F1F1F; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.cm-visit { margin-top: 22px; padding-top: 18px; border-top: 1px solid #DAD5CB; font-size: .92rem; color: #5B6268; }
+.cm-visit p { margin: 0 0 4px; font-weight: 600; color: #23272B; }
+.cm-visit a { color: #8A5428; }
