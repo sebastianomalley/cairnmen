@@ -726,3 +726,64 @@ body.cm-gate .cm-wrap { padding-top: 110px; }
 .cairn #contactForm .btn:hover { background: #C98A57 !important; }
 .cairn #contactForm .btn:disabled { opacity: .6; }
 .cairn #contactForm .form-status { color: #E8A46A; }
+
+/* =====================================================================
+   COMMUNITY: dark room, cream cards, copper accents (personality pass)
+   ===================================================================== */
+.cm-wrap { position: relative; overflow: hidden; background: radial-gradient(120% 60% at 50% 0%, #2E353B 0%, #1E2327 55%, #16191C 100%); }
+.cm-wrap::before { content: ""; position: absolute; left: 50%; top: 30px; width: 560px; height: 560px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(232,164,106,.20) 0%, rgba(176,113,62,.08) 40%, rgba(176,113,62,0) 70%); filter: blur(10px); pointer-events: none; }
+.cm-app { position: relative; color: #EFE8DA; }
+.cm-loading { color: #C9CED2; }
+
+/* Headings that sit on the dark background */
+.cm-space-head h1, .cm-main > .cm-space-head h1 { color: #F4EFE6; }
+.cm-space-head .cm-lead { color: #BFC5CA; }
+.cm-space-head .eyebrow { color: #E8A46A; }
+.cm-small-link, .cm-back { color: #E8A46A; }
+.cm-feed > .cm-empty, .cm-inbox > .cm-empty, .cm-msgs .cm-empty { color: #9AA1A6; }
+
+/* Tabs */
+.cm-tabs { background: #111417; border: 1px solid rgba(239,232,218,.10); box-shadow: 0 14px 30px -18px rgba(0,0,0,.8); }
+.cm-tab { color: #AEB5BA; }
+
+/* Space chips */
+.cm-space { background: rgba(239,232,218,.06); border-color: rgba(239,232,218,.14); color: #E4DED3; }
+.cm-space small { color: #8E969C; }
+.cm-space.on { background: #B0713E; border-color: #B0713E; color: #fff; }
+.cm-space.on small { color: #FBE3CC; }
+
+/* Cream cards with a copper edge */
+.cm-compose, .cm-card.flat { border: 0; border-top: 3px solid #B0713E; background: #F4F1EB; color: #23272B; box-shadow: 0 20px 40px -26px rgba(0,0,0,.7); }
+.cm-post, .cm-person, .cm-thread { background: #F4F1EB; border: 0; color: #23272B; box-shadow: 0 16px 34px -24px rgba(0,0,0,.75); }
+.cm-thread.unread { border-left: 4px solid #B0713E; }
+.cm-card.flat h2 { color: #23272B; }
+
+/* Inputs: never yellow */
+.cm-app input:-webkit-autofill, .cm-app input:-webkit-autofill:hover, .cm-app input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #23272B; -webkit-box-shadow: 0 0 0 1000px #fff inset; box-shadow: 0 0 0 1000px #fff inset; transition: background-color 9999s; }
+
+/* Chat on the dark background */
+.cm-chat-head { border-bottom-color: rgba(239,232,218,.12); color: #F4EFE6; }
+.cm-chat-title small { color: #9AA1A6; }
+.cm-chat-head .cm-link { color: #E8A46A; }
+.cm-msg-name { color: #AEB5BA; }
+.cm-bub { background: #F4F1EB; color: #23272B; border: 0; }
+.cm-msg.mine .cm-bub { background: linear-gradient(135deg, #C2814B, #A2652F); color: #fff; border: 0; }
+.cm-msg.mine .cm-text a { color: #FFE2C4; }
+.cm-msg.mine .cm-quote { border-left-color: #FFE2C4; }
+.cm-msgs .cm-chip { background: rgba(239,232,218,.08); border-color: rgba(239,232,218,.16); color: #EFE8DA; }
+.cm-msgs .cm-chip b { color: #C9CED2; }
+.cm-msgs .cm-chip.mine { background: rgba(176,113,62,.35); border-color: #B0713E; }
+.cm-mtools .cm-link { color: #E8A46A; }
+.cm-chat-compose { border-top-color: rgba(239,232,218,.12); }
+.cm-chat-compose .cm-err { color: #F0B48A; }
+.cm-chat-row .cm-ghost { background: rgba(239,232,218,.08); border-color: rgba(239,232,218,.2); color: #EFE8DA; }
+.cm-replybar { background: rgba(239,232,218,.08); color: #EFE8DA; }
+.cm-replybar small { color: #E8A46A; }
+.cm-chat-row .cm-btn { background: #B0713E; }
+.cm-chat-row .cm-btn:hover { background: #C98A57; }
+
+/* Primary buttons inside cards get the copper treatment on hover only; header CTA stays copper */
+.cm-row-head .cm-btn { background: #B0713E; }
+.cm-row-head .cm-btn:hover { background: #C98A57; }
+body.cm-body { overflow-x: clip; } .cm-wrap { overflow: clip !important; } .cm-chat, .cm-msgs { max-width: 100%; } .cm-chat-row textarea { min-width: 0; }
