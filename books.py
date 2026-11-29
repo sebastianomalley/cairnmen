@@ -43,7 +43,16 @@ SHELVES = [
     ('Think Like a Monk', 'Jay Shetty', '9781982134488', 'Breathwork, meditation and a calmer mind, from a former monk.'),
     ('The Universe Has Your Back', 'Gabrielle Bernstein', '9781401946555', 'Trading fear for faith, and noticing the signs along the way.'),
     ('The Book of Awakening', 'Mark Nepo', '9781590035009', 'A short reading for every day of the year.'),
+  ]),
+  ('Death, grief and letting go', "The stuff most of us were never taught to talk about. Sitting with the dying, carrying loss, and what it all has to say about how we live.", [
+    ('Swallowed by a Snake', 'Thomas R. Golden', '9780965464918', 'How men grieve, often through doing more than talking, and why that counts.'),
+    ('The Wild Edge of Sorrow', 'Francis Weller', '9781583949764', 'Grief as something we carry together, with rituals for making room for it.'),
+    ("It's OK That You're Not OK", 'Megan Devine', '9781622039074', "Grief that doesn't need fixing, and what actually helps."),
+    ('Final Gifts', 'Maggie Callanan and Patricia Kelley', '9781451667257', 'Two hospice nurses on what the dying are trying to tell us.'),
     ('The Five Invitations', 'Frank Ostaseski', '9781250076748', 'What sitting with the dying teaches us about living.'),
+    ('Being Mortal', 'Atul Gawande', '9781250076229', 'A surgeon on aging, dying and what matters most at the end.'),
+    ('When Breath Becomes Air', 'Paul Kalanithi', '9780812988406', 'A young neurosurgeon facing his own death, and still asking what makes a life worth living.'),
+    ('Smoke Gets in Your Eyes', 'Caitlin Doughty', '9780393351903', "A mortician's darkly funny look at why we're so scared of death."),
   ]),
 ]
 SPINES = ["#3A4032", "#5E6B4C", "#7A6A55", "#4B5560", "#8C7A5C", "#2F3A33"]
