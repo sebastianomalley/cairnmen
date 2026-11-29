@@ -209,7 +209,7 @@ function renderSignIn(mode, err = "") {
     h("button", {
       class: "cm-btn cm-google", type: "button", onclick: async () => {
         msg.textContent = "";
-        try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (x) { msg.textContent = niceError(x); }
+        try { const gp = new GoogleAuthProvider(); gp.setCustomParameters({ prompt: "select_account" }); await signInWithPopup(auth, gp); } catch (x) { msg.textContent = niceError(x); }
       }
     }, googleG(), h("span", {}, "Continue with Google")),
     h("div", { class: "cm-or" }, h("span", {}, "or")),
