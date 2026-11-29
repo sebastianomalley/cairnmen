@@ -896,3 +896,7 @@ body.cm-body { overflow-x: clip; } .cm-wrap { overflow: clip !important; } .cm-c
 .cm-msg:not(.mine) .cm-react .cm-reacted { margin-left: 10px; }
 .cm-react { justify-content: space-between; }
 .cm-msg:not(.mine) .cm-react { justify-content: flex-start; }
+.cm-wrap .cm-card .cm-note { background: #EAE5DC; color: #4A5056; border-left-color: #B0713E; margin-top: 22px; }
+.cm-wrap .cm-card .cm-note b { color: #23272B; }
+.cm-signout { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 22px; padding-top: 18px; border-top: 1px solid #DAD5CB; font-size: .9rem; color: #5A6168; }
+.cm-signout b { color: #23272B; font-weight: 600; word-break: break-all; }

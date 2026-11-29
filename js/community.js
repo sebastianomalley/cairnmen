@@ -298,7 +298,9 @@ function renderProfileForm(first) {
     h("label", { class: "cm-label" }, "About you", bio),
     save, msg,
     first ? null : h("div", { class: "cm-note" },
-      h("p", {}, h("b", {}, "About privacy. "), "Posts and comments are only visible to signed-in Cairn members. Direct messages and group chats are only visible to the men in them, inside Cairn. Like any online service, Jason holds the account behind it, so treat it like a trusted room, not a vault."),
+      h("p", {}, h("b", {}, "About privacy. "), "Posts and comments are only visible to signed-in Cairn members. Direct messages and group chats are only visible to the men in them, inside Cairn. Like any online service, Jason holds the account behind it, so treat it like a trusted room, not a vault.")),
+    first ? null : h("div", { class: "cm-signout" },
+      h("span", {}, "Signed in as ", h("b", {}, S.user.email || "")),
       h("button", { class: "cm-ghost", onclick: () => signOut(auth) }, "Sign out"))
   );
   return box;
