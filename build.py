@@ -244,7 +244,7 @@ PAGES["index.html"] = ("", "Cairn | A gathering of men",
 # ---------------------------------------------------------------- THE PATH
 OVERLOOK = "Halfway up, we stop and look back. At the end of Week 6 we take a few minutes to talk about the group itself... what's helped you feel at home, what would make it easier to speak or listen, and how we want to show up for each other on the way up."
 COMMIT = "We ask every man to make room for all twelve gatherings and to be there on time. That's how trust gets built. Life happens, though. If you have to miss a week, just let me know. We'll be glad to see you when you're back."
-RHYTHM = "About 90 minutes. We start by checking in, spend most of the night on one conversation, and close by saying what we're taking with us."
+RHYTHM = "About 90 minutes. We start by checking in, spend most of our time on one conversation, and close by saying what we're taking with us."
 OVERLOOK_LI = '<li class="c-overlook"><span class="n"><img src="../img/cairn-men-mark.svg" alt=""></span><div><b>The overlook</b><span>' + OVERLOOK + '</span></div></li>'
 topics = "".join(f'<li><span class="n">{i:02d}</span><div><b>{c[0]}</b><span>{c[1]}</span></div></li>' + (OVERLOOK_LI if i == 6 else "") for i, c in enumerate(CONVERSATIONS, 1))
 PAGES["path/index.html"] = ("path/", "The Path | Cairn",
@@ -264,7 +264,7 @@ PAGES["path/index.html"] = ("path/", "The Path | Cairn",
     <h2>A few things <em>we try to carry.</em></h2>
     <p class="c-rhythm">{RHYTHM}</p>
     <div class="steps three reveal">
-      <div class="step"><h3>Lay a stone</h3><p>We open by checking in. How are you coming in tonight? If there's a small step you took since last time, that's a stone on the pile. Big or small, it counts. Growth is slow, like turning a big ship, so we notice every step.</p></div>
+      <div class="step"><h3>Lay a stone</h3><p>We open by checking in. How are you showing up today? If there's a small step you took since last time, that's a stone on the pile. Big or small, it counts. Growth is slow, like turning a big ship, so we notice every step.</p></div>
       <div class="step"><h3>Stay curious</h3><p>None of us has it all figured out, and that's kind of the point. There's always more going on than we can see.</p></div>
       <div class="step"><h3>Speak from your own experience</h3><p>Just where you're at, no fixing and no advice unless someone asks. Your own experience is the thing only you can bring.</p></div>
       <div class="step"><h3>Try things on</h3><p>Every practice is something to try, like clothes in a fitting room. Keep what fits. Leave what doesn't.</p></div>
@@ -371,7 +371,7 @@ PAGES["join/index.html"] = ("join/", "Join | Cairn",
 <section class="sec c-slate" id="how">
   <div class="wrap">
     <p class="eyebrow">How it works</p>
-    <h2>From hello <em>to your first night.</em></h2>
+    <h2>From hello <em>to your first gathering.</em></h2>
     <div class="steps three reveal">
       <div class="step"><h3>Say hello</h3><p>Fill out the form below. It just tells me you're interested. Nothing's reserved and nothing's owed.</p></div>
       <div class="step"><h3>We talk</h3><p>I'll reach out personally. We'll have a short call so you can ask anything, and I'll share the dates, the time and where we meet.</p></div>

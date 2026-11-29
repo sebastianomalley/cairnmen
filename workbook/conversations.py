@@ -52,9 +52,9 @@ CONVERSATIONS = [
 # The lighter workbook spread for each week:
 # (a line connecting it to last week, one follow-up question, one reflection for after, one thing to try)
 WORKBOOK = {
-  "How we show up": ("Welcome. This first night is about getting comfortable and deciding together how we want to be with each other.",
+  "How we show up": ("Welcome. This first gathering is about getting comfortable and deciding together how we want to be with each other.",
     "What would make it easier for you to say something real in here?",
-    "What did you notice about yourself in the room tonight?",
+    "What did you notice about yourself in the room?",
     "Learn the name of someone you see all the time, and use it."),
   "Play, awe and adventure": ("Now that we know how we want to be together, we get to know each other through what lights us up.",
     "What did you love doing as a kid that you stopped doing?",

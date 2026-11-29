@@ -48,8 +48,8 @@ P.append('''<section class="page welcome">
   <p class="lead">I&rsquo;m really glad you&rsquo;re here. Saying yes to something like this takes guts.</p>
   <p>Most of us were never taught how to talk about what&rsquo;s going on inside, or we learned it wasn&rsquo;t safe to. I know I did. So the fact that you&rsquo;re holding this means something.</p>
   <p>Over the next twelve weeks we&rsquo;ll talk about how we show up, play and adventure, where we come from, who we are underneath it all, being seen, friendship, our bodies, anger, courage, love, letting go, and what death can teach us about living. Each conversation builds on the last, and each one brings us a little closer.</p>
-  <p>This workbook is yours. Each week gets two pages. The left one is for the night itself. The right one is for after, once it&rsquo;s had time to settle. Write in it before we meet, during, or a few days later. Scribble, skip pages, whatever helps.</p>
-  <p>Don&rsquo;t feel buried by any of it. The readings and the things to try are invitations, not homework, and not getting to everything is fine. The real work happens when you show up... for yourself, for the night, and for the men next to you.</p>
+  <p>This workbook is yours. Each week gets two pages. The left page is for when we meet, with the question we&rsquo;ll start with and room for notes. The right page is for the days after, once it&rsquo;s had time to settle. Write in it before we meet, during, or a few days later. Scribble, skip pages, whatever helps.</p>
+  <p>Don&rsquo;t feel buried by any of it. The readings and the things to try are invitations, not homework, and not getting to everything is fine. The real work happens when you show up... for yourself, for the group, and for the men next to you.</p>
   <p>Go slow. You can&rsquo;t do this work slow enough.</p>
   <p class="sign">With love,<br>Jason</p>
 </section>''')
@@ -62,10 +62,10 @@ for i, c in enumerate(CONVERSATIONS, 1):
         toc += tli("overlook", "&middot;", "The overlook", "tov")
 toc += tli("lookback", "&middot;", "What I&rsquo;m carrying forward") + tli("tools", "&middot;", "Tools for the road") + tli("dump", "&middot;", "Brain dump")
 P.append(f'<section class="page"><div class="eyebrow">Inside</div><h1>The <em>path.</em></h1><ol class="toc">{toc}</ol></section>')
-P.append('<section class="page"><div class="eyebrow">Every week</div><h1>How a night <em>goes.</em></h1>'
-  '<p class="lead">About 90 minutes. We start by checking in, spend most of the night on one conversation, and close by saying what we&rsquo;re taking with us.</p>'
+P.append('<section class="page"><div class="eyebrow">Every week</div><h1>How a gathering <em>goes.</em></h1>'
+  '<p class="lead">About 90 minutes. We start by checking in, spend most of our time on one conversation, and close by saying what we&rsquo;re taking with us.</p>'
   '<ul class="themes rhythm">'
-  '<li><b>Check in, about 20 minutes.</b> How are you coming in tonight? If you took a small step since last time, that&rsquo;s a stone on the pile. Big or small, it counts.</li>'
+  '<li><b>Check in, about 20 minutes.</b> How are you showing up today? If you took a small step since last time, that&rsquo;s a stone on the pile. Big or small, it counts.</li>'
   '<li><b>The conversation, about 50 minutes.</b> One question to start us off. We follow wherever the men take it.</li>'
   '<li><b>Close, about 20 minutes.</b> What you&rsquo;re taking with you, and anything you want to try this week.</li>'
   '</ul>'
@@ -83,8 +83,8 @@ P.append('<section class="page" id="start"><div class="eyebrow">Before we start<
   + area("What brought me here...", 1.6)
   + area("What I'm hoping for, if anything...", 1.6) + '</section>')
 rows = "".join(f'<tr><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td></tr>' for _ in range(9))
-P.append(f'<section class="page" id="men"><div class="eyebrow">The first night</div><h1>The men <em>in my group.</em></h1>'
-  '<p class="lead">Write their names down the first night, and use them. Add a way to reach each other whenever you&rsquo;re ready.</p>'
+P.append(f'<section class="page" id="men"><div class="eyebrow">Our first gathering</div><h1>The men <em>in my group.</em></h1>'
+  '<p class="lead">Write their names down at our first gathering, and use them. Add a way to reach each other whenever you&rsquo;re ready.</p>'
   f'<table><thead><tr><th style="width:30%">Name</th><th style="width:32%">Phone or email</th><th>Something I learned about him</th></tr></thead><tbody>{rows}</tbody></table>'
   '</section>')
 P.append('<section class="page" id="trail"><div class="eyebrow">The trail</div><h1>Where we&rsquo;re <em>headed.</em></h1><p class="lead">Twelve conversations, with a stop halfway to catch our breath.</p><div class="map">' + trail_map([c[0] for c in CONVERSATIONS]) + '</div></section>')
@@ -95,7 +95,7 @@ for i, (title, opener, themes, further, qs) in enumerate(CONVERSATIONS, 1):
       f'<div class="warm"><span class="mini">To warm up</span> {WARMUP[title]}</div>'
       f'<p class="bridge">{bridge}</p><p class="opener">{opener}</p>'
       f'<div class="follow"><span class="mini">Follow-up</span><br>{follow}</div>'
-      + area("Notes from tonight", 3.3) + '</section>')
+      + area("Notes from our gathering", 3.3) + '</section>')
     P.append(f'<section class="page"><div class="eyebrow">{i:02d} &middot; {title} &middot; After we meet</div>'
       + area(reflect, 4.6).replace('<div class="q">', '<div class="q big">')
       + '<div class="tryit"><div class="mini">If you want to try something</div>' + checks([tryit]) + '</div>'
