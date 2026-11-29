@@ -738,7 +738,7 @@ function inviteHref(e, first) {
   const body = [
     first ? `Hey ${first},` : "Hey,",
     "",
-    "You're in, and I'm really glad you're here. Welcome to Cairn.",
+    "You're in, and I'm really glad you're here. Welcome to Cairn!",
     "",
     "Between our gatherings, we have a private space online just for our group. It's where we share reflections, comment on each other's posts, and message each other.",
     "",
@@ -746,19 +746,19 @@ function inviteHref(e, first) {
     link,
     "",
     gmail
-      ? "Tap \"Continue with Google\" and you're in. That's it."
+      ? "Tap \"Continue with Google\" and you're in. That's it!"
       : "Tap \"New here? Create an account,\" use this email address, and pick a password. You'll get a quick note to confirm it's you.",
     "",
     "Once you're in, add a photo and a line about yourself so the guys know who you are.",
     "",
     "No pressure and nothing to keep up with. Just come as you are.",
     "",
-    "Excited for what's ahead.",
+    "Excited for what's ahead!",
     "",
     "With love,",
     "Jason"
   ].join("\r\n");
-  return "mailto:" + encodeURIComponent(e) + "?subject=" + encodeURIComponent("You're in. Welcome to Cairn") + "&body=" + encodeURIComponent(body);
+  return "mailto:" + encodeURIComponent(e) + "?subject=" + encodeURIComponent("You're in! Welcome to Cairn") + "&body=" + encodeURIComponent(body);
 }
 
 function renderHost() {
