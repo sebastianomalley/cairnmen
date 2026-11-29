@@ -83,6 +83,7 @@ function when(ts) {
   if (s < 604800) return Math.floor(s / 86400) + "d";
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
+const when_ = ts => { const d = ts && ts.toDate ? ts.toDate() : new Date(); return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }); };
 const tsMs = ts => (ts && ts.toMillis ? ts.toMillis() : Date.now());
 const nameOf = uid => (S.profiles[uid] && S.profiles[uid].name) || "A member";
 
@@ -766,21 +767,33 @@ function renderHost() {
   const fname = h("input", { type: "text", placeholder: "First name", maxlength: 40, autocomplete: "off" });
   const email = h("input", { type: "email", placeholder: "Email", autocomplete: "off" });
   const msg = h("p", { class: "cm-err", role: "status" });
+  let current = {};
+  const markInvited = e => { setDoc(doc(db, "members", e), { invitedAt: serverTimestamp() }, { merge: true }).catch(() => {}); };
+  const inviteBtn = (e, n, label, cls = "cm-btn sm") => h("a", { class: cls, href: inviteHref(e, n), onclick: () => markInvited(e) }, label);
   const add = h("button", {
     class: "cm-btn sm", onclick: async () => {
       const e = email.value.trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { msg.textContent = "That email doesn't look right."; return; }
+      const first = fname.value.trim().split(/\s+/)[0] || "";
+      const existing = current[e];
       try {
-        const first = fname.value.trim().split(/\s+/)[0] || "";
-        await setDoc(doc(db, "members", e), { addedAt: serverTimestamp(), name: first }); email.value = ""; fname.value = "";
-        put(msg, `Added ${first || e}. `, h("a", { class: "cm-btn sm", href: inviteHref(e, first) }, "Send the invite email"));
-      }
-      catch (x) { msg.textContent = niceError(x); }
+        if (existing) {
+          const n = first || existing.name || "";
+          if (first && first !== existing.name) await setDoc(doc(db, "members", e), { name: first }, { merge: true });
+          const when = existing.invitedAt ? `You last sent an invite ${when_(existing.invitedAt)}.` : "You haven't sent an invite yet.";
+          put(msg, h("b", {}, `${n || e} is already in the group. `), when + " ", h("br"), inviteBtn(e, n, existing.invitedAt ? "Send it again" : "Send the invite email"));
+        } else {
+          await setDoc(doc(db, "members", e), { addedAt: serverTimestamp(), name: first });
+          put(msg, `Added ${first || e}. `, h("br"), inviteBtn(e, first, "Send the invite email"));
+        }
+        email.value = ""; fname.value = "";
+      } catch (x) { msg.textContent = niceError(x); }
     }
   }, "Add to the group");
   S.viewUnsubs.push(onSnapshot(collection(db, "members"), snap => {
-    const rows = snap.docs.map(d => ({ e: d.id, n: d.data().name || "" })).sort((a, b) => (a.n || a.e).localeCompare(b.n || b.e));
-    put(list, ...(rows.length ? rows.map(({ e, n }) => h("div", { class: "cm-memrow" }, h("span", {}, n ? h("b", {}, n + " ") : null, h("small", {}, e)), h("a", { class: "cm-link", href: inviteHref(e, n) }, "Invite"),
+    current = {}; snap.docs.forEach(d => { current[d.id] = d.data(); });
+    const rows = snap.docs.map(d => ({ e: d.id, n: d.data().name || "", inv: d.data().invitedAt })).sort((a, b) => (a.n || a.e).localeCompare(b.n || b.e));
+    put(list, ...(rows.length ? rows.map(({ e, n, inv }) => h("div", { class: "cm-memrow" }, h("span", {}, n ? h("b", {}, n + " ") : null, h("small", {}, e), h("small", { class: inv ? "cm-invited" : "cm-notinvited" }, inv ? `Invited ${when_(inv)}` : "Not invited yet")), inviteBtn(e, n, inv ? "Resend" : "Invite", "cm-link"),
       h("button", { class: "cm-link", onclick: async () => { if (confirm(`Remove ${e}? They won't be able to get in anymore.`)) { try { await deleteDoc(doc(db, "members", e)); } catch (x) { toast(niceError(x)); } } } }, "Remove"))) : [h("p", { class: "cm-empty" }, "No members added yet.")]));
   }));
   const backup = h("button", {

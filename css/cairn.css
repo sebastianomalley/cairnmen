@@ -792,3 +792,6 @@ body.cm-body { overflow-x: clip; } .cm-wrap { overflow: clip !important; } .cm-c
 .cm-memrow span { display: flex; flex-direction: column; }
 .cm-memrow small { color: #6B7277; font-size: .85rem; }
 .cm-app input::placeholder, .cm-app textarea::placeholder { color: #9AA0A5; opacity: 1; }
+.cm-invited { color: #5E7A4C !important; font-size: .78rem !important; }
+.cm-notinvited { color: #A0612D !important; font-size: .78rem !important; }
+#cm-app .cm-err b { color: #23272B; }
