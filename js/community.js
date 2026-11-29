@@ -45,6 +45,18 @@ function h(tag, attrs = {}, ...kids) {
   }
   return el;
 }
+// Google's standard multicolor "G", drawn inline so it always looks right
+function googleG() {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 48 48"); svg.setAttribute("width", "20"); svg.setAttribute("height", "20"); svg.setAttribute("aria-hidden", "true");
+  [["#EA4335", "M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"],
+   ["#4285F4", "M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"],
+   ["#FBBC05", "M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"],
+   ["#34A853", "M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"]
+  ].forEach(([fill, d]) => { const p = document.createElementNS(NS, "path"); p.setAttribute("fill", fill); p.setAttribute("d", d); svg.append(p); });
+  return svg;
+}
 const clear = el => { while (el.firstChild) el.firstChild.remove(); return el; };
 const put = (el, ...kids) => { clear(el); el.append(...kids.flat(9).filter(k => k != null && k !== false)); return el; };
 
@@ -146,8 +158,11 @@ function weekNow() {
 const spaceOpen = s => !s.week || s.week <= weekNow() || S.admin;
 
 // ---------------------------------------------------------------- AUTH SCREENS
+function gate(on) { document.body.classList.toggle("cm-gate", on); }
 function screen(...kids) {
-  put(root, h("div", { class: "cm-card" }, ...kids));
+  gate(true);
+  put(root, h("div", { class: "cm-gate-mark", "aria-hidden": "true" }, h("img", { src: HOME + "img/cairn-men-logo-cream.svg", alt: "" })),
+    h("div", { class: "cm-card" }, ...kids));
 }
 
 function renderSignIn(mode = "in", err = "") {
@@ -178,7 +193,7 @@ function renderSignIn(mode = "in", err = "") {
         msg.textContent = "";
         try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (x) { msg.textContent = niceError(x); }
       }
-    }, h("span", { class: "cm-g" }, "G"), "Continue with Google"),
+    }, googleG(), h("span", {}, "Continue with Google")),
     h("div", { class: "cm-or" }, h("span", {}, "or")),
     form, msg,
     h("p", { class: "cm-small" },
@@ -276,7 +291,7 @@ onAuthStateChanged(auth, user => {
 });
 
 async function boot(user) {
-  put(root, h("div", { class: "cm-loading" }, "Opening the door…"));
+  gate(true); put(root, h("div", { class: "cm-loading" }, "Opening the door…"));
   const email = (user.email || "").toLowerCase();
   S.admin = ADMINS.includes(email);
   if (!user.emailVerified) return renderVerify(user);
@@ -289,7 +304,7 @@ async function boot(user) {
     const snap = await getDoc(doc(db, "profiles", user.uid));
     S.profile = snap.exists() ? snap.data() : null;
   } catch (e) { S.profile = null; }
-  if (!S.profile) { put(root, renderProfileForm(true)); return; }
+  if (!S.profile) { gate(true); put(root, h("div", { class: "cm-gate-mark", "aria-hidden": "true" }, h("img", { src: HOME + "img/cairn-men-logo-cream.svg", alt: "" })), renderProfileForm(true)); return; }
   startApp();
   render();
 }
@@ -326,6 +341,7 @@ function parseHash() {
 }
 
 function shell(active, body) {
+  gate(false);
   const tab = (id, label, href, extra) => h("a", { href, class: "cm-tab" + (active === id ? " on" : ""), "aria-current": active === id ? "page" : null }, label, extra || null);
   const badge = h("span", { id: "cm-badge", class: "cm-badge", hidden: true });
   put(root, 
