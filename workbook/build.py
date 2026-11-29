@@ -5,7 +5,8 @@ from weasyprint import HTML
 _n = itertools.count(1)
 def fid(p="f"): return f"{p}{next(_n)}"
 def area(label, h=1.0):
-    return f'<div class="q"><label>{label}</label><textarea name="{fid()}" style="height:{h}in"></textarea></div>'
+    pt = max(1, round(h * 72 / 20)) * 20
+    return f'<div class="q"><label>{label}</label><textarea name="{fid()}" style="height:{pt}pt"></textarea></div>'
 def checks(items):
     return '<div class="checks">' + "".join(f'<div class="ck"><input type="checkbox" name="{fid("c")}"><span>{i}</span></div>' for i in items) + '</div>'
 
@@ -23,6 +24,7 @@ P.append('''<section class="cover">
   <div class="ced">Founding group workbook</div>
   <div class="cfoot">CAIRNMEN.COM</div>
 </section>''')
+P.append('<section class="page blank"></section>')
 P.append('''<section class="page">
   <div class="eyebrow">Welcome</div>
   <h1>Glad you're <em>here.</em></h1>
@@ -38,7 +40,7 @@ P.append('''<section class="page">
 </section>''')
 def tli(href, n, t, cls=""):
     return f'<li class="{cls}"><a href="#{href}"><span class="tn">{n}</span><span class="tt">{t}</span></a></li>'
-toc = tli("start", "&middot;", "Where I&rsquo;m starting")
+toc = tli("start", "&middot;", "Where I&rsquo;m starting") + tli("men", "&middot;", "The men in my group")
 for i, c in enumerate(CONVERSATIONS, 1):
     toc += tli(f"w{i}", f"{i:02d}", c[0])
     if i == 6:
@@ -65,6 +67,11 @@ P.append('<section class="page" id="start"><div class="eyebrow">Before we start<
   + area("How I'm doing right now, honestly...", 1.6)
   + area("What brought me here...", 1.6)
   + area("What I'm hoping for, if anything...", 1.6) + '</section>')
+rows = "".join(f'<tr><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td></tr>' for _ in range(9))
+P.append(f'<section class="page" id="men"><div class="eyebrow">The first night</div><h1>The men <em>in my group.</em></h1>'
+  '<p class="lead">Write their names down the first night, and use them. Add a way to reach each other whenever you&rsquo;re ready.</p>'
+  f'<table><thead><tr><th style="width:30%">Name</th><th style="width:32%">Phone or email</th><th>Something I learned about him</th></tr></thead><tbody>{rows}</tbody></table>'
+  '</section>')
 for i, (title, opener, themes, further, qs) in enumerate(CONVERSATIONS, 1):
     bridge, follow, reflect, tryit = WORKBOOK[title]
     P.append(f'<section class="page" id="w{i}"><div class="band"><div class="bnum">WEEK {i:02d}</div><div class="btitle">{title}</div></div>'
@@ -89,10 +96,6 @@ P.append('<section class="page" id="lookback"><div class="eyebrow">Looking back<
   + area("What I want to make more room for...", 1.3)
   + area("What that would look like in an ordinary week...", 1.3)
   + area("What I'd tell a man thinking about joining...", 1.0) + '</section>')
-rows = "".join(f'<tr><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td></tr>' for _ in range(10))
-P.append(f'<section class="page"><div class="eyebrow">Stay in touch</div><h1>The men <em>I walked with.</em></h1>'
-  f'<table><thead><tr><th style="width:45%">Name</th><th>Phone or email</th></tr></thead><tbody>{rows}</tbody></table>'
-  + area("Notes", 2.0) + '</section>')
 P.append('<section class="page finale"><img src="cairn-men-mark-stone.svg" alt=""><p>Take what mattered to you here and make a little more room for it in your life.</p><p class="sign">With love,<br>Jason</p></section>')
 
 # ---------- Tools at the back
@@ -163,17 +166,18 @@ P.append('<section class="page" id="dump"><div class="eyebrow">Brain dump</div><
   + area("", 2.6) + '</section>')
 for i in range(5):
     end = '<p class="end" style="margin-top:8pt">Cairn &middot; A gathering of men &middot; cairnmen.com</p>' if i == 4 else ''
-    P.append(f'<section class="page"><div class="eyebrow">Brain dump</div>' + area("Date:", 0.3).replace('style="height:0.3in"', 'style="height:0.3in;width:40%"') + f'<textarea name="{fid()}" class="dump"' + (' style="height:521.2pt"' if i == 4 else '') + f'></textarea>{end}</section>')
-
-P.append('<section class="backcover"><div class="glow"></div><img class="bmark" src="cairn-men-mark-cream.svg" alt=""><p class="bline">A conversation can stay with you for a while. If something from these twelve weeks comes back to you, open to that page and see what you notice now.</p><div class="cfoot">CAIRN &middot; A GATHERING OF MEN &middot; CAIRNMEN.COM</div></section>')
+    P.append(f'<section class="page"><div class="eyebrow">Brain dump</div>' + area("Date:", 0.3).replace('style="height:0.3in"', 'style="height:0.3in;width:40%"') + f'<textarea name="{fid()}" class="dump"' + (' style="height:500pt"' if i == 4 else '') + f'></textarea>{end}</section>')
 
 CSS = '''
-.dump { width: 100%; padding: 0; box-sizing: border-box; height: 547.2pt; margin-top: 4pt; background: #F7F3EC repeating-linear-gradient(transparent, transparent 25pt, #DDD5C6 25pt, #DDD5C6 26pt); border: .6pt solid #C8C0AE; border-radius: 4pt; }
-@page { size: Letter; margin: 0.65in 0.75in 0.7in 0.85in; @bottom-center { content: counter(page); font-family: "DM Sans"; font-size: 7.5pt; color: #9A8F80; letter-spacing: .15em; } }
+.dump { width: 100%; padding: 0 2pt; box-sizing: border-box; height: 540pt; margin-top: 4pt; }
+@page { size: Letter; margin: 0.65in 0.75in 0.7in 0.75in; @bottom-center { content: counter(page); font-family: "DM Sans"; font-size: 7.5pt; color: #9A8F80; letter-spacing: .15em; } }
+@page :left { margin-left: 0.6in; margin-right: 0.9in; }
+@page :right { margin-left: 0.9in; margin-right: 0.6in; }
 @page :first { margin: 0; @bottom-center { content: none; } }
 @page bare { margin: 0; @bottom-center { content: none; } }
 body { font-family: "DM Sans"; color: #23272B; font-size: 10.5pt; line-height: 1.55; margin: 0; }
 .page { page-break-before: always; }
+.blank { page: bare; }
 .cover, .backcover { page: bare; height: 11in; background: linear-gradient(165deg, #1A1E21, #23292E 60%, #2C343A); color: #EFE8DA; position: relative; overflow: hidden; text-align: center; }
 .backcover { page-break-before: always; }
 .glow { position: absolute; left: 50%; top: 3.1in; width: 5in; height: 5in; margin-left: -2.5in; margin-top: -2.5in; border-radius: 50%; background: radial-gradient(circle, rgba(200,150,105,.40) 0%, rgba(200,150,105,.14) 38%, rgba(200,150,105,0) 68%); }
@@ -218,7 +222,7 @@ h2 { font-family: "Crimson Text"; font-weight: 400; font-size: 26pt; margin: 4pt
 .rhythm li { margin-bottom: 9pt; line-height: 1.5; }
 .q { margin: 10pt 0; }
 .q label { display: block; font-family: "Crimson Text"; font-size: 13.5pt; font-weight: 600; margin-bottom: 4pt; }
-textarea { width: 100%; border: .6pt solid #D3CBBD; background: #F7F3EC; border-radius: 4pt; font-family: "DM Sans"; font-size: 10pt; padding: 5pt; }
+textarea { width: 100%; box-sizing: border-box; border: 0; border-top: .5pt solid #CFC6B6; border-radius: 0; background: repeating-linear-gradient(transparent, transparent 19.5pt, #CFC6B6 19.5pt, #CFC6B6 20pt); font-family: "DM Sans"; font-size: 10pt; line-height: 20pt; padding: 0 2pt; }
 table { width: 100%; border-collapse: collapse; margin: 10pt 0; }
 th { text-align: left; font-size: 7.5pt; letter-spacing: .2em; text-transform: uppercase; color: #B0713E; padding: 4pt 0; border-bottom: .8pt solid #B0713E; }
 td { border-bottom: .5pt solid #D8D0C0; height: 22pt; }
@@ -229,6 +233,12 @@ td input { width: 96%; border: 0; height: 18pt; background: transparent; }
 .finale .sign { font-size: 16pt; margin-top: 26pt; color: #8A5A30; }
 .end { text-align: center; font-size: 7.5pt; letter-spacing: .25em; color: #9A8F80; margin-top: 24pt; text-transform: uppercase; }
 '''
+from weasyprint import HTML as _H
+_probe = _H(string='<html><head><meta charset="utf-8"><style>' + CSS + '</style></head><body>' + "".join(P) + '</body></html>', base_url=".").render()
+if len(_probe.pages) % 2 == 0:
+    P.append('<section class="page blank"></section>')
+P.append('<section class="backcover"><div class="glow"></div><img class="bmark" src="cairn-men-mark-cream.svg" alt=""><p class="bline">A conversation can stay with you for a while. If something from these twelve weeks comes back to you, open to that page and see what you notice now.</p><div class="cfoot">CAIRN &middot; A GATHERING OF MEN &middot; CAIRNMEN.COM</div></section>')
+
 html = f'<html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{"".join(P)}</body></html>'
 import os
 os.makedirs("../files", exist_ok=True)
