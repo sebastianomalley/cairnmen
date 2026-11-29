@@ -39,6 +39,12 @@ def head(r, title, desc, body=""):
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="icon" href="{r}img/cairn-men-mark.svg" type="image/svg+xml">
+<link rel="manifest" href="{r}manifest.webmanifest">
+<link rel="apple-touch-icon" href="{r}img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cairn">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&family=Cinzel:wght@500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">

@@ -819,3 +819,11 @@ body.cm-body { overflow-x: clip; } .cm-wrap { overflow: clip !important; } .cm-c
 .cm-space.locked small::after { content: " · soon"; }
 .cm-wrap .cm-note { background: rgba(239,232,218,.06); border-left: 2px solid #C08A5C; color: #D8D2C7; margin: 0 0 18px; }
 .cm-wrap .cm-note p:last-child { margin-bottom: 0; }
+.cm-apptip { display: flex; gap: 16px; align-items: flex-start; margin: 0 0 26px; padding: 18px; border: 1px solid rgba(192,138,92,.35); background: rgba(239,232,218,.05); border-radius: 3px; color: #D8D2C7; }
+.cm-apptip img { flex: 0 0 auto; border-radius: 12px; }
+.cm-apptip b { display: block; color: #EFE8DA; font-weight: 600; margin-bottom: 4px; }
+.cm-apptip p { margin: 0 0 12px; font-size: .92rem; line-height: 1.5; }
+.cm-apptip-btns { display: flex; gap: 12px; align-items: center; }
+.cm-apptip .cm-ghost { color: #D8D2C7; border-color: rgba(239,232,218,.3); }
+/* Running as an installed app: respect the notch */
+@media (display-mode: standalone) { body { padding-top: env(safe-area-inset-top); } .mock-bar { display: none; } }

@@ -411,6 +411,30 @@ function reactionBar(ref, reactions) {
 }
 
 // ---------------------------------------------------------------- SPACES
+// ---------------------------------------------------------------- home screen app
+let installPrompt = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register(HOME + "sw.js").catch(() => {});
+const isApp = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function installTip() {
+  let seen = false;
+  try { seen = localStorage.getItem("cairnTipDone") === "1"; } catch (e) {}
+  if (isApp() || seen) return null;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const card = h("div", { class: "cm-apptip" });
+  const done = () => { try { localStorage.setItem("cairnTipDone", "1"); } catch (e) {} card.remove(); };
+  const how = ios
+    ? h("p", {}, "Tap the Share button at the bottom of Safari, then Add to Home Screen. Cairn opens full screen, one tap away.")
+    : h("p", {}, "Tap the ⋮ menu in your browser, then Add to Home screen or Install app. Cairn opens full screen, one tap away.");
+  put(card,
+    h("img", { src: HOME + "img/icon-192.png", alt: "", width: 52, height: 52 }),
+    h("div", {}, h("b", {}, "Put Cairn on your home screen"), how,
+      h("div", { class: "cm-apptip-btns" },
+        (!ios && installPrompt) ? h("button", { class: "cm-btn sm", onclick: async () => { installPrompt.prompt(); await installPrompt.userChoice.catch(() => {}); installPrompt = null; done(); } }, "Add it now") : null,
+        h("button", { class: "cm-ghost", onclick: done }, "Got it"))));
+  return card;
+}
+
 function renderSpaces(id) {
   const space = SPACES.find(s => s.id === id) || SPACES[0];
   const open = spaceOpen(space);
@@ -422,6 +446,7 @@ function renderSpaces(id) {
   const feed = h("div", { class: "cm-feed" });
   const body = h("div", { class: "cm-main" },
     chips,
+    space.week ? null : installTip(),
     h("header", { class: "cm-space-head" },
       h("p", { class: "eyebrow" }, space.week ? `Week ${String(space.week).padStart(2, "0")}` : "Open to everyone"),
       h("h1", {}, space.name),
