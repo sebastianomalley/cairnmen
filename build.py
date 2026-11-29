@@ -597,7 +597,7 @@ _wk = [(str(i), f"{i:02d} &middot; {c[0]}") for i, c in enumerate(CONVERSATIONS,
 _svform = f'''<template id="sv-tpl">
 <div class="sv-in">
     <div class="sv-promise">
-      <p><b>This is anonymous.</b> Your name isn&rsquo;t attached to anything you write here. I&rsquo;ll see how many stones have been laid, never who said what, so say it straight. Every question is optional and it takes about five minutes.</p>
+      <p><b>This is anonymous.</b> Your name isn&rsquo;t attached to anything you write here. I&rsquo;ll see who&rsquo;s laid a stone, never who said what, so say it straight. Every question is optional and it takes about five minutes.</p>
     </div>
     <form class="sv-form" novalidate>
       <fieldset class="sv-leg"><legend><span>01</span>The trail overall</legend>
