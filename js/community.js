@@ -165,9 +165,12 @@ function screen(...kids) {
     h("div", { class: "cm-card" }, ...kids));
 }
 
-function renderSignIn(mode = "in", err = "") {
+function renderSignIn(mode, err = "") {
   stopAll();
-  const email = h("input", { type: "email", autocomplete: "email", placeholder: "Email", required: true });
+  const inv = location.hash.startsWith("#invite=") ? decodeURIComponent(location.hash.slice(8)) : "";
+  const invGmail = /@(gmail|googlemail)\.com$/i.test(inv);
+  if (!mode) mode = inv && !invGmail ? "up" : "in";
+  const email = h("input", { type: "email", autocomplete: "email", placeholder: "Email", required: true, value: inv || null });
   const pass = h("input", { type: "password", autocomplete: mode === "up" ? "new-password" : "current-password", placeholder: "Password", required: true, minlength: 6 });
   const msg = h("p", { class: "cm-err", role: "alert" }, err);
   const form = h("form", {
@@ -185,9 +188,11 @@ function renderSignIn(mode = "in", err = "") {
   }, email, pass, h("button", { class: "cm-btn", type: "submit" }, mode === "up" ? "Create account" : "Sign in"));
 
   screen(
-    h("p", { class: "eyebrow" }, "Members only"),
+    h("p", { class: "eyebrow" }, inv ? "You're invited" : "Members only"),
     h("h1", {}, "Welcome ", h("em", {}, "in.")),
-    h("p", { class: "cm-lead" }, "This is the private space for men in a Cairn group. Sign in with the email you used to join."),
+    h("p", { class: "cm-lead" }, inv
+      ? (invGmail ? `Glad you're here. Since ${inv} is a Gmail address, just tap Continue with Google.` : `Glad you're here. Create an account with ${inv} and pick a password. You'll get a quick email to confirm it's you.`)
+      : "This is the private space for men in a Cairn group. Sign in with the email you used to join."),
     h("button", {
       class: "cm-btn cm-google", type: "button", onclick: async () => {
         msg.textContent = "";
@@ -266,7 +271,7 @@ function renderProfileForm(first) {
         if (first) data.joinedAt = serverTimestamp();
         await setDoc(doc(db, "profiles", S.user.uid), data, { merge: true });
         S.profile = { ...p, ...data };
-        if (first) { startApp(); go("#s=general"); } else { toast("Saved"); render(); }
+        if (first) { startApp(); history.replaceState(null, "", location.pathname + "#s=general"); render(); } else { toast("Saved"); render(); }
       } catch (x) { msg.textContent = niceError(x); save.disabled = false; }
     }
   }, first ? "Let's go" : "Save");
@@ -310,6 +315,7 @@ async function boot(user) {
   } catch (e) { S.profile = null; }
   if (!S.profile) { gate(true); put(root, h("div", { class: "cm-gate-mark", "aria-hidden": "true" }, h("img", { src: HOME + "img/cairn-men-logo-cream.svg", alt: "" })), renderProfileForm(true)); return; }
   startApp();
+  if (location.hash.startsWith("#invite=")) history.replaceState(null, "", location.pathname + "#s=general");
   render();
 }
 
@@ -724,6 +730,32 @@ function messageNode(chatId, m, showName, onReply) {
 }
 
 // ---------------------------------------------------------------- HOST
+function inviteHref(e) {
+  const link = location.origin + location.pathname + "#invite=" + encodeURIComponent(e);
+  const gmail = /@(gmail|googlemail)\.com$/i.test(e);
+  const body = [
+    "Hey,",
+    "",
+    "You're in. Welcome to Cairn.",
+    "",
+    "Our group has a private space online where we share reflections between gatherings, comment on each other's posts, and message each other. Here's your link to get set up:",
+    "",
+    link,
+    "",
+    gmail
+      ? "Since you use Gmail, just tap \"Continue with Google\" and you're in."
+      : "Tap \"Create an account\", use this email address (" + e + "), and pick a password. You'll get a quick email to confirm it's you.",
+    "",
+    "Then add a photo and a line about yourself so the guys know who you are. Nothing to keep up with. Show up as you are.",
+    "",
+    "Looking forward to it.",
+    "",
+    "With love,",
+    "Jason"
+  ].join("\n");
+  return "mailto:" + encodeURIComponent(e) + "?subject=" + encodeURIComponent("You're in. Welcome to Cairn") + "&body=" + encodeURIComponent(body);
+}
+
 function renderHost() {
   const list = h("div", { class: "cm-memlist" });
   const email = h("input", { type: "email", placeholder: "their@email.com" });
@@ -732,13 +764,16 @@ function renderHost() {
     class: "cm-btn sm", onclick: async () => {
       const e = email.value.trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { msg.textContent = "That email doesn't look right."; return; }
-      try { await setDoc(doc(db, "members", e), { addedAt: serverTimestamp() }); email.value = ""; msg.textContent = `Added ${e}. They can sign in now with that email.`; }
+      try {
+        await setDoc(doc(db, "members", e), { addedAt: serverTimestamp() }); email.value = "";
+        put(msg, `Added ${e}. `, h("a", { class: "cm-btn sm", href: inviteHref(e) }, "Send the invite email"));
+      }
       catch (x) { msg.textContent = niceError(x); }
     }
   }, "Add");
   S.viewUnsubs.push(onSnapshot(collection(db, "members"), snap => {
     const rows = snap.docs.map(d => d.id).sort();
-    put(list, ...(rows.length ? rows.map(e => h("div", { class: "cm-memrow" }, h("span", {}, e),
+    put(list, ...(rows.length ? rows.map(e => h("div", { class: "cm-memrow" }, h("span", {}, e), h("a", { class: "cm-link", href: inviteHref(e) }, "Invite"),
       h("button", { class: "cm-link", onclick: async () => { if (confirm(`Remove ${e}? They won't be able to get in anymore.`)) { try { await deleteDoc(doc(db, "members", e)); } catch (x) { toast(niceError(x)); } } } }, "Remove"))) : [h("p", { class: "cm-empty" }, "No members added yet.")]));
   }));
   const backup = h("button", {
@@ -763,7 +798,7 @@ function renderHost() {
     h("header", { class: "cm-space-head" }, h("p", { class: "eyebrow" }, "Only you see this"), h("h1", {}, "Host ", h("em", {}, "tools"))),
     h("div", { class: "cm-card flat" },
       h("h2", {}, "Who can get in"),
-      h("p", { class: "cm-small" }, "Add the email each man will sign in with. Google sign-in uses his Gmail address."),
+      h("p", { class: "cm-small" }, "Add the email each man will sign in with, then send him the invite. It opens your email app with a welcome note and his link, ready to send."),
       h("div", { class: "cm-row" }, email, add), msg, list),
     h("div", { class: "cm-card flat" },
       h("h2", {}, "Backup"),

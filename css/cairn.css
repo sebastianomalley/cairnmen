@@ -692,3 +692,4 @@ body.cm-gate .c-foot { margin-top: 0; }
 .cm-wrap { padding-top: 96px; }
 @media (max-width: 600px) { .cm-wrap { padding-top: 84px; } }
 body.cm-gate .cm-wrap { padding-top: 110px; }
+.cm-memrow span { flex: 1; min-width: 0; } .cm-memrow { align-items: center; } #cm-app .cm-err .cm-btn { margin-top: 10px; color: #fff; }
