@@ -11,7 +11,10 @@ def area(label, h=1.0):
     elif h <= 1.8: lines = 5
     else: lines = round(h * 72 / 20)
     pt = lines * 20
-    return f'<div class="q"><label>{label}</label><textarea name="{fid()}" style="height:{pt}pt"></textarea></div>'
+    return f'<div class="q"><label>{label}</label>' + lined(pt) + '</div>'
+def lined(pt, cls=""):
+    rules = "".join('<div class="rl"></div>' for _ in range(int(pt // 20)))
+    return f'<div class="lined {cls}" style="height:{pt}pt">{rules}<textarea name="{fid()}"></textarea></div>'
 def checks(items):
     return '<div class="checks">' + "".join(f'<div class="ck"><input type="checkbox" name="{fid("c")}"><span>{i}</span></div>' for i in items) + '</div>'
 
@@ -55,7 +58,7 @@ P.append('''<section class="page welcome">
 </section>''')
 def tli(href, n, t, cls=""):
     return f'<li class="{cls}"><a href="#{href}"><span class="tn">{n}</span><span class="tt">{t}</span></a></li>'
-toc = tli("start", "&middot;", "Where I&rsquo;m starting") + tli("men", "&middot;", "The men in my group") + tli("trail", "&middot;", "The trail and my cairn")
+toc = tli("start", "&middot;", "Where I&rsquo;m starting") + tli("men", "&middot;", "The men in my group") + tli("trail", "&middot;", "The trail")
 for i, c in enumerate(CONVERSATIONS, 1):
     toc += tli(f"w{i}", f"{i:02d}", c[0])
     if i == 6:
@@ -68,8 +71,9 @@ P.append('<section class="page"><div class="eyebrow">Every week</div><h1>How a g
   '<li><b>Check in, about 20 minutes.</b> How are you showing up today? If you took a small step since last time, that&rsquo;s a stone on the pile. Big or small, it counts.</li>'
   '<li><b>The conversation, about 50 minutes.</b> One question to start us off. We follow wherever the men take it.</li>'
   '<li><b>Close, about 20 minutes.</b> What you&rsquo;re taking with you, and anything you want to try this week.</li>'
-  '</ul>'
-  '<h2 style="margin-top:22pt">What we <em>carry.</em></h2>'
+  '</ul></section>')
+P.append('<section class="page"><div class="eyebrow">Every week</div><h1>What we <em>carry.</em></h1>'
+  '<p class="lead">These aren&rsquo;t rules. They&rsquo;re how we try to be with each other, and some of them are muscles to build.</p>'
   '<ul class="themes rhythm">'
   '<li><b>Pass anytime.</b> Listening counts as showing up.</li>'
   '<li><b>Speak from your own experience.</b> Just where you&rsquo;re at.</li>'
@@ -88,7 +92,6 @@ P.append(f'<section class="page" id="men"><div class="eyebrow">Our first gatheri
   f'<table><thead><tr><th style="width:30%">Name</th><th style="width:32%">Phone or email</th><th>Something I learned about him</th></tr></thead><tbody>{rows}</tbody></table>'
   '</section>')
 P.append('<section class="page" id="trail"><div class="eyebrow">The trail</div><h1>Where we&rsquo;re <em>headed.</em></h1><p class="lead">Twelve conversations, with a stop halfway to catch our breath.</p><div class="map">' + trail_map([c[0] for c in CONVERSATIONS]) + '</div></section>')
-P.append('<section class="page" id="cairn"><div class="eyebrow">My cairn</div><h1>Build <em>your own.</em></h1><p class="lead">Each week you show up or try something, color in a stone. By the end you&rsquo;ll have built your own cairn.</p><div class="tracker">' + cairn_tracker() + '</div></section>')
 for i, (title, opener, themes, further, qs) in enumerate(CONVERSATIONS, 1):
     bridge, follow, reflect, tryit = WORKBOOK[title]
     P.append(f'<section class="page" id="w{i}"><div class="band"><div class="bnum">WEEK {i:02d}</div><div class="btitle">{title}</div>{progress(i)}</div>'
@@ -182,10 +185,10 @@ P.append('<section class="page" id="dump"><div class="eyebrow">Brain dump</div><
   + area("", 2.6) + '</section>')
 for i in range(5):
     end = '<p class="end" style="margin-top:8pt">Cairn &middot; A gathering of men &middot; cairnmen.com</p>' if i == 4 else ''
-    P.append(f'<section class="page"><div class="eyebrow">Brain dump</div>' + area("Date:", 0.3).replace('style="height:0.3in"', 'style="height:0.3in;width:40%"') + f'<textarea name="{fid()}" class="dump"' + (' style="height:500pt"' if i == 4 else '') + f'></textarea>{end}</section>')
+    P.append(f'<section class="page"><div class="eyebrow">Brain dump</div>' + area("Date:", 0.3).replace('style="height:0.3in"', 'style="height:0.3in;width:40%"') + lined(500 if i == 4 else 540, "dump") + f'{end}</section>')
 
 CSS = '''
-.dump { width: 100%; padding: 0 2pt; box-sizing: border-box; height: 540pt; margin-top: 4pt; }
+.dump { margin-top: 4pt; }
 @page { size: Letter; margin: 0.65in 0.75in 0.7in 0.75in; @bottom-center { content: counter(page); font-family: "DM Sans"; font-size: 7.5pt; color: #9A8F80; letter-spacing: .15em; } }
 @page :left { margin-left: 0.6in; margin-right: 0.9in; }
 @page :right { margin-left: 0.9in; margin-right: 0.6in; }
@@ -276,6 +279,10 @@ td input { width: 96%; border: 0; height: 18pt; background: transparent; }
 .welcome .sign { font-size: 18pt; }
 .welcome .lead { margin-bottom: 12pt; font-size: 17pt; }
 .whead { margin-bottom: 22pt !important; }
+
+.lined { position: relative; width: 100%; border-top: .5pt solid #CFC6B6; }
+.lined .rl { height: 19.5pt; border-bottom: .5pt solid #CFC6B6; }
+.lined textarea { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; background: transparent; padding: 0 2pt; }
 .end { text-align: center; font-size: 7.5pt; letter-spacing: .25em; color: #9A8F80; margin-top: 24pt; text-transform: uppercase; }
 '''
 from weasyprint import HTML as _H
