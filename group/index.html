@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&family=Cinzel:wght@500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=0a94eddc">
-<link rel="stylesheet" href="../css/cairn.css?v=0a94eddc">
+<link rel="stylesheet" href="../css/style.css?v=66909ced">
+<link rel="stylesheet" href="../css/cairn.css?v=66909ced">
 </head>
 <body class="cairn">
 <a class="skip" href="#main">Skip to content</a>
@@ -172,7 +172,7 @@
 </div>
     <p><a class="btn btn-line" href="../w/friendship-and-who-can-make-the-climb/">The full week, with questions</a></p>
   </div>
-</article><article class="c-wk" data-week="7">
+</article><aside class="c-overlook-band"><div class="wrap"><p class="eyebrow">Halfway</p><h2>The <em>overlook.</em></h2><p>Halfway up, we stop and look back. What's shifted, what's surprised you, and what you want from the climb ahead.</p><p class="c-overlook-q">Flip back to your first pages. What would you tell the man who wrote them?</p></div></aside><article class="c-wk" data-week="7">
   <div class="wrap">
     <p class="eyebrow">Week 07</p>
     <h2>Anger and ego</h2>
@@ -291,6 +291,7 @@
     st.textContent = n ? 'Week '+n+' of '+weeks.length : 'The first week opens soon.'; }
   else { st.textContent='The first week opens soon.'; }
   weeks.forEach(function(w){ if(+w.dataset.week>n) w.remove(); });
+  if(n<6) document.querySelectorAll('.c-overlook-band').forEach(function(b){ b.remove(); });
   var last=document.querySelector('.c-wk[data-week="'+n+'"]');
   if(last && n>1){ last.classList.add('is-new'); last.id='this-week'; var a=document.createElement('a'); a.href='#this-week'; a.className='c-jump'; a.textContent='Jump to this week ↓'; st.appendChild(document.createTextNode(' ')); st.appendChild(a); }
   else if(last) last.classList.add('is-new');

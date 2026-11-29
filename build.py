@@ -241,15 +241,18 @@ PAGES["index.html"] = ("", "Cairn | A gathering of men",
 ''')
 
 # ---------------------------------------------------------------- THE PATH
-topics = "".join(f'<li><span class="n">{i:02d}</span><div><b>{c[0]}</b><span>{c[1]}</span></div></li>' for i, c in enumerate(CONVERSATIONS, 1))
+OVERLOOK = "Halfway up, we stop and look back. What's shifted, what's surprised you, and what you want from the climb ahead."
+COMMIT = "We ask every man to commit to all twelve weeks, and to be there on time. The room is built by who's in it, and trust grows when everyone shows up. Life happens, though. If you miss one, that's okay. Let the group know, and come back the next week."
+OVERLOOK_LI = '<li class="c-overlook"><span class="n"><img src="../img/cairn-men-mark.svg" alt=""></span><div><b>The overlook</b><span>' + OVERLOOK + '</span></div></li>'
+topics = "".join(f'<li><span class="n">{i:02d}</span><div><b>{c[0]}</b><span>{c[1]}</span></div></li>' + (OVERLOOK_LI if i == 6 else "") for i, c in enumerate(CONVERSATIONS, 1))
 PAGES["path/index.html"] = ("path/", "The Path | Cairn",
 "Twelve conversations Cairn groups walk through together, and the workbook that goes with them.", "", page_hero(
 "The Path", "Twelve <em>conversations.</em>",
-"A loose path we walk together, one conversation at a time. It starts with who you are, goes deeper as the group builds trust, and ends with letting life lead.") + f'''
+"A loose path we walk together, one conversation at a time. It starts with who you are, goes deeper as the group builds trust, and ends with what death can teach us about living.") + f'''
 <section class="sec c-sand">
   <div class="wrap split">
     <div class="side"><div class="stick"><p class="eyebrow">What we talk about</p><h2>One step <em>at a time</em></h2><p class="side-note">Each group finds its own pace. These are a starting place, not a syllabus.</p></div></div>
-    <ol class="main c-path">{topics}</ol>
+    <div class="main"><ol class="c-path">{topics}</ol><div class="c-commit"><p class="mini-h">Showing up</p><p>{COMMIT}</p></div></div>
   </div>
 </section>
 
@@ -352,11 +355,12 @@ PAGES["join/index.html"] = ("join/", "Join | Cairn",
     <div class="main reveal c-price">
       <p>The first Cairn group is small on purpose, and the men in it help shape what Cairn becomes. It's priced that way.</p>
       <ul class="fit-list one">
-        <li>12 weekly gatherings, about 90 minutes each</li>
+        <li>12 weekly gatherings, about 90 minutes each, with a pause at the halfway point to look back at the climb</li>
         <li>6 to 8 men</li>
         <li>The Cairn workbook and weekly pages included</li>
       </ul>
       <p class="c-price-num"><b>$175</b> <span>for all 12 weeks</span></p>
+      <p class="c-price-note">{COMMIT}</p>
       <p class="c-price-note">A couple of seats are pay what you can. If money's the only thing in the way, just tell me. Later groups will cost a bit more.</p>
     </div>
   </div>
@@ -420,6 +424,7 @@ for i, c in enumerate(CONVERSATIONS, 1):
     <p><a class="btn btn-line" href="../w/{slug(c[0])}/">The full week, with questions</a></p>
   </div>
 </article>''')
+blocks.insert(6, '<aside class="c-overlook-band"><div class="wrap"><p class="eyebrow">Halfway</p><h2>The <em>overlook.</em></h2><p>' + OVERLOOK + '</p><p class="c-overlook-q">Flip back to your first pages. What would you tell the man who wrote them?</p></div></aside>')
 chat = f'<a class="btn btn-stone" href="{GROUP_CHAT}" target="_blank" rel="noopener">Join the group chat</a>' if GROUP_CHAT else ''
 group = head("../", "Your group | Cairn", "Weekly topics for Cairn members.") + header("../", None) + page_hero(
 "For Cairn members", "Your <em>group.</em>",
@@ -454,6 +459,7 @@ group = head("../", "Your group | Cairn", "Weekly topics for Cairn members.") + 
     st.textContent = n ? 'Week '+n+' of '+weeks.length : 'The first week opens soon.'; }}
   else {{ st.textContent='The first week opens soon.'; }}
   weeks.forEach(function(w){{ if(+w.dataset.week>n) w.remove(); }});
+  if(n<6) document.querySelectorAll('.c-overlook-band').forEach(function(b){{ b.remove(); }});
   var last=document.querySelector('.c-wk[data-week="'+n+'"]');
   if(last && n>1){{ last.classList.add('is-new'); last.id='this-week'; var a=document.createElement('a'); a.href='#this-week'; a.className='c-jump'; a.textContent='Jump to this week \u2193'; st.appendChild(document.createTextNode(' ')); st.appendChild(a); }}
   else if(last) last.classList.add('is-new');

@@ -900,3 +900,15 @@ body.cm-body { overflow-x: clip; } .cm-wrap { overflow: clip !important; } .cm-c
 .cm-wrap .cm-card .cm-note b { color: #23272B; }
 .cm-signout { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 22px; padding-top: 18px; border-top: 1px solid #DAD5CB; font-size: .9rem; color: #5A6168; }
 .cm-signout b { color: #23272B; font-weight: 600; word-break: break-all; }
+
+/* The overlook: the halfway pause */
+.c-path li.c-overlook { background: rgba(176,113,62,.08); border-left: 2px solid #B0713E; padding: 20px 18px; margin: 6px 0; border-bottom: 0; }
+.c-path li.c-overlook .n img { width: 28px; height: 28px; opacity: .55; }
+.c-path li.c-overlook b { color: #8A5A30; }
+.c-commit { margin-top: 34px; padding: 22px 24px; background: rgba(35,38,31,.05); border-left: 2px solid #B0713E; }
+.c-commit p:last-child { margin: 0; line-height: 1.65; }
+.c-overlook-band { background: linear-gradient(135deg, #1E2226, #2C343A); color: #EFE8DA; padding: 64px 0; text-align: center; }
+.c-overlook-band h2 { color: #EFE8DA; } .c-overlook-band h2 em { color: #D9A27A; }
+.c-overlook-band .eyebrow { color: #D9A27A; justify-content: center; }
+.c-overlook-band p { max-width: 560px; margin: 0 auto 12px; color: #D8D2C7; }
+.c-overlook-q { font-family: var(--serif); font-style: italic; font-size: 1.2rem; color: #EFE8DA !important; margin-top: 18px !important; }
