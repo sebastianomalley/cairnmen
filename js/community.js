@@ -435,6 +435,24 @@ function installTip() {
   return card;
 }
 
+// ---------------------------------------------------------------- emoji picker for any text box
+const EMOJIS = "😀 😂 🤣 😊 🙂 😉 😍 🥲 😅 😎 🤔 😮 😢 😭 😤 🙏 👍 👊 🤝 👏 💪 🙌 ❤️ 🧡 🔥 ✨ 💯 🎉 🌄 🏔️ 🌲 🌊 ☀️ 🌙 ☕ 🍺 🏃 🧘 📚 ✅".split(" ");
+function emojiBtn(ta) {
+  const wrap = h("span", { class: "cm-emoji" });
+  const pop = h("div", { class: "cm-emoji-pop", hidden: true });
+  EMOJIS.forEach(e => pop.append(h("button", { type: "button", onclick: ev => {
+    ev.preventDefault();
+    const s = ta.selectionStart ?? ta.value.length, en = ta.selectionEnd ?? ta.value.length;
+    ta.value = ta.value.slice(0, s) + e + ta.value.slice(en);
+    const p = s + e.length; ta.setSelectionRange(p, p); ta.dispatchEvent(new Event("input"));
+    pop.hidden = true;
+  } }, e)));
+  const btn = h("button", { type: "button", class: "cm-ghost cm-emoji-btn", "aria-label": "Add an emoji", onclick: ev => { ev.preventDefault(); pop.hidden = !pop.hidden; } }, "🙂");
+  document.addEventListener("click", ev => { if (!wrap.contains(ev.target)) pop.hidden = true; });
+  put(wrap, btn, pop);
+  return wrap;
+}
+
 function renderSpaces(id) {
   const space = SPACES.find(s => s.id === id) || SPACES[0];
   const open = spaceOpen(space);
@@ -499,9 +517,9 @@ function composer(spaceId) {
   return h("div", { class: "cm-compose" },
     h("div", { class: "cm-compose-top" }, avatar(S.user.uid, 36), ta),
     prev,
-    h("div", { class: "cm-compose-bar" }, photoPicker(async f => {
+    h("div", { class: "cm-compose-bar" }, h("span", { class: "cm-bar-left" }, photoPicker(async f => {
       try { image = await compress(f, 1400); showPrev(); } catch (x) { msg.textContent = x.message; }
-    }), btn),
+    }), emojiBtn(ta)), btn),
     msg);
 }
 
@@ -729,7 +747,7 @@ function renderChat(id) {
 
   shell("messages", h("div", { class: "cm-main cm-chat" }, head, list,
     h("div", { class: "cm-chat-compose" }, replyBar, imgPrev,
-      h("div", { class: "cm-chat-row" }, photoPicker(async f => { try { image = await compress(f, 1400); showImg(); } catch (x) { msg.textContent = x.message; } }, "📷"), ta, send), msg)));
+      h("div", { class: "cm-chat-row" }, photoPicker(async f => { try { image = await compress(f, 1400); showImg(); } catch (x) { msg.textContent = x.message; } }, "📷"), emojiBtn(ta), ta, send), msg)));
 
   let first = true;
   S.viewUnsubs.push(onSnapshot(query(collection(db, "chats", id, "messages"), orderBy("createdAt", "desc"), limit(200)), snap => {
