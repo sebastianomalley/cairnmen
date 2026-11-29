@@ -21,7 +21,7 @@ def checks(items):
 from conversations import CONVERSATIONS
 
 from conversations import WORKBOOK, WARMUP, ASIDE
-from fun import trail_map, cairn_tracker, progress
+from fun import trail_map, cairn_tracker, progress, aid_scene
 
 P = []
 P.append('''<section class="cover">
@@ -99,12 +99,12 @@ for i, (title, opener, themes, further, qs) in enumerate(CONVERSATIONS, 1):
       + '<div class="tryit"><div class="mini">If you want to try something</div>' + checks([tryit]) + '</div>'
       + area("A stone I laid this week...", 1.0) + f'<p class="aside">{ASIDE[title]}</p></section>')
     if i == 6:
-        P.append('<section class="page" id="overlook"><div class="eyebrow">Halfway</div><h1>The aid <em>station.</em></h1>'
+        P.append('<section class="page" id="overlook"><div class="aid">' + aid_scene() + '<div class="aidtxt"><div class="anum">MILE 6 &middot; HALFWAY</div><div class="atitle">The aid station</div><div class="atag">Refuel &middot; Regroup &middot; Keep going</div></div></div>'
           '<p class="lead">In an ultra, the aid station is where you refuel, check in with your crew and get your head right before the next stretch. Halfway through, we do the same.</p>'
           + area("What's helped me feel at home here so far...", 1.6)
           + area("What would make it easier to speak, or to listen, in the second half...", 1.6)
           + area("How I want to show up for these men in the miles ahead...", 1.6) + '</section>')
-        P.append('<section class="page"><div class="eyebrow">Halfway &middot; The aid station</div><h2>Looking back <em>down the trail.</em></h2>'
+        P.append('<section class="page"><div class="aid slim">' + aid_scene(slim=True) + '<div class="aidtxt"><div class="anum">HALFWAY &middot; THE AID STATION</div></div></div><h2>Looking back <em>down the trail.</em></h2>'
           + area("A moment from these six weeks that stayed with me...", 2.4)
           + area("Notes", 3.6) + '</section>')
 P.append('<section class="page" id="lookback"><div class="eyebrow">Looking back</div><h1>What I&rsquo;m <em>carrying forward.</em></h1><p class="lead">Read your first pages again, and flip back through your notes, before you write.</p>'
@@ -225,6 +225,14 @@ h2 { font-family: "Crimson Text"; font-weight: 400; font-size: 26pt; margin: 4pt
 .toc .tt { }
 .toc a::after { content: target-counter(attr(href), page); float: right; font-family: "DM Sans"; font-size: 9pt; color: #87918B; padding-top: 3pt; }
 .toc li.tov a { font-style: italic; color: #8A5A30; }
+.aid { position: relative; height: 150pt; border-radius: 4pt; overflow: hidden; }
+.aid.slim { height: 62pt; margin-bottom: 12pt; }
+.aid .aidsvg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.aidtxt { position: absolute; right: 22pt; top: 18pt; text-align: right; color: #1E2B24; }
+.aid.slim .aidtxt { top: 12pt; }
+.anum { font-size: 8pt; letter-spacing: .3em; font-weight: 600; color: #1E2B24; }
+.atitle { font-family: "Crimson Text"; font-size: 34pt; line-height: 1.05; margin-top: 4pt; color: #1E2B24; }
+.atag { font-size: 7.5pt; letter-spacing: .22em; text-transform: uppercase; color: #3F2A16; margin-top: 4pt; }
 .band { background: linear-gradient(125deg, #1E2B24, #2D3D33); color: #EFE8DA; border-radius: 4pt; padding: 24pt 24pt 22pt; border-top: 2.5pt solid #B0713E; }
 .bnum { font-size: 8pt; letter-spacing: .3em; color: #C98A55; }
 .btitle { font-family: "Crimson Text"; font-size: 34pt; line-height: 1.05; margin-top: 6pt; }
