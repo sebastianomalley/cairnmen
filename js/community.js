@@ -412,8 +412,8 @@ function reactionBar(ref, reactions) {
   const add = h("button", { type: "button", class: "cm-chip cm-add", "aria-label": "Add a reaction", title: "React", onclick: () => { picker.hidden = !picker.hidden; } });
   add.append(svgIcon(ICON_SMILE), h("span", {}, "+"));
   return h("div", { class: "cm-react" },
-    EMOJI.filter(e => counts[e]).map(e => h("button", { type: "button", class: "cm-chip" + (mine === e ? " mine" : ""), onclick: () => set(e), "aria-label": `${e} ${counts[e]}` }, e, " ", h("b", {}, counts[e]))),
-    h("span", { class: "cm-pickwrap" }, add, picker));
+    h("span", { class: "cm-pickwrap" }, add, picker),
+    h("span", { class: "cm-reacted" }, EMOJI.filter(e => counts[e]).map(e => h("button", { type: "button", class: "cm-chip" + (mine === e ? " mine" : ""), onclick: () => set(e), "aria-label": `${e} ${counts[e]}` }, e, " ", h("b", {}, counts[e])))));
 }
 
 // ---------------------------------------------------------------- SPACES

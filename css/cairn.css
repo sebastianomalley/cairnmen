@@ -889,3 +889,10 @@ body.cm-body { overflow-x: clip; } .cm-wrap { overflow: clip !important; } .cm-c
 .cm-react .cm-chip.mine b { color: #B0713E; }
 .cm-react .cm-add { padding: 4px 2px !important; }
 .cm-react .cm-pick { left: auto; right: 0; }
+/* Smiley on the left, applied reactions on the right */
+.cm-post .cm-react, .cm-msg.mine .cm-react { justify-content: space-between; }
+.cm-react .cm-reacted { display: inline-flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.cm-react .cm-pick { left: 0; right: auto; }
+.cm-msg:not(.mine) .cm-react .cm-reacted { margin-left: 10px; }
+.cm-react { justify-content: space-between; }
+.cm-msg:not(.mine) .cm-react { justify-content: flex-start; }
