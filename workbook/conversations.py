@@ -101,3 +101,33 @@ WORKBOOK = {
     "What would you want the people you love to know, if you didn't get the chance to say it?",
     "Write a letter to someone you've lost, or someone you'd hate to lose. Nobody has to read it."),
 }
+
+# A light warm-up question for each night, and a short aside in the margin of the "after" page
+WARMUP = {
+  "How we show up": "What's one thing about you most people wouldn't guess?",
+  "Play, awe and adventure": "Free Saturday, no responsibilities. What are you doing?",
+  "Where I come from": "What did your house smell like growing up?",
+  "Stepping into yourself": "What's a nickname you've had, and do you still answer to it?",
+  "Seen, heard and valued": "What's the best compliment you ever got?",
+  "Who's on the trail with you": "Who's riding shotgun on a road trip, and where are you headed?",
+  "Body and breath": "What's your go-to comfort food?",
+  "What anger tells us": "What's the pettiest thing that still gets under your skin?",
+  "Courage and integrity": "What's something you're weirdly good at?",
+  "Love, conflict and growth": "What song plays when you walk into a room?",
+  "Letting go": "What's something you used to be sure about and changed your mind on?",
+  "What death teaches us": "Who would you want to share one more meal with, and what's on the table?",
+}
+ASIDE = {
+  "How we show up": "Nobody gets graded on this. Promise.",
+  "Play, awe and adventure": "Mud on your boots counts as homework.",
+  "Where I come from": "You can love your family and still not want their wiring.",
+  "Stepping into yourself": "Shrinking is overrated. Take up a little room.",
+  "Seen, heard and valued": "Being seen feels awkward at first. Most things worth doing do.",
+  "Who's on the trail with you": "Text him first. He's probably waiting on you.",
+  "Body and breath": "Your body keeps the receipts.",
+  "What anger tells us": "Anger's a messenger. Hear it out, then decide.",
+  "Courage and integrity": "Small promises, kept. That's most of it.",
+  "Love, conflict and growth": "Nobody wins a fight with someone they love.",
+  "Letting go": "You can't do this work slow enough.",
+  "What death teaches us": "Call someone you love this week. No reason needed.",
+}

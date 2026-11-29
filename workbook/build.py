@@ -12,7 +12,8 @@ def checks(items):
 
 from conversations import CONVERSATIONS
 
-from conversations import WORKBOOK
+from conversations import WORKBOOK, WARMUP, ASIDE
+from fun import trail_map, cairn_tracker, progress
 
 P = []
 P.append('''<section class="cover">
@@ -40,7 +41,7 @@ P.append('''<section class="page">
 </section>''')
 def tli(href, n, t, cls=""):
     return f'<li class="{cls}"><a href="#{href}"><span class="tn">{n}</span><span class="tt">{t}</span></a></li>'
-toc = tli("start", "&middot;", "Where I&rsquo;m starting") + tli("men", "&middot;", "The men in my group")
+toc = tli("start", "&middot;", "Where I&rsquo;m starting") + tli("men", "&middot;", "The men in my group") + tli("trail", "&middot;", "The trail and my cairn")
 for i, c in enumerate(CONVERSATIONS, 1):
     toc += tli(f"w{i}", f"{i:02d}", c[0])
     if i == 6:
@@ -72,16 +73,19 @@ P.append(f'<section class="page" id="men"><div class="eyebrow">The first night</
   '<p class="lead">Write their names down the first night, and use them. Add a way to reach each other whenever you&rsquo;re ready.</p>'
   f'<table><thead><tr><th style="width:30%">Name</th><th style="width:32%">Phone or email</th><th>Something I learned about him</th></tr></thead><tbody>{rows}</tbody></table>'
   '</section>')
+P.append('<section class="page" id="trail"><div class="eyebrow">The trail</div><h1>Where we&rsquo;re <em>headed.</em></h1><p class="lead">Twelve conversations, with a stop halfway to catch our breath.</p><div class="map">' + trail_map([c[0] for c in CONVERSATIONS]) + '</div></section>')
+P.append('<section class="page" id="cairn"><div class="eyebrow">My cairn</div><h1>Build <em>your own.</em></h1><p class="lead">Each week you show up or try something, color in a stone. By the end you&rsquo;ll have built your own cairn.</p><div class="tracker">' + cairn_tracker() + '</div></section>')
 for i, (title, opener, themes, further, qs) in enumerate(CONVERSATIONS, 1):
     bridge, follow, reflect, tryit = WORKBOOK[title]
-    P.append(f'<section class="page" id="w{i}"><div class="band"><div class="bnum">WEEK {i:02d}</div><div class="btitle">{title}</div></div>'
+    P.append(f'<section class="page" id="w{i}"><div class="band"><div class="bnum">WEEK {i:02d}</div><div class="btitle">{title}</div>{progress(i)}</div>'
+      f'<div class="warm"><span class="mini">To warm up</span> {WARMUP[title]}</div>'
       f'<p class="bridge">{bridge}</p><p class="opener">{opener}</p>'
       f'<div class="follow"><span class="mini">Follow-up</span><br>{follow}</div>'
-      + area("Notes from tonight", 4.0) + '</section>')
+      + area("Notes from tonight", 3.3) + '</section>')
     P.append(f'<section class="page"><div class="eyebrow">{i:02d} &middot; {title} &middot; After we meet</div>'
       + area(reflect, 4.6).replace('<div class="q">', '<div class="q big">')
       + '<div class="tryit"><div class="mini">If you want to try something</div>' + checks([tryit]) + '</div>'
-      + area("A stone I laid this week...", 1.0) + '</section>')
+      + area("A stone I laid this week...", 1.0) + f'<p class="aside">{ASIDE[title]}</p></section>')
     if i == 6:
         P.append('<section class="page" id="overlook"><div class="eyebrow">Halfway</div><h1>The <em>overlook.</em></h1>'
           '<p class="lead">Halfway up, we stop and look back. Not at the topics, at the group, and at how you&rsquo;re showing up in it.</p>'
@@ -231,6 +235,17 @@ td input { width: 96%; border: 0; height: 18pt; background: transparent; }
 .finale img { width: .9in; opacity: .7; }
 .finale p { font-family: "Crimson Text"; font-size: 22pt; line-height: 1.35; max-width: 4.8in; margin: 22pt auto 0; color: #23272B; }
 .finale .sign { font-size: 16pt; margin-top: 26pt; color: #8A5A30; }
+
+.map { margin: 4pt auto 0; width: 74%; }
+.tracker { margin: 10pt auto 0; width: 62%; }
+.prog { margin-top: 12pt; display: flex; align-items: center; gap: 5pt; }
+.pd { width: 7pt; height: 5pt; border-radius: 50%; border: .8pt solid rgba(239,232,218,.45); }
+.pd.past { background: rgba(239,232,218,.45); }
+.pd.on { background: #C98A55; border-color: #C98A55; width: 10pt; height: 7pt; }
+.pov { font-size: 6pt; color: #C98A55; margin: 0 1pt; }
+.warm { margin: 12pt 0 0; padding: 7pt 10pt; background: #F3EFE8; border-radius: 3pt; font-family: "Crimson Text"; font-size: 12.5pt; color: #3A4046; }
+.warm .mini { font-family: "DM Sans"; font-size: 7pt; margin-right: 6pt; }
+.aside { margin-top: 14pt; text-align: right; font-family: "Crimson Text"; font-style: italic; font-size: 12.5pt; color: #8A5A30; }
 .end { text-align: center; font-size: 7.5pt; letter-spacing: .25em; color: #9A8F80; margin-top: 24pt; text-transform: uppercase; }
 '''
 from weasyprint import HTML as _H
