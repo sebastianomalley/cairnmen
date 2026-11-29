@@ -482,3 +482,72 @@ _cm = head("../", "Community | Cairn", "The private space for Cairn members.", "
 ''' + footer("../")
 write("community/index.html", _cm)
 print("community: ok")
+
+# ---------------------------------------------------------------- GET THE APP (home screen install helper)
+_SHARE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M7 10H5v11h14V10h-2"/></svg>'
+_ADD = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>'
+_DOTS = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>'
+def _steps(*items):
+    return '<ol class="ap-steps">' + "".join(f'<li><span class="ap-ic">{ic}</span><span>{t}</span></li>' for ic, t in items) + '</ol>'
+_app = head("../", "Get the app | Cairn", "Put Cairn on your home screen.", " cm-body") + header("../", None) + f'''
+<section class="cm-wrap ap-wrap">
+  <div class="ap">
+    <img class="ap-icon" src="../img/icon-192.png" alt="" width="96" height="96">
+    <p class="eyebrow">Cairn on your phone</p>
+    <h1>One tap <em>away.</em></h1>
+
+    <div class="ap-pane" data-for="android" hidden>
+      <p class="ap-lead">Add Cairn to your home screen. It opens full screen, just like any other app.</p>
+      <button class="cm-btn ap-install" type="button">Install Cairn</button>
+      <p class="ap-small">Nothing popped up? Tap the {_DOTS} menu in Chrome, then <b>Install app</b> or <b>Add to Home screen</b>.</p>
+    </div>
+
+    <div class="ap-pane" data-for="ios-safari" hidden>
+      <p class="ap-lead">Three taps and Cairn lives on your home screen, full screen like any other app.</p>
+      {_steps((_SHARE, "Tap the <b>Share</b> button at the bottom of Safari."), (_ADD, "Scroll down and tap <b>Add to Home Screen</b>."), ("✓", "Tap <b>Add</b>. That's it!"))}
+    </div>
+
+    <div class="ap-pane" data-for="ios-chrome" hidden>
+      <p class="ap-lead">Three taps and Cairn lives on your home screen, full screen like any other app.</p>
+      {_steps((_SHARE, "Tap the <b>Share</b> button at the top right, next to the address bar."), (_ADD, "Scroll down and tap <b>Add to Home Screen</b>."), ("✓", "Tap <b>Add</b>. That's it!"))}
+    </div>
+
+    <div class="ap-pane" data-for="ios" hidden>
+      <p class="ap-small ap-note">Don't see <b>Add to Home Screen</b>? You might be inside another app, like Gmail. Open this page in Safari or Chrome first.
+        <button class="ap-copy" type="button">Copy the link</button></p>
+    </div>
+
+    <div class="ap-pane" data-for="desktop" hidden>
+      <p class="ap-lead">Open this page on your phone to put Cairn on your home screen:</p>
+      <p class="ap-link"></p>
+    </div>
+
+    <div class="ap-pane" data-for="installed" hidden>
+      <p class="ap-lead">You've got it. Welcome in.</p>
+    </div>
+
+    <p class="ap-small ap-skip"><a href="../community/">Or go straight to the community →</a></p>
+  </div>
+</section>
+<script>
+(function(){{
+  var ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  var app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  if(app){{ location.replace("../community/"); return; }}
+  function show(k){{ var el=document.querySelector('[data-for="'+k+'"]'); if(el) el.hidden=false; }}
+  if(ios){{ show(/CriOS/.test(ua)?"ios-chrome":"ios-safari"); show("ios"); }}
+  else if(/Android/.test(ua)) show("android");
+  else show("desktop");
+  var link=location.href.split("#")[0]; var l=document.querySelector(".ap-link"); if(l) l.textContent=link;
+  var copy=document.querySelector(".ap-copy");
+  if(copy) copy.addEventListener("click",function(){{ (navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(function(){{copy.textContent="Copied ✓";}},function(){{copy.textContent=link;}}); }});
+  var prompt=null, btn=document.querySelector(".ap-install");
+  addEventListener("beforeinstallprompt",function(e){{ e.preventDefault(); prompt=e; }});
+  addEventListener("appinstalled",function(){{ document.querySelectorAll(".ap-pane").forEach(function(p){{p.hidden=true;}}); show("installed"); }});
+  if(btn) btn.addEventListener("click",function(){{ if(prompt){{ prompt.prompt(); prompt=null; }} else {{ btn.textContent="Use the menu below"; }} }});
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js").catch(function(){{}});
+}})();
+</script>
+''' + footer("../")
+write("app/index.html", _app)
+print("app page: ok")
