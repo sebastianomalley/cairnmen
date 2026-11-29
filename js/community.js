@@ -335,6 +335,11 @@ async function boot(user) {
 }
 
 function startApp() {
+  // In the footer, swap "Member sign in" for "Sign out" while he's signed in
+  document.querySelectorAll('.c-foot a[href$="community/"]').forEach(a => {
+    a.textContent = "Sign out"; a.href = "#";
+    a.addEventListener("click", ev => { ev.preventDefault(); signOut(auth).then(() => location.reload()); });
+  });
   S.unsubs.push(onSnapshot(doc(db, "settings", "group"), d => {
     const n = d.exists() && Number.isInteger(d.data().openThrough) ? d.data().openThrough : 1;
     const changedNow = n !== S.openThrough;
