@@ -82,20 +82,15 @@ READINGS = {
     ("Three Love Lessons From Existentialism", "Bradon Matthews", "Read", "https://medium.com/hello-love/three-love-lessons-from-existentialism-82613d5bf81d", "What philosophy says about real love."),
     ("John O'Donohue on Beauty, Love and Desire", "The Marginalian", "Read", "https://www.themarginalian.org/2015/09/21/john-odonohue-beauty-love-desire/", "Desire as what pulls us out of our shells toward another heart."),
   ]},
-"Breathing underwater": {
+"Letting go": {
   "try": ["A few minutes of stillness. Whatever comes up, let it come and let it go.",
-          "Get curious about what bugs you in someone else. Does any of it live in you?"],
+          "Notice a coincidence that feels like more than chance. No need to explain it."],
   "items": [
     ("Key to Freedom", "Robina Courtin", "Watch", "https://www.youtube.com/@RobinaCourtinYouTube", "A short documentary about a Buddhist nun teaching meditation to men in prison, and what it means to free your mind wherever you are."),
     ("Why You Need to Get to Know Your Shadow Self", "Psychology Today", "Read", "https://www.psychologytoday.com/us/blog/buddhist-psychology-east-meets-west/202407/why-you-need-to-get-to-know-your-shadow-self", "Jung's shadow, explained plainly."),
-    ("How to Be More Spiritually Aware", "Tris Thorp, Chopra", "Read", "https://chopra.com/blogs/meditation/how-to-be-more-spiritually-aware", "A beginner's way into stillness."),
-  ]},
-"Letting life lead": {
-  "try": ["Notice a coincidence that feels like more than chance. No need to explain it.",
-          "Maybe say yes to one thing you'd normally talk yourself out of, and see where it goes."],
-  "items": [
     ("Synchronicity", "Psychology Today", "Read", "https://www.psychologytoday.com/us/basics/synchronicity", "Jung's meaningful coincidences, with the believers and the skeptics both heard out."),
     ("Do Coincidences Mean Anything?", "TheCollector", "Read", "https://www.thecollector.com/do-coincidences-mean-anything-carl-jung/", "A deeper look at where the idea came from."),
+    ("How to Be More Spiritually Aware", "Tris Thorp, Chopra", "Read", "https://chopra.com/blogs/meditation/how-to-be-more-spiritually-aware", "A beginner's way into stillness."),
     ("The Existence and Journey of the Soul", "Daaji, Heartfulness", "Read", "https://www.daaji.org/existence-and-journey-of-soul-in-human-body", "Where the soul comes from and how it travels, from the Heartfulness guide."),
     ("Spiritual Beings Having a Human Experience", "Scott Alpert", "Read", "", "A therapist on spirit, for believers and skeptics alike."),
     ("Seven Ways to Find Your Purpose in Life", "Jill Suttie, Greater Good", "Read", "https://greatergood.berkeley.edu/article/item/seven_ways_to_find_your_purpose_in_life", "Practical, research-backed ways in."),
@@ -125,7 +120,6 @@ BOOKS = {
   'Courage and taking a stand': ['Daring Greatly', 'King, Warrior, Magician, Lover'],
   'Integrity, consistency and trust': ['Dare to Lead'],
   'Love, conflict and growth': ['Fight Right', 'Mating in Captivity'],
-  'Breathing underwater': ['When Things Fall Apart', 'Meeting the Shadow', 'The Book of Awakening'],
-  'Letting life lead': ['The Universe Has Your Back', "Man's Search for Meaning"],
+  'Letting go': ['When Things Fall Apart', 'The Book of Awakening', 'The Universe Has Your Back', "Man's Search for Meaning"],
   'What death teaches us': ['Swallowed by a Snake', 'Final Gifts', 'The Five Invitations'],
 }
