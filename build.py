@@ -361,7 +361,7 @@ PAGES["join/index.html"] = ("join/", "Join | Cairn",
       </ul>
       <p class="c-price-num"><b>$175</b> <span>for all 12 weeks</span></p>
       <p class="c-price-note">{COMMIT}</p>
-      <p class="c-price-note">A couple of seats are pay what you can. If money's the only thing in the way, just tell me. Later groups will cost a bit more.</p>
+      <p class="c-price-note">A couple of seats are pay what you can. If money's the only thing in the way, just tell me.</p>
     </div>
   </div>
 </section>
