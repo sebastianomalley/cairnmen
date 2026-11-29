@@ -30,12 +30,12 @@ def trail_map(titles):
         anchor = "end" if left else "start"
         out.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="11" ry="7" fill="#FFFFFF" stroke="#B0713E" stroke-width="1.5"/>')
         out.append(f'<text x="{tx:.1f}" y="{y-4:.1f}" text-anchor="{anchor}" font-family="DM Sans" font-size="7" letter-spacing="1.6" fill="#B0713E">WEEK {i+1:02d}</text>')
-        out.append(f'<text x="{tx:.1f}" y="{y+10:.1f}" text-anchor="{anchor}" font-family="Crimson Text" font-size="13.5" fill="#23272B">{titles[i]}</text>')
+        out.append(f'<text x="{tx:.1f}" y="{y+10:.1f}" text-anchor="{anchor}" font-family="Crimson Text" font-size="13.5" fill="#1F2823">{titles[i]}</text>')
     oy = (stops[5][1] + stops[6][1]) / 2
     out.append(f'<line x1="70" y1="{oy:.1f}" x2="430" y2="{oy:.1f}" stroke="#E2D6C5" stroke-width="1" stroke-dasharray="3 4"/>')
     out.append(f'<path d="M 244 {oy+6:.1f} L 250 {oy-5:.1f} L 256 {oy+6:.1f} Z" fill="#B0713E"/>')
-    out.append(f'<text x="436" y="{oy+4:.1f}" font-family="Crimson Text" font-style="italic" font-size="13" fill="#8A5A30">The overlook</text>')
-    out.append(f'<text x="250" y="{H-2}" text-anchor="middle" font-family="DM Sans" font-size="7" letter-spacing="2.4" fill="#8A8F93">TRAILHEAD</text>')
+    out.append(f'<text x="436" y="{oy+4:.1f}" font-family="Crimson Text" font-style="italic" font-size="13" fill="#8A5A30">Aid station</text>')
+    out.append(f'<text x="250" y="{H-2}" text-anchor="middle" font-family="DM Sans" font-size="7" letter-spacing="2.4" fill="#87918B">TRAILHEAD</text>')
     # a small cairn at the summit
     sy = stops[-1][1] + 4
     for k, (rw, rh) in enumerate([(16, 6), (12, 5), (8, 4.2)]):

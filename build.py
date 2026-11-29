@@ -242,10 +242,10 @@ PAGES["index.html"] = ("", "Cairn | A gathering of men",
 ''')
 
 # ---------------------------------------------------------------- THE PATH
-OVERLOOK = "Halfway up, we stop and look back. At the end of Week 6 we take a few minutes to talk about the group itself... what's helped you feel at home, what would make it easier to speak or listen, and how we want to show up for each other on the way up."
-COMMIT = "We ask every man to make room for all twelve gatherings and to be there on time. That's how trust gets built. Life happens, though. If you have to miss a week, just let me know. We'll be glad to see you when you're back."
-RHYTHM = "About 90 minutes. We start by checking in, spend most of our time on one conversation, and close by saying what we're taking with us."
-OVERLOOK_LI = '<li class="c-overlook"><span class="n"><img src="../img/cairn-men-mark.svg" alt=""></span><div><b>The overlook</b><span>' + OVERLOOK + '</span></div></li>'
+OVERLOOK = "Halfway through, we stop at the aid station. In an ultra, it's where you refuel, check in with your crew and get your head right before the next stretch. At the end of Week 6 we take a few minutes to talk about the group itself... what's helped you feel at home, what would make it easier to speak or listen, and how we want to show up for each other in the miles ahead."
+COMMIT = "We ask every man to make room for all twelve gatherings and to be there on time. In ultras they say time on feet is what builds you. Same here. That's how trust gets built. Life happens, though. If you have to miss a week, just let me know. We'll be glad to see you when you're back."
+RHYTHM = "About 90 minutes. A warm-up where we check in, one main conversation, and a cool-down where we say what we're taking with us."
+OVERLOOK_LI = '<li class="c-overlook"><span class="n"><img src="../img/cairn-men-mark.svg" alt=""></span><div><b>The aid station</b><span>' + OVERLOOK + '</span></div></li>'
 topics = "".join(f'<li><span class="n">{i:02d}</span><div><b>{c[0]}</b><span>{c[1]}</span></div></li>' + (OVERLOOK_LI if i == 6 else "") for i, c in enumerate(CONVERSATIONS, 1))
 PAGES["path/index.html"] = ("path/", "The Path | Cairn",
 "Twelve conversations Cairn groups walk through together, and the workbook that goes with them.", "", page_hero(
@@ -272,7 +272,7 @@ PAGES["path/index.html"] = ("path/", "The Path | Cairn",
       <div class="step"><h3>Hold space</h3><p>We don't fix and we don't rush to fill the silence. We let each man have his own experience, and we do the same for ourselves.</p></div>
       <div class="step"><h3>Let it be uncomfortable</h3><p>New muscles and new wiring feel awkward at first. Don't react. Let it move through you.</p></div>
       <div class="step"><h3>Set yourself up</h3><p>Before a hard step, make a plan. When, where, who you'll tell, and how you'll take care of yourself after. There's a page for it at the back of the workbook.</p></div>
-      <div class="step"><h3>Take a Cairn Walk</h3><p>Walk, hike or run until your body goes quiet. Then look around. Bring back one thing that stopped you, like a stone for the pile.</p></div>
+      <div class="step"><h3>Take a Cairn Walk or Run</h3><p>Walk, hike or run until your body goes quiet. Then look around. Bring back one thing that stopped you, like a stone for the pile.</p></div>
     </div>
   </div>
 </section>
@@ -358,7 +358,7 @@ PAGES["join/index.html"] = ("join/", "Join | Cairn",
     <div class="main reveal c-price">
       <p>The first Cairn group is small on purpose, and the men in it help shape what Cairn becomes. It's priced that way.</p>
       <ul class="fit-list one">
-        <li>12 weekly gatherings, about 90 minutes each, with a pause at the halfway point to look back at the climb</li>
+        <li>12 weekly gatherings, about 90 minutes each, with an aid station at the halfway point to refuel and look back</li>
         <li>6 to 8 men</li>
         <li>The Cairn workbook and weekly pages included</li>
       </ul>
@@ -438,7 +438,7 @@ for i, c in enumerate(CONVERSATIONS, 1):
     <p><a class="btn btn-line" href="../w/{slug(c[0])}/">The full week, with questions</a></p>
   </div>
 </article>''')
-blocks.insert(6, '<aside class="c-overlook-band"><div class="wrap"><p class="eyebrow">Halfway</p><h2>The <em>overlook.</em></h2><p>' + OVERLOOK + '</p><p class="c-overlook-q">What&rsquo;s helped you feel at home in this group? What would make the second half even better?</p></div></aside>')
+blocks.insert(6, '<aside class="c-overlook-band"><div class="wrap"><p class="eyebrow">Halfway</p><h2>The aid <em>station.</em></h2><p>' + OVERLOOK + '</p><p class="c-overlook-q">What&rsquo;s helped you feel at home in this group? What would make the second half even better?</p></div></aside>')
 chat = f'<a class="btn btn-stone" href="{GROUP_CHAT}" target="_blank" rel="noopener">Join the group chat</a>' if GROUP_CHAT else ''
 group = head("../", "Your group | Cairn", "Weekly topics for Cairn members.") + header("../", None) + page_hero(
 "For Cairn members", "Your <em>group.</em>",

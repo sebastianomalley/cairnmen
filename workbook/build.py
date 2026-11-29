@@ -62,15 +62,15 @@ toc = tli("start", "&middot;", "Where I&rsquo;m starting") + tli("trail", "&midd
 for i, c in enumerate(CONVERSATIONS, 1):
     toc += tli(f"w{i}", f"{i:02d}", c[0])
     if i == 6:
-        toc += tli("overlook", "&middot;", "The overlook", "tov")
+        toc += tli("overlook", "&middot;", "The aid station", "tov")
 toc += tli("lookback", "&middot;", "What I&rsquo;m carrying forward") + tli("tools", "&middot;", "Tools for the road") + tli("dump", "&middot;", "Brain dump") + tli("men", "&middot;", "The men in my group")
 P.append(f'<section class="page"><div class="eyebrow">Inside</div><h1>The <em>path.</em></h1><ol class="toc">{toc}</ol></section>')
 P.append('<section class="page"><div class="eyebrow">Every week</div><h1>How a gathering <em>goes.</em></h1>'
-  '<p class="lead">About 90 minutes. We start by checking in, spend most of our time on one conversation, and close by saying what we&rsquo;re taking with us.</p>'
+  '<p class="lead">About 90 minutes. A warm-up where we check in, one main conversation, and a cool-down where we say what we&rsquo;re taking with us.</p>'
   '<ul class="themes rhythm">'
-  '<li><b>Check in, about 20 minutes.</b> How are you showing up today? If you took a small step since last time, that&rsquo;s a stone on the pile. Big or small, it counts.</li>'
+  '<li><b>Warm-up, about 20 minutes.</b> We check in. How are you showing up today? If you took a small step since last time, that&rsquo;s a stone on the pile. Big or small, it counts.</li>'
   '<li><b>The conversation, about 50 minutes.</b> One question to start us off. We follow wherever the men take it.</li>'
-  '<li><b>Close, about 20 minutes.</b> What you&rsquo;re taking with you, and anything you want to try this week.</li>'
+  '<li><b>Cool-down, about 20 minutes.</b> What you&rsquo;re taking with you, and anything you want to try this week.</li>'
   '</ul>'
   '<h2 class="carry">What we <em>carry.</em></h2>'
   '<p class="carry-note">Not rules. Just how we try to be with each other.</p>'
@@ -99,12 +99,12 @@ for i, (title, opener, themes, further, qs) in enumerate(CONVERSATIONS, 1):
       + '<div class="tryit"><div class="mini">If you want to try something</div>' + checks([tryit]) + '</div>'
       + area("A stone I laid this week...", 1.0) + f'<p class="aside">{ASIDE[title]}</p></section>')
     if i == 6:
-        P.append('<section class="page" id="overlook"><div class="eyebrow">Halfway</div><h1>The <em>overlook.</em></h1>'
-          '<p class="lead">Halfway up, we stop and look back. Not at the topics, at the group, and at how you&rsquo;re showing up in it.</p>'
+        P.append('<section class="page" id="overlook"><div class="eyebrow">Halfway</div><h1>The aid <em>station.</em></h1>'
+          '<p class="lead">In an ultra, the aid station is where you refuel, check in with your crew and get your head right before the next stretch. Halfway through, we do the same.</p>'
           + area("What's helped me feel at home here so far...", 1.6)
           + area("What would make it easier to speak, or to listen, in the second half...", 1.6)
-          + area("How I want to show up for these men on the way up...", 1.6) + '</section>')
-        P.append('<section class="page"><div class="eyebrow">Halfway &middot; The overlook</div><h2>Looking back <em>down the trail.</em></h2>'
+          + area("How I want to show up for these men in the miles ahead...", 1.6) + '</section>')
+        P.append('<section class="page"><div class="eyebrow">Halfway &middot; The aid station</div><h2>Looking back <em>down the trail.</em></h2>'
           + area("A moment from these six weeks that stayed with me...", 2.4)
           + area("Notes", 3.6) + '</section>')
 P.append('<section class="page" id="lookback"><div class="eyebrow">Looking back</div><h1>What I&rsquo;m <em>carrying forward.</em></h1><p class="lead">Read your first pages again, and flip back through your notes, before you write.</p>'
@@ -195,10 +195,10 @@ CSS = '''
 @page :right { margin-left: 0.9in; margin-right: 0.6in; }
 @page :first { margin: 0; @bottom-center { content: none; } }
 @page bare { margin: 0; @bottom-center { content: none; } }
-body { font-family: "DM Sans"; color: #23272B; font-size: 10.5pt; line-height: 1.55; margin: 0; }
+body { font-family: "DM Sans"; color: #1F2823; font-size: 10.5pt; line-height: 1.55; margin: 0; }
 .page { page-break-before: always; }
 .blank { page: bare; }
-.cover, .backcover { page: bare; height: 11in; background: linear-gradient(165deg, #1A1E21, #23292E 60%, #2C343A); color: #EFE8DA; position: relative; overflow: hidden; text-align: center; }
+.cover, .backcover { page: bare; height: 11in; background: linear-gradient(165deg, #18221D, #22302A 60%, #2D3D33); color: #EFE8DA; position: relative; overflow: hidden; text-align: center; }
 .backcover { page-break-before: always; }
 .glow { position: absolute; left: 50%; top: 3.1in; width: 5in; height: 5in; margin-left: -2.5in; margin-top: -2.5in; border-radius: 50%; background: radial-gradient(circle, rgba(200,150,105,.40) 0%, rgba(200,150,105,.14) 38%, rgba(200,150,105,0) 68%); }
 .backcover .glow { top: 2.6in; }
@@ -207,30 +207,30 @@ body { font-family: "DM Sans"; color: #23272B; font-size: 10.5pt; line-height: 1
 .crule { position: relative; width: .6in; height: 1.5pt; background: #B0713E; margin: 22pt auto 18pt; }
 .csub { position: relative; font-family: "Crimson Text"; font-style: italic; font-size: 17pt; color: #E4D9C6; }
 .ced { position: relative; font-size: 8pt; letter-spacing: .3em; text-transform: uppercase; color: #C98A55; margin-top: 12pt; }
-.cfoot { position: absolute; bottom: .6in; left: 0; right: 0; font-size: 7.5pt; letter-spacing: .3em; color: #8A8F93; }
+.cfoot { position: absolute; bottom: .6in; left: 0; right: 0; font-size: 7.5pt; letter-spacing: .3em; color: #87918B; }
 .bmark { position: relative; width: 1.1in; margin-top: 3.6in; opacity: .9; }
 .bline { position: relative; font-family: "Crimson Text"; font-style: italic; font-size: 17pt; line-height: 1.45; color: #E4D9C6; max-width: 4.6in; margin: 30pt auto 0; }
 .eyebrow, .mini { font-size: 7.5pt; letter-spacing: .26em; text-transform: uppercase; color: #B0713E; font-weight: 600; }
 h1 { font-family: "Crimson Text"; font-weight: 400; font-size: 34pt; line-height: 1.05; margin: 6pt 0 10pt; }
 h1 em, h2 em { color: #B0713E; }
 h2 { font-family: "Crimson Text"; font-weight: 400; font-size: 26pt; margin: 4pt 0 12pt; }
-.lead { font-family: "Crimson Text"; font-size: 15pt; line-height: 1.35; color: #3A4046; }
+.lead { font-family: "Crimson Text"; font-size: 15pt; line-height: 1.35; color: #36423B; }
 .sign { font-family: "Crimson Text"; font-style: italic; font-size: 16pt; color: #8A5A30; }
 .rule { height: .6pt; background: #C8C0AE; margin: 26pt 0 14pt; }
 .nameline { width: 100%; border: 0; border-bottom: .6pt solid #B0713E; height: 22pt; font-size: 12pt; background: transparent; }
 .toc { list-style: none; padding: 0; margin: 18pt 0 0; }
 .toc li { border-bottom: .5pt solid #DAD5CB; }
-.toc a { display: block; padding: 4.5pt 0; color: #23272B; text-decoration: none; font-family: "Crimson Text"; font-size: 13.5pt; }
+.toc a { display: block; padding: 4.5pt 0; color: #1F2823; text-decoration: none; font-family: "Crimson Text"; font-size: 13.5pt; }
 .toc .tn { display: inline-block; width: 30pt; font-family: "DM Sans"; font-size: 8pt; letter-spacing: .15em; color: #B0713E; padding-top: 4pt; }
 .toc .tt { }
-.toc a::after { content: target-counter(attr(href), page); float: right; font-family: "DM Sans"; font-size: 9pt; color: #8A8F93; padding-top: 3pt; }
+.toc a::after { content: target-counter(attr(href), page); float: right; font-family: "DM Sans"; font-size: 9pt; color: #87918B; padding-top: 3pt; }
 .toc li.tov a { font-style: italic; color: #8A5A30; }
-.band { background: linear-gradient(125deg, #1E2327, #2C343A); color: #EFE8DA; border-radius: 4pt; padding: 24pt 24pt 22pt; border-top: 2.5pt solid #B0713E; }
+.band { background: linear-gradient(125deg, #1E2B24, #2D3D33); color: #EFE8DA; border-radius: 4pt; padding: 24pt 24pt 22pt; border-top: 2.5pt solid #B0713E; }
 .bnum { font-size: 8pt; letter-spacing: .3em; color: #C98A55; }
 .btitle { font-family: "Crimson Text"; font-size: 34pt; line-height: 1.05; margin-top: 6pt; }
-.bridge { font-size: 9.5pt; color: #6B7277; margin: 12pt 0 0; font-style: italic; }
-.opener { font-family: "Crimson Text"; font-size: 21pt; line-height: 1.3; color: #23272B; margin: 14pt 0 14pt; }
-.follow { font-family: "Crimson Text"; font-size: 13pt; line-height: 1.4; color: #3A4046; padding: 8pt 0 8pt 12pt; border-left: 1.5pt solid #B0713E; margin-bottom: 6pt; }
+.bridge { font-size: 9.5pt; color: #66726B; margin: 12pt 0 0; font-style: italic; }
+.opener { font-family: "Crimson Text"; font-size: 21pt; line-height: 1.3; color: #1F2823; margin: 14pt 0 14pt; }
+.follow { font-family: "Crimson Text"; font-size: 13pt; line-height: 1.4; color: #36423B; padding: 8pt 0 8pt 12pt; border-left: 1.5pt solid #B0713E; margin-bottom: 6pt; }
 .follow .mini { font-family: "DM Sans"; font-size: 7pt; }
 .q.big label { font-size: 17pt; font-weight: 400; line-height: 1.3; margin-bottom: 8pt; }
 .tryit { margin: 14pt 0 6pt; padding: 10pt 12pt; background: #F3EFE8; border-radius: 4pt; }
@@ -249,7 +249,7 @@ td { border-bottom: .5pt solid #D8D0C0; height: 22pt; }
 td input { width: 96%; border: 0; height: 18pt; background: transparent; }
 .finale { text-align: center; padding-top: 2.6in; }
 .finale img { width: .9in; opacity: .7; }
-.finale p { font-family: "Crimson Text"; font-size: 22pt; line-height: 1.35; max-width: 4.8in; margin: 22pt auto 0; color: #23272B; }
+.finale p { font-family: "Crimson Text"; font-size: 22pt; line-height: 1.35; max-width: 4.8in; margin: 22pt auto 0; color: #1F2823; }
 .finale .sign { font-size: 16pt; margin-top: 26pt; color: #8A5A30; }
 
 .map { margin: 4pt auto 0; width: 74%; }
@@ -259,23 +259,23 @@ td input { width: 96%; border: 0; height: 18pt; background: transparent; }
 .pd.past { background: rgba(239,232,218,.45); }
 .pd.on { background: #C98A55; border-color: #C98A55; width: 10pt; height: 7pt; }
 .pov { font-size: 6pt; color: #C98A55; margin: 0 1pt; }
-.warm { margin: 12pt 0 0; padding: 7pt 10pt; background: #F3EFE8; border-radius: 3pt; font-family: "Crimson Text"; font-size: 12.5pt; color: #3A4046; }
+.warm { margin: 12pt 0 0; padding: 7pt 10pt; background: #F3EFE8; border-radius: 3pt; font-family: "Crimson Text"; font-size: 12.5pt; color: #36423B; }
 .warm .mini { font-family: "DM Sans"; font-size: 7pt; margin-right: 6pt; }
 .aside { margin-top: 14pt; text-align: right; font-family: "Crimson Text"; font-style: italic; font-size: 12.5pt; color: #8A5A30; }
 
 .inside-cover { page: bare; position: relative; height: 11in; }
 .found { position: absolute; left: 1.2in; right: 1.2in; top: 3.4in; background: #F1EDE6; border-radius: 8pt; padding: 26pt 30pt 30pt; text-align: center; }
-.ftitle { font-family: "Crimson Text"; font-size: 24pt; color: #23272B; }
+.ftitle { font-family: "Crimson Text"; font-size: 24pt; color: #1F2823; }
 .fsub { font-size: 8pt; letter-spacing: .22em; text-transform: uppercase; color: #B0713E; margin: 6pt 0 14pt; }
 .fline { display: block; width: 100%; border: 0; border-bottom: .6pt solid #A9A196; height: 24pt; background: transparent; font-size: 11pt; }
-.copy { position: absolute; left: 0; right: 0; bottom: .7in; text-align: center; font-size: 7.5pt; letter-spacing: .25em; color: #8A8F93; }
+.copy { position: absolute; left: 0; right: 0; bottom: .7in; text-align: center; font-size: 7.5pt; letter-spacing: .25em; color: #87918B; }
 .ctag { position: relative; font-size: 8pt; letter-spacing: .42em; color: #D9CBB4; margin-top: 4pt; }
 .ctitle { position: relative; font-family: "Crimson Text"; font-size: 30pt; color: #EFE8DA; }
 .whead { display: flex; gap: 20pt; align-items: flex-end; margin-bottom: 14pt; }
 .wphoto { width: 2.9in; height: 2.9in; object-fit: cover; border-radius: 3pt; }
 .wtitle { flex: 1; }
 .wtitle h1 { font-size: 40pt; margin: 4pt 0 12pt; }
-.wname { font-size: 7pt; letter-spacing: .22em; text-transform: uppercase; color: #8A8F93; margin-top: 8pt; }
+.wname { font-size: 7pt; letter-spacing: .22em; text-transform: uppercase; color: #87918B; margin-top: 8pt; }
 .welcome p { margin: 0 0 11pt; font-size: 11.5pt; line-height: 1.6; }
 .welcome .sign { font-size: 18pt; }
 .welcome .lead { margin-bottom: 12pt; font-size: 17pt; }
@@ -285,7 +285,7 @@ td input { width: 96%; border: 0; height: 18pt; background: transparent; }
 .lined .rl { height: 19.5pt; border-bottom: .5pt solid #CFC6B6; }
 .lined textarea { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; background: transparent; padding: 0 2pt; }
 
-.closer { margin-top: 18pt; text-align: center; font-family: "Crimson Text"; font-style: italic; font-size: 16pt; line-height: 1.4; color: #23272B; }
+.closer { margin-top: 18pt; text-align: center; font-family: "Crimson Text"; font-style: italic; font-size: 16pt; line-height: 1.4; color: #1F2823; }
 .closer-sign { text-align: center; font-family: "Crimson Text"; font-style: italic; font-size: 13pt; color: #8A5A30; margin-top: 2pt; }
 .blogo { position: relative; width: 2.9in; margin-top: 1.25in; }
 .bhead { position: relative; font-family: "Crimson Text"; font-size: 30pt; color: #EFE8DA; margin-top: .55in; }
@@ -294,7 +294,7 @@ td input { width: 96%; border: 0; height: 18pt; background: transparent; }
 .btext { position: relative; max-width: 4.9in; margin: 0 auto 12pt; font-size: 11.5pt; line-height: 1.65; color: #D8D2C7; }
 .burl { position: relative; margin-top: 20pt; font-size: 13pt; letter-spacing: .22em; color: #D9A27A; text-transform: uppercase; }
 .carry { margin-top: 26pt; }
-.carry-note { margin: -4pt 0 8pt; color: #6B7277; font-style: italic; }
+.carry-note { margin: -4pt 0 8pt; color: #66726B; font-style: italic; }
 .end { text-align: center; font-size: 7.5pt; letter-spacing: .25em; color: #9A8F80; margin-top: 24pt; text-transform: uppercase; }
 '''
 from weasyprint import HTML as _H

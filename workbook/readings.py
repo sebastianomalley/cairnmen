@@ -31,7 +31,7 @@ READINGS = {
     ("What the World Needs From Men", "Dan Doty, TEDxBozeman", "Watch", "https://www.youtube.com/watch?v=DdAHdbULmNg", "20 minutes on why men need to come together."),
   ]},
 "Play, awe and adventure": {
-  "try": ["Try a Cairn Walk. Walk, hike or run until your body goes quiet and you stop thinking about it. Then look around. Bring back one thing that stopped you, like a stone for the pile.",
+  "try": ["Try a Cairn Walk or Run. Walk, hike or run until your body goes quiet and you stop thinking about it. Then look around. Bring back one thing that stopped you, like a stone for the pile.",
           "Maybe say yes to something you'd normally skip."],
   "items": [
     ("How to Take an Awe Walk", "Dacher Keltner, Mindful", "Read", "https://www.mindful.org/how-to-take-an-awe-walk/", "The science behind awe, from the researcher who studies it."),
@@ -46,7 +46,7 @@ READINGS = {
     ("Physical, Mental, Emotional, and Spiritual Health Are One", "Murray Blehart", "Read", "", "Health is more than the body, and none of it needs religion."),
     ("The History of Fitness", "Lance Dalleck and Len Kravitz, University of New Mexico", "Read", "https://www.unm.edu/~lkravitz/Article%20folder/history.html", "From hunter-gatherers to the modern gym. How far we've drifted from moving every day."),
   ]},
-"Who's on the trail with you": {
+"Who's on your crew": {
   "try": ["You could take inventory of your people. Who do you want more with, who less, and who's just right?",
           "Reach out to someone you've lost touch with. A text is enough."],
   "items": [
@@ -115,7 +115,7 @@ BOOKS = {
   'Where I come from': ['Iron John', 'How to Do the Work'],
   'Stepping into yourself': ['Let Your Life Speak', 'Inner Work'],
   'Seen, heard and valued': ['Of Boys and Men'],
-  "Who's on the trail with you": ['Platonic', 'The Let Them Theory'],
+  "Who's on your crew": ['Platonic', 'The Let Them Theory'],
   'Body and breath': ['Breath', 'Think Like a Monk', 'Meditation for Beginners'],
   'What anger tells us': ['Dealing with Feeling', 'No Bad Parts'],
   'Courage and integrity': ['Daring Greatly', 'Dare to Lead', 'King, Warrior, Magician, Lover'],
