@@ -769,7 +769,7 @@ function inviteHref(e, first) {
       ? "Once inside, just tap Continue with Google."
       : "Once inside, tap \"New here? Create an account,\" use this email address, and pick a password. You'll get a quick note to confirm it's you.",
     "",
-    "Once you're in, add a photo and a line about yourself so the guys know who you are.",
+    "Then feel free to add a photo and a line about yourself so the guys know who you are.",
     "",
     "No pressure and nothing to keep up with. Just come as you are.",
     "",
