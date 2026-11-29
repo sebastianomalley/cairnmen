@@ -67,7 +67,7 @@ def header(r, active):
 '''
 
 def footer(r):
-    links = "".join(f'<a href="{r}{h or "./"}">{t}</a>' for h, t in NAV) + f'<a href="{r}join/">Join the list</a>'
+    links = "".join(f'<a href="{r}{h or "./"}">{t}</a>' for h, t in NAV) + f'<a href="{r}join/">Join the list</a><a href="{r}community/">Member sign in</a>'
     return f'''</main>
 <footer class="foot c-foot">
   <div class="wrap">
@@ -159,16 +159,16 @@ def week_body(i, c, r):
     <h2>A few <em>questions</em></h2>
     <div class="steps three reveal">{"".join(f'<div class="step"><p class="c-q">{q}</p></div>' for q in qs)}</div>
     <p class="c-note">There's space for these on pages {2*i+2} and {2*i+3} of your workbook. <a href="{r}{WORKBOOK}" download style="color:inherit">Download it here</a>.</p>
-    {SHARE()}
+    {SHARE(slug(c[0]), r)}
   </div>
 </section>
 '''
 
-SHARE = lambda: f'''<div class="c-share">
+SHARE = lambda sl, r: f'''<div class="c-share">
   <p class="mini-h">Share a reflection</p>
   <p>Read something, tried something, noticed something? Share it with the group. What stood out, what it stirred up, what you're sitting with.</p>
   <p>If it feels right, end with a question for the other men. It's an invitation, not homework. If nothing comes, that's fine too. It's a muscle, and it gets easier.</p>
-  {f'<p><a class="btn btn-stone" href="{GROUP_CHAT}" target="_blank" rel="noopener">Share in the group</a></p>' if GROUP_CHAT else '<p class="c-share-soon">The place to share opens when the group starts.</p>'}
+  <p><a class="btn btn-stone" href="{r}community/#s={sl}">Share in the group</a></p>
 </div>'''
 
 PAGES = {}
@@ -402,7 +402,7 @@ for i, c in enumerate(CONVERSATIONS, 1):
       <div><p class="mini-h">Read, watch or listen</p><ul class="c-reads">{"".join(item(*x) for x in rd["items"])}</ul></div>
     </div>
     {('<p class="mini-h">Go deeper</p>' + books.week_books(BOOKS.get(c[0], []), "../")) if BOOKS.get(c[0]) else ""}
-    {SHARE()}
+    {SHARE(slug(c[0]), "../")}
     <p><a class="btn btn-line" href="../w/{slug(c[0])}/">The full week, with questions</a></p>
   </div>
 </article>''')
@@ -449,3 +449,22 @@ group = head("../", "Your group | Cairn", "Weekly topics for Cairn members.") + 
 write("group/index.html", group)
 
 print("pages:", ", ".join(PAGES), "| books:", nbooks, "| weeks:", N)
+
+
+# ---------------------------------------------------------------- COMMUNITY (members only, Firebase)
+import json as _json
+_spaces = [{"id": "general", "name": "General", "short": "General", "blurb": "Anything on your mind. Check-ins, wins, questions, the brick you laid this week."}]
+for _i, _c in enumerate(CONVERSATIONS, 1):
+    _spaces.append({"id": slug(_c[0]), "name": _c[0], "short": _c[0], "week": _i, "blurb": _c[1]})
+_JS = ver("js/community.js", "js/firebase-config.js")
+_cm = head("../", "Community | Cairn", "The private space for Cairn members.", " cm-body") + header("../", None) + f'''
+<section class="cm-wrap">
+  <div id="cm-app" class="cm-app" data-spaces='{_json.dumps(_spaces).replace("'", "&#39;")}' data-start="{START}" data-home="../">
+    <div class="cm-loading">Opening the door…</div>
+  </div>
+  <noscript><p class="cm-loading">The community needs JavaScript turned on.</p></noscript>
+</section>
+<script type="module" src="../js/community.js?v={_JS}"></script>
+''' + footer("../")
+write("community/index.html", _cm)
+print("community: ok")

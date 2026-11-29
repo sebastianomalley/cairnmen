@@ -1,0 +1,752 @@
+// Cairn community: members-only spaces, posts, comments, reactions,
+// direct messages and group chats. Runs on Firebase's free plan.
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail,
+  sendEmailVerification, signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query,
+  where, orderBy, limit, onSnapshot, serverTimestamp, deleteField, getDocs, arrayRemove
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig, ADMINS } from "./firebase-config.js";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const root = document.getElementById("cm-app");
+const SPACES = JSON.parse(root.dataset.spaces || "[]");
+const START = root.dataset.start || "";
+const HOME = root.dataset.home || "../";
+const EMOJI = ["👍", "❤️", "🙏", "🔥", "💪", "😂"];
+
+// ---------------------------------------------------------------- state
+const S = {
+  user: null, admin: false, profile: null,
+  profiles: {}, chats: [], view: null,
+  unsubs: [], viewUnsubs: [], openComments: new Set()
+};
+
+// ---------------------------------------------------------------- tiny DOM helper (text only, never innerHTML)
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "text") el.textContent = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const clear = el => { while (el.firstChild) el.firstChild.remove(); return el; };
+const put = (el, ...kids) => { clear(el); el.append(...kids.flat(9).filter(k => k != null && k !== false)); return el; };
+
+function linkify(text) {
+  const frag = document.createDocumentFragment();
+  const re = /(https?:\/\/[^\s<>"']+)/g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) frag.append(text.slice(last, m.index));
+    let url = m[1].replace(/[.,!?)\]]+$/, "");
+    frag.append(h("a", { href: url, target: "_blank", rel: "noopener noreferrer nofollow" }, url));
+    last = m.index + url.length;
+  }
+  if (last < text.length) frag.append(text.slice(last));
+  return frag;
+}
+
+function when(ts) {
+  const d = ts && ts.toDate ? ts.toDate() : new Date();
+  const s = (Date.now() - d.getTime()) / 1000;
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s / 60) + "m";
+  if (s < 86400) return Math.floor(s / 3600) + "h";
+  if (s < 604800) return Math.floor(s / 86400) + "d";
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+const tsMs = ts => (ts && ts.toMillis ? ts.toMillis() : Date.now());
+const nameOf = uid => (S.profiles[uid] && S.profiles[uid].name) || "A member";
+
+function avatar(uid, size = 40) {
+  const p = S.profiles[uid] || {};
+  const box = h("span", { class: "cm-av", style: `--s:${size}px` });
+  if (p.photo && /^data:image\//.test(p.photo)) box.append(h("img", { src: p.photo, alt: "" }));
+  else box.append((p.name || "?").trim().charAt(0).toUpperCase());
+  return box;
+}
+
+function toast(msg) {
+  const t = h("div", { class: "cm-toast", role: "status" }, msg);
+  document.body.append(t);
+  setTimeout(() => t.classList.add("out"), 2600);
+  setTimeout(() => t.remove(), 3200);
+}
+
+// Shrink a photo so it fits the free database comfortably
+function compress(file, maxDim, maxChars = 600000) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//.test(file.type)) return reject(new Error("That file isn't a photo."));
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      let { width: w, height: hgt } = img;
+      const scale = Math.min(1, maxDim / Math.max(w, hgt));
+      w = Math.round(w * scale); hgt = Math.round(hgt * scale);
+      const c = document.createElement("canvas");
+      c.width = w; c.height = hgt;
+      c.getContext("2d").drawImage(img, 0, 0, w, hgt);
+      URL.revokeObjectURL(url);
+      let q = 0.8, out = c.toDataURL("image/jpeg", q);
+      while (out.length > maxChars && q > 0.35) { q -= 0.1; out = c.toDataURL("image/jpeg", q); }
+      if (out.length > maxChars) return reject(new Error("That photo is too large. Try a smaller one."));
+      resolve(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Couldn't read that photo.")); };
+    img.src = url;
+  });
+}
+
+function photoPicker(onPick, label = "Add a photo") {
+  const input = h("input", { type: "file", accept: "image/*", class: "cm-hide" });
+  const btn = h("button", { type: "button", class: "cm-ghost", onclick: () => input.click() }, label);
+  input.addEventListener("change", () => { if (input.files[0]) onPick(input.files[0]); input.value = ""; });
+  return h("span", {}, btn, input);
+}
+
+function niceError(e) {
+  const c = (e && e.code) || "";
+  if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found")) return "That email and password don't match. Try again, or reset your password.";
+  if (c.includes("email-already-in-use")) return "There's already an account with that email. Try signing in instead.";
+  if (c.includes("weak-password")) return "Use at least 6 characters for your password.";
+  if (c.includes("invalid-email")) return "That email doesn't look right.";
+  if (c.includes("popup-closed")) return "Sign-in window closed before finishing.";
+  if (c.includes("popup-blocked")) return "Your browser blocked the sign-in window. Allow pop-ups and try again.";
+  if (c.includes("too-many-requests")) return "Too many tries. Wait a minute and try again.";
+  if (c.includes("permission-denied")) return "You don't have access to do that.";
+  return (e && e.message) || "Something went wrong. Try again.";
+}
+
+// ---------------------------------------------------------------- listeners
+function stopView() { S.viewUnsubs.forEach(u => u()); S.viewUnsubs = []; }
+function stopAll() { stopView(); S.unsubs.forEach(u => u()); S.unsubs = []; }
+
+// ---------------------------------------------------------------- spaces + release
+function weekNow() {
+  if (!START) return 99;
+  const d = (Date.now() - new Date(START + "T00:00:00").getTime()) / 86400000;
+  return d < 0 ? 0 : Math.floor(d / 7) + 1;
+}
+const spaceOpen = s => !s.week || s.week <= weekNow() || S.admin;
+
+// ---------------------------------------------------------------- AUTH SCREENS
+function screen(...kids) {
+  put(root, h("div", { class: "cm-card" }, ...kids));
+}
+
+function renderSignIn(mode = "in", err = "") {
+  stopAll();
+  const email = h("input", { type: "email", autocomplete: "email", placeholder: "Email", required: true });
+  const pass = h("input", { type: "password", autocomplete: mode === "up" ? "new-password" : "current-password", placeholder: "Password", required: true, minlength: 6 });
+  const msg = h("p", { class: "cm-err", role: "alert" }, err);
+  const form = h("form", {
+    class: "cm-form", onsubmit: async e => {
+      e.preventDefault(); msg.textContent = "";
+      try {
+        if (mode === "up") {
+          const cred = await createUserWithEmailAndPassword(auth, email.value.trim(), pass.value);
+          await sendEmailVerification(cred.user, { url: location.href.split("#")[0] });
+        } else {
+          await signInWithEmailAndPassword(auth, email.value.trim(), pass.value);
+        }
+      } catch (x) { msg.textContent = niceError(x); }
+    }
+  }, email, pass, h("button", { class: "cm-btn", type: "submit" }, mode === "up" ? "Create account" : "Sign in"));
+
+  screen(
+    h("p", { class: "eyebrow" }, "Members only"),
+    h("h1", {}, "Welcome ", h("em", {}, "in.")),
+    h("p", { class: "cm-lead" }, "This is the private space for men in a Cairn group. Sign in with the email you used to join."),
+    h("button", {
+      class: "cm-btn cm-google", type: "button", onclick: async () => {
+        msg.textContent = "";
+        try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (x) { msg.textContent = niceError(x); }
+      }
+    }, h("span", { class: "cm-g" }, "G"), "Continue with Google"),
+    h("div", { class: "cm-or" }, h("span", {}, "or")),
+    form, msg,
+    h("p", { class: "cm-small" },
+      mode === "up"
+        ? h("button", { class: "cm-link", type: "button", onclick: () => renderSignIn("in") }, "Already have an account? Sign in")
+        : h("button", { class: "cm-link", type: "button", onclick: () => renderSignIn("up") }, "New here? Create an account")),
+    mode === "in" ? h("p", { class: "cm-small" }, h("button", {
+      class: "cm-link", type: "button", onclick: async () => {
+        if (!email.value.trim()) { msg.textContent = "Type your email above first, then tap this again."; return; }
+        try { await sendPasswordResetEmail(auth, email.value.trim()); msg.textContent = "Check your email for a link to reset your password."; }
+        catch (x) { msg.textContent = niceError(x); }
+      }
+    }, "Forgot your password?")) : null
+  );
+}
+
+function renderVerify(user) {
+  const msg = h("p", { class: "cm-err", role: "status" });
+  screen(
+    h("p", { class: "eyebrow" }, "One more step"),
+    h("h1", {}, "Check your ", h("em", {}, "email.")),
+    h("p", { class: "cm-lead" }, `We sent a link to ${user.email}. Tap it to confirm it's you, then come back here.`),
+    h("button", {
+      class: "cm-btn", onclick: async () => {
+        await user.reload(); await user.getIdToken(true);
+        if (auth.currentUser.emailVerified) boot(auth.currentUser);
+        else msg.textContent = "Not confirmed yet. It can take a minute, and check your spam folder.";
+      }
+    }, "I've confirmed it"),
+    h("p", { class: "cm-small" }, h("button", {
+      class: "cm-link", onclick: async () => {
+        try { await sendEmailVerification(user, { url: location.href.split("#")[0] }); msg.textContent = "Sent again."; }
+        catch (x) { msg.textContent = niceError(x); }
+      }
+    }, "Send the link again"), " · ", h("button", { class: "cm-link", onclick: () => signOut(auth) }, "Sign out")),
+    msg
+  );
+}
+
+function renderNotMember(user) {
+  screen(
+    h("p", { class: "eyebrow" }, "Almost there"),
+    h("h1", {}, "You're not on the ", h("em", {}, "list yet.")),
+    h("p", { class: "cm-lead" }, `You're signed in as ${user.email}, but that email hasn't been added to a group yet. If you've joined a Cairn group, reach out to Jason and he'll add you. If you used a different email to join, sign out and use that one.`),
+    h("a", { class: "cm-btn", href: HOME + "join/" }, "Join a group"),
+    h("p", { class: "cm-small" }, h("button", { class: "cm-link", onclick: () => signOut(auth) }, "Sign out"))
+  );
+}
+
+function renderProfileForm(first) {
+  const p = S.profile || {};
+  let photo = p.photo || null;
+  const name = h("input", { type: "text", maxlength: 60, placeholder: "Your first name, or what the guys call you", value: p.name || (S.user.displayName || "").split(" ")[0] || "" });
+  const bio = h("textarea", { maxlength: 300, rows: 3, placeholder: "A line about you. Where you're from, what you're into, what brought you here." });
+  bio.value = p.bio || "";
+  const prev = h("span", { class: "cm-av", style: "--s:84px" });
+  const showPrev = () => { clear(prev); if (photo) prev.append(h("img", { src: photo, alt: "" })); else prev.append((name.value || "?").charAt(0).toUpperCase()); };
+  showPrev(); name.addEventListener("input", showPrev);
+  const msg = h("p", { class: "cm-err", role: "alert" });
+  const save = h("button", {
+    class: "cm-btn", onclick: async () => {
+      if (!name.value.trim()) { msg.textContent = "Add a name so the guys know who you are."; return; }
+      save.disabled = true;
+      try {
+        const data = { name: name.value.trim(), bio: bio.value.trim(), photo: photo || null, updatedAt: serverTimestamp() };
+        if (first) data.joinedAt = serverTimestamp();
+        await setDoc(doc(db, "profiles", S.user.uid), data, { merge: true });
+        S.profile = { ...p, ...data };
+        if (first) { startApp(); go("#s=general"); } else { toast("Saved"); render(); }
+      } catch (x) { msg.textContent = niceError(x); save.disabled = false; }
+    }
+  }, first ? "Let's go" : "Save");
+  const box = h("div", { class: "cm-card" },
+    h("p", { class: "eyebrow" }, first ? "Welcome" : "Your profile"),
+    h("h1", {}, first ? "A little " : "How the guys ", h("em", {}, first ? "about you." : "see you.")),
+    h("div", { class: "cm-prof-photo" }, prev, photoPicker(async f => {
+      try { photo = await compress(f, 320, 120000); showPrev(); } catch (x) { msg.textContent = x.message; }
+    }, photo ? "Change photo" : "Add a photo"), photo ? h("button", { class: "cm-ghost", type: "button", onclick: () => { photo = null; showPrev(); } }, "Remove") : null),
+    h("label", { class: "cm-label" }, "Name", name),
+    h("label", { class: "cm-label" }, "About you", bio),
+    save, msg,
+    first ? null : h("div", { class: "cm-note" },
+      h("p", {}, h("b", {}, "About privacy. "), "Posts and comments are only visible to signed-in Cairn members. Direct messages and group chats are only visible to the men in them, inside Cairn. Like any online service, Jason holds the account behind it, so treat it like a trusted room, not a vault."),
+      h("button", { class: "cm-ghost", onclick: () => signOut(auth) }, "Sign out"))
+  );
+  return box;
+}
+
+// ---------------------------------------------------------------- BOOT
+onAuthStateChanged(auth, user => {
+  stopAll();
+  S.user = user; S.profile = null; S.profiles = {}; S.chats = [];
+  if (!user) return renderSignIn();
+  boot(user);
+});
+
+async function boot(user) {
+  put(root, h("div", { class: "cm-loading" }, "Opening the door…"));
+  const email = (user.email || "").toLowerCase();
+  S.admin = ADMINS.includes(email);
+  if (!user.emailVerified) return renderVerify(user);
+  let member = S.admin;
+  if (!member) {
+    try { member = (await getDoc(doc(db, "members", email))).exists(); } catch (e) { member = false; }
+  }
+  if (!member) return renderNotMember(user);
+  try {
+    const snap = await getDoc(doc(db, "profiles", user.uid));
+    S.profile = snap.exists() ? snap.data() : null;
+  } catch (e) { S.profile = null; }
+  if (!S.profile) { put(root, renderProfileForm(true)); return; }
+  startApp();
+  render();
+}
+
+function startApp() {
+  S.unsubs.push(onSnapshot(collection(db, "profiles"), snap => {
+    snap.docChanges().forEach(ch => { if (ch.type === "removed") delete S.profiles[ch.doc.id]; else S.profiles[ch.doc.id] = ch.doc.data(); });
+    document.querySelectorAll("[data-needs-profiles]").forEach(el => el.dispatchEvent(new Event("profiles")));
+  }));
+  S.unsubs.push(onSnapshot(query(collection(db, "chats"), where("members", "array-contains", S.user.uid)), snap => {
+    S.chats = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.lastAt) - tsMs(a.lastAt));
+    paintBadge();
+    document.querySelectorAll("[data-needs-chats]").forEach(el => el.dispatchEvent(new Event("chats")));
+  }));
+}
+
+const unread = c => c.lastAt && c.lastUid && c.lastUid !== S.user.uid && tsMs(c.lastAt) > tsMs((c.seen || {})[S.user.uid] || { toMillis: () => 0 });
+function paintBadge() {
+  const n = S.chats.filter(unread).length;
+  const b = document.getElementById("cm-badge");
+  if (b) { b.textContent = n; b.hidden = !n; }
+}
+
+// ---------------------------------------------------------------- ROUTER
+const go = hash => { if (location.hash === hash) render(); else location.hash = hash; };
+window.addEventListener("hashchange", () => { if (S.profile) render(); });
+
+function parseHash() {
+  const raw = location.hash.slice(1);
+  if (raw.startsWith("s=")) return { tab: "spaces", id: decodeURIComponent(raw.slice(2)) };
+  if (raw.startsWith("c=")) return { tab: "messages", chat: decodeURIComponent(raw.slice(2)) };
+  if (["messages", "members", "you", "host", "new"].includes(raw)) return { tab: raw };
+  return { tab: "spaces", id: "general" };
+}
+
+function shell(active, body) {
+  const tab = (id, label, href, extra) => h("a", { href, class: "cm-tab" + (active === id ? " on" : ""), "aria-current": active === id ? "page" : null }, label, extra || null);
+  const badge = h("span", { id: "cm-badge", class: "cm-badge", hidden: true });
+  put(root, 
+    h("nav", { class: "cm-tabs", "aria-label": "Community" },
+      tab("spaces", "Spaces", "#s=general"),
+      tab("messages", "Messages", "#messages", badge),
+      tab("members", "Members", "#members"),
+      tab("you", "You", "#you"),
+      S.admin ? tab("host", "Host", "#host") : null),
+    body);
+  paintBadge();
+}
+
+function render() {
+  if (!S.user || !S.profile) return;
+  stopView();
+  const v = parseHash();
+  window.scrollTo(0, 0);
+  document.body.classList.toggle("cm-in-chat", v.tab === "messages" && !!v.chat);
+  if (v.tab === "spaces") return renderSpaces(v.id);
+  if (v.tab === "messages") return v.chat ? renderChat(v.chat) : renderInbox();
+  if (v.tab === "new") return renderNewChat();
+  if (v.tab === "members") return renderMembers();
+  if (v.tab === "you") return shell("you", renderProfileForm(false));
+  if (v.tab === "host" && S.admin) return renderHost();
+  go("#s=general");
+}
+
+// ---------------------------------------------------------------- REACTIONS (shared)
+function reactionBar(ref, reactions) {
+  const mine = (reactions || {})[S.user.uid];
+  const counts = {};
+  Object.values(reactions || {}).forEach(e => { counts[e] = (counts[e] || 0) + 1; });
+  const set = async emoji => {
+    try { await updateDoc(ref, { [`reactions.${S.user.uid}`]: mine === emoji ? deleteField() : emoji }); }
+    catch (x) { toast(niceError(x)); }
+  };
+  const picker = h("div", { class: "cm-pick", hidden: true }, EMOJI.map(e => h("button", { type: "button", "aria-label": "React " + e, onclick: () => { picker.hidden = true; set(e); } }, e)));
+  return h("div", { class: "cm-react" },
+    EMOJI.filter(e => counts[e]).map(e => h("button", { type: "button", class: "cm-chip" + (mine === e ? " mine" : ""), onclick: () => set(e), "aria-label": `${e} ${counts[e]}` }, e, " ", h("b", {}, counts[e]))),
+    h("span", { class: "cm-pickwrap" },
+      h("button", { type: "button", class: "cm-chip cm-add", "aria-label": "Add a reaction", onclick: () => { picker.hidden = !picker.hidden; } }, "☺ +"),
+      picker));
+}
+
+// ---------------------------------------------------------------- SPACES
+function renderSpaces(id) {
+  const space = SPACES.find(s => s.id === id) || SPACES[0];
+  const open = spaceOpen(space);
+  const chips = h("div", { class: "cm-spaces", role: "list" },
+    SPACES.map(s => h("a", {
+      role: "listitem", href: "#s=" + encodeURIComponent(s.id),
+      class: "cm-space" + (s.id === space.id ? " on" : "") + (spaceOpen(s) ? "" : " locked")
+    }, s.week ? h("small", {}, `Week ${String(s.week).padStart(2, "0")}`) : null, s.short || s.name)));
+  const feed = h("div", { class: "cm-feed" });
+  const body = h("div", { class: "cm-main" },
+    chips,
+    h("header", { class: "cm-space-head" },
+      h("p", { class: "eyebrow" }, space.week ? `Week ${String(space.week).padStart(2, "0")}` : "Open to everyone"),
+      h("h1", {}, space.name),
+      space.blurb ? h("p", { class: "cm-lead" }, space.blurb) : null,
+      space.week ? h("a", { class: "cm-small-link", href: `${HOME}w/${space.id}/` }, "Open this week's topic and readings ↗") : null),
+    open ? composer(space.id) : h("div", { class: "cm-note" }, h("p", {}, "This space opens when the group reaches this week.")),
+    feed);
+  shell("spaces", body);
+  setTimeout(() => { const on = chips.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
+  if (!open) return;
+
+  const nodes = new Map();
+  feed.append(h("p", { class: "cm-empty" }, "Loading…"));
+  S.viewUnsubs.push(onSnapshot(query(collection(db, "posts"), where("space", "==", space.id)), snap => {
+    const posts = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt));
+    if (!posts.length) { put(feed, h("p", { class: "cm-empty" }, "Nothing here yet. Start the conversation.")); nodes.clear(); return; }
+    const seen = new Set();
+    const empty = feed.querySelector(".cm-empty"); if (empty) empty.remove();
+    posts.forEach((p, i) => {
+      seen.add(p.id);
+      let n = nodes.get(p.id);
+      if (!n) { n = postNode(p); nodes.set(p.id, n); }
+      else n.update(p);
+      if (feed.children[i] !== n.el) feed.insertBefore(n.el, feed.children[i] || null);
+    });
+    for (const [pid, n] of nodes) if (!seen.has(pid)) { n.stop(); n.el.remove(); nodes.delete(pid); }
+  }, err => { put(feed, h("p", { class: "cm-err" }, niceError(err))); }));
+  S.viewUnsubs.push(() => nodes.forEach(n => n.stop()));
+}
+
+function composer(spaceId) {
+  let image = null;
+  const ta = h("textarea", { rows: 3, maxlength: 5000, placeholder: "Share a reflection, a question, something that stood out…" });
+  const prev = h("div", { class: "cm-imgprev" });
+  const showPrev = () => { clear(prev); if (image) prev.append(h("img", { src: image, alt: "Photo to post" }), h("button", { type: "button", class: "cm-x", "aria-label": "Remove photo", onclick: () => { image = null; showPrev(); } }, "×")); };
+  const msg = h("p", { class: "cm-err", role: "alert" });
+  const btn = h("button", {
+    class: "cm-btn", type: "button", onclick: async () => {
+      const text = ta.value.trim();
+      if (!text && !image) return;
+      btn.disabled = true; msg.textContent = "";
+      try {
+        await addDoc(collection(db, "posts"), { space: spaceId, uid: S.user.uid, text, image: image || null, createdAt: serverTimestamp(), reactions: {} });
+        ta.value = ""; image = null; showPrev();
+      } catch (x) { msg.textContent = niceError(x); }
+      btn.disabled = false;
+    }
+  }, "Post");
+  return h("div", { class: "cm-compose" },
+    h("div", { class: "cm-compose-top" }, avatar(S.user.uid, 36), ta),
+    prev,
+    h("div", { class: "cm-compose-bar" }, photoPicker(async f => {
+      try { image = await compress(f, 1400); showPrev(); } catch (x) { msg.textContent = x.message; }
+    }), btn),
+    msg);
+}
+
+function postNode(p) {
+  const ref = doc(db, "posts", p.id);
+  const el = h("article", { class: "cm-post" });
+  const head = h("header", { class: "cm-post-head", "data-needs-profiles": true });
+  const body = h("div", { class: "cm-post-body" });
+  const react = h("div");
+  const toggle = h("button", { type: "button", class: "cm-link cm-ctoggle" });
+  const cwrap = h("div", { class: "cm-comments", hidden: !S.openComments.has(p.id) });
+  const clist = h("div", { class: "cm-clist" });
+  let cur = p, count = 0, editing = false;
+
+  const paintHead = () => {
+    put(head, avatar(cur.uid, 40), h("div", {}, h("b", {}, nameOf(cur.uid)), h("small", {}, when(cur.createdAt), cur.editedAt ? " · edited" : "")),
+      (cur.uid === S.user.uid || S.admin) ? h("div", { class: "cm-menu" },
+        cur.uid === S.user.uid ? h("button", { type: "button", class: "cm-link", onclick: () => { editing = true; paintBody(); } }, "Edit") : null,
+        h("button", {
+          type: "button", class: "cm-link", onclick: async () => {
+            if (!confirm("Delete this post and its comments?")) return;
+            try {
+              const cs = await getDocs(collection(db, "posts", cur.id, "comments"));
+              await Promise.all(cs.docs.map(d => deleteDoc(d.ref)));
+              await deleteDoc(ref);
+            } catch (x) { toast(niceError(x)); }
+          }
+        }, "Delete")) : null);
+  };
+  head.addEventListener("profiles", paintHead);
+  const paintBody = () => {
+    clear(body);
+    if (editing) {
+      const ta = h("textarea", { rows: 4, maxlength: 5000 }); ta.value = cur.text || "";
+      body.append(ta, h("div", { class: "cm-row" },
+        h("button", { class: "cm-btn sm", onclick: async () => { try { await updateDoc(ref, { text: ta.value.trim(), editedAt: serverTimestamp() }); editing = false; } catch (x) { toast(niceError(x)); } } }, "Save"),
+        h("button", { class: "cm-ghost", onclick: () => { editing = false; paintBody(); } }, "Cancel")));
+      return;
+    }
+    if (cur.text) body.append(h("p", { class: "cm-text" }, linkify(cur.text)));
+    if (cur.image && /^data:image\//.test(cur.image)) body.append(h("img", { class: "cm-img", src: cur.image, alt: "Photo shared by " + nameOf(cur.uid), loading: "lazy" }));
+  };
+  const paintReact = () => { put(react, reactionBar(ref, cur.reactions)); };
+  const paintToggle = () => { toggle.textContent = cwrap.hidden ? (count ? `${count} comment${count > 1 ? "s" : ""}` : "Comment") : "Hide comments"; };
+  toggle.addEventListener("click", () => { cwrap.hidden = !cwrap.hidden; cwrap.hidden ? S.openComments.delete(cur.id) : S.openComments.add(cur.id); paintToggle(); if (!cwrap.hidden) cinput.focus(); });
+
+  const cinput = h("textarea", { rows: 1, maxlength: 3000, placeholder: "Write a comment…" });
+  const csend = h("button", {
+    class: "cm-btn sm", type: "button", onclick: async () => {
+      const t = cinput.value.trim(); if (!t) return;
+      csend.disabled = true;
+      try { await addDoc(collection(db, "posts", cur.id, "comments"), { uid: S.user.uid, text: t, createdAt: serverTimestamp(), reactions: {} }); cinput.value = ""; }
+      catch (x) { toast(niceError(x)); }
+      csend.disabled = false;
+    }
+  }, "Send");
+  cwrap.append(clist, h("div", { class: "cm-cbox" }, avatar(S.user.uid, 30), cinput, csend));
+
+  const cmap = new Map();
+  const unsub = onSnapshot(query(collection(db, "posts", p.id, "comments"), orderBy("createdAt")), snap => {
+    count = snap.size; paintToggle();
+    const seen = new Set();
+    snap.docs.forEach((d, i) => {
+      seen.add(d.id);
+      const c = { id: d.id, ...d.data() };
+      let n = cmap.get(d.id);
+      if (!n) { n = commentNode(p.id, c); cmap.set(d.id, n); } else n.update(c);
+      if (clist.children[i] !== n.el) clist.insertBefore(n.el, clist.children[i] || null);
+    });
+    for (const [cid, n] of cmap) if (!seen.has(cid)) { n.el.remove(); cmap.delete(cid); }
+  });
+
+  el.append(head, body, react, h("div", { class: "cm-post-foot" }, toggle), cwrap);
+  paintHead(); paintBody(); paintReact(); paintToggle();
+  return { el, stop: unsub, update(np) { cur = np; paintHead(); if (!editing) paintBody(); paintReact(); } };
+}
+
+function commentNode(postId, c) {
+  const ref = doc(db, "posts", postId, "comments", c.id);
+  const el = h("div", { class: "cm-comment", "data-needs-profiles": true });
+  let cur = c, editing = false;
+  const paint = () => {
+    clear(el);
+    const bubble = h("div", { class: "cm-cbub" },
+      h("div", { class: "cm-cmeta" }, h("b", {}, nameOf(cur.uid)), h("small", {}, when(cur.createdAt), cur.editedAt ? " · edited" : "")));
+    if (editing) {
+      const ta = h("textarea", { rows: 2, maxlength: 3000 }); ta.value = cur.text;
+      bubble.append(ta, h("div", { class: "cm-row" },
+        h("button", { class: "cm-btn sm", onclick: async () => { try { await updateDoc(ref, { text: ta.value.trim(), editedAt: serverTimestamp() }); editing = false; paint(); } catch (x) { toast(niceError(x)); } } }, "Save"),
+        h("button", { class: "cm-ghost", onclick: () => { editing = false; paint(); } }, "Cancel")));
+    } else bubble.append(h("p", { class: "cm-text" }, linkify(cur.text || "")));
+    const tools = h("div", { class: "cm-ctools" }, reactionBar(ref, cur.reactions),
+      cur.uid === S.user.uid ? h("button", { class: "cm-link", onclick: () => { editing = true; paint(); } }, "Edit") : null,
+      (cur.uid === S.user.uid || S.admin) ? h("button", { class: "cm-link", onclick: async () => { if (confirm("Delete this comment?")) { try { await deleteDoc(ref); } catch (x) { toast(niceError(x)); } } } }, "Delete") : null);
+    el.append(avatar(cur.uid, 30), h("div", { class: "cm-cwrap" }, bubble, tools));
+  };
+  el.addEventListener("profiles", paint);
+  paint();
+  return { el, update(nc) { cur = nc; if (!editing) paint(); } };
+}
+
+// ---------------------------------------------------------------- MEMBERS
+function renderMembers() {
+  const list = h("div", { class: "cm-people", "data-needs-profiles": true });
+  const paint = () => {
+    const people = Object.entries(S.profiles).sort((a, b) => (a[1].name || "").localeCompare(b[1].name || ""));
+    put(list, ...people.map(([uid, p]) => h("div", { class: "cm-person" },
+      avatar(uid, 56),
+      h("div", { class: "cm-person-txt" }, h("b", {}, p.name || "A member", uid === S.user.uid ? " (you)" : ""), p.bio ? h("p", {}, p.bio) : null),
+      uid !== S.user.uid ? h("button", { class: "cm-btn sm", onclick: () => openDM(uid) }, "Message") : null)));
+  };
+  list.addEventListener("profiles", paint); paint();
+  shell("members", h("div", { class: "cm-main" },
+    h("header", { class: "cm-space-head" }, h("p", { class: "eyebrow" }, "Your group"), h("h1", {}, "The men ", h("em", {}, "you're walking with."))),
+    list));
+}
+
+// ---------------------------------------------------------------- MESSAGES
+const chatTitle = c => c.name || c.members.filter(u => u !== S.user.uid).map(nameOf).join(", ") || "Just you";
+
+async function openDM(uid) {
+  const pair = [S.user.uid, uid].sort();
+  const existing = S.chats.find(c => !c.name && c.members.length === 2 && c.members.includes(uid));
+  if (existing) return go("#c=" + encodeURIComponent(existing.id));
+  const id = "dm_" + pair.join("_");
+  try {
+    await setDoc(doc(db, "chats", id), { members: pair, name: "", createdBy: S.user.uid, createdAt: serverTimestamp(), lastAt: serverTimestamp(), lastText: "", lastUid: "", seen: {} });
+  } catch (x) { /* already exists and we can open it */ }
+  go("#c=" + encodeURIComponent(id));
+}
+
+function renderInbox() {
+  const list = h("div", { class: "cm-inbox", "data-needs-chats": true, "data-needs-profiles": true });
+  const paint = () => {
+    if (!S.chats.length) { put(list, h("p", { class: "cm-empty" }, "No conversations yet. Message someone from the Members tab, or start a group chat.")); return; }
+    put(list, ...S.chats.map(c => h("a", { class: "cm-thread" + (unread(c) ? " unread" : ""), href: "#c=" + encodeURIComponent(c.id) },
+      c.members.length > 2 || c.name ? h("span", { class: "cm-av cm-av-group", style: "--s:48px" }, "✦") : avatar(c.members.find(u => u !== S.user.uid) || S.user.uid, 48),
+      h("div", { class: "cm-thread-txt" },
+        h("b", {}, chatTitle(c)),
+        h("p", {}, c.lastText ? (c.lastUid === S.user.uid ? "You: " : "") + c.lastText : "No messages yet")),
+      h("small", {}, c.lastText ? when(c.lastAt) : ""))));
+  };
+  list.addEventListener("chats", paint); list.addEventListener("profiles", paint); paint();
+  shell("messages", h("div", { class: "cm-main" },
+    h("header", { class: "cm-space-head cm-row-head" }, h("div", {}, h("p", { class: "eyebrow" }, "Private"), h("h1", {}, "Messages")),
+      h("a", { class: "cm-btn sm", href: "#new" }, "New group chat")),
+    list));
+}
+
+function renderNewChat() {
+  const picked = new Set();
+  const name = h("input", { type: "text", maxlength: 60, placeholder: "Name the chat (optional)" });
+  const msg = h("p", { class: "cm-err" });
+  const others = Object.entries(S.profiles).filter(([u]) => u !== S.user.uid).sort((a, b) => (a[1].name || "").localeCompare(b[1].name || ""));
+  const boxes = others.map(([uid, p]) => h("label", { class: "cm-pickrow" },
+    h("input", { type: "checkbox", onchange: e => { e.target.checked ? picked.add(uid) : picked.delete(uid); } }), avatar(uid, 36), h("span", {}, p.name)));
+  const btn = h("button", {
+    class: "cm-btn", onclick: async () => {
+      if (picked.size < 1) { msg.textContent = "Pick at least one person."; return; }
+      if (picked.size === 1 && !name.value.trim()) return openDM([...picked][0]);
+      btn.disabled = true;
+      try {
+        const ref = await addDoc(collection(db, "chats"), { members: [S.user.uid, ...picked], name: name.value.trim() || "", createdBy: S.user.uid, createdAt: serverTimestamp(), lastAt: serverTimestamp(), lastText: "", lastUid: "", seen: {} });
+        go("#c=" + encodeURIComponent(ref.id));
+      } catch (x) { msg.textContent = niceError(x); btn.disabled = false; }
+    }
+  }, "Start chat");
+  shell("messages", h("div", { class: "cm-main" },
+    h("a", { class: "cm-back", href: "#messages" }, "← Messages"),
+    h("header", { class: "cm-space-head" }, h("h1", {}, "New ", h("em", {}, "group chat"))),
+    h("div", { class: "cm-card flat" }, name, h("p", { class: "cm-label" }, "Who's in it"), boxes.length ? boxes : h("p", { class: "cm-empty" }, "No other members yet."), btn, msg)));
+}
+
+function renderChat(id) {
+  const c0 = S.chats.find(c => c.id === id);
+  const head = h("header", { class: "cm-chat-head", "data-needs-chats": true, "data-needs-profiles": true });
+  const list = h("div", { class: "cm-msgs", "aria-live": "polite" });
+  let replyTo = null, image = null;
+  const replyBar = h("div", { class: "cm-replybar", hidden: true });
+  const imgPrev = h("div", { class: "cm-imgprev" });
+  const ta = h("textarea", { rows: 1, maxlength: 4000, placeholder: "Message…" });
+  const msg = h("p", { class: "cm-err" });
+
+  const chat = () => S.chats.find(c => c.id === id) || c0;
+  const paintHead = () => {
+    const c = chat();
+    if (!c) { put(head, h("a", { class: "cm-back", href: "#messages" }, "← Messages"), h("p", {}, "Opening…")); return; }
+    const group = c.members.length > 2 || c.name;
+    put(head, h("a", { class: "cm-back", href: "#messages", "aria-label": "Back to messages" }, "←"),
+      h("div", { class: "cm-chat-title" }, h("b", {}, chatTitle(c)),
+        group ? h("small", {}, c.members.map(u => u === S.user.uid ? "You" : nameOf(u)).join(", ")) : null),
+      group ? h("button", {
+        class: "cm-link", onclick: async () => {
+          if (!confirm("Leave this group chat?")) return;
+          try { await updateDoc(doc(db, "chats", id), { members: arrayRemove(S.user.uid) }); go("#messages"); } catch (x) { toast(niceError(x)); }
+        }
+      }, "Leave") : null);
+  };
+  head.addEventListener("chats", paintHead); head.addEventListener("profiles", paintHead); paintHead();
+
+  const markSeen = () => { updateDoc(doc(db, "chats", id), { [`seen.${S.user.uid}`]: serverTimestamp() }).catch(() => {}); };
+  const showReply = () => {
+    clear(replyBar); replyBar.hidden = !replyTo;
+    if (replyTo) replyBar.append(h("div", {}, h("small", {}, "Replying to ", nameOf(replyTo.uid)), h("p", {}, replyTo.text)), h("button", { class: "cm-x", "aria-label": "Cancel reply", onclick: () => { replyTo = null; showReply(); } }, "×"));
+  };
+  const showImg = () => { clear(imgPrev); if (image) imgPrev.append(h("img", { src: image, alt: "Photo to send" }), h("button", { class: "cm-x", "aria-label": "Remove photo", onclick: () => { image = null; showImg(); } }, "×")); };
+
+  const send = h("button", {
+    class: "cm-btn sm", type: "button", onclick: async () => {
+      const text = ta.value.trim();
+      if (!text && !image) return;
+      send.disabled = true; msg.textContent = "";
+      try {
+        await addDoc(collection(db, "chats", id, "messages"), {
+          uid: S.user.uid, text, image: image || null, createdAt: serverTimestamp(), reactions: {},
+          replyTo: replyTo ? { id: replyTo.id, uid: replyTo.uid, text: (replyTo.text || "Photo").slice(0, 140) } : null
+        });
+        await updateDoc(doc(db, "chats", id), { lastAt: serverTimestamp(), lastText: (text || "📷 Photo").slice(0, 120), lastUid: S.user.uid, [`seen.${S.user.uid}`]: serverTimestamp() });
+        ta.value = ""; image = null; replyTo = null; showImg(); showReply(); ta.style.height = "";
+      } catch (x) { msg.textContent = niceError(x); }
+      send.disabled = false; ta.focus({ preventScroll: true });
+    }
+  }, "Send");
+  ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 160) + "px"; });
+
+  shell("messages", h("div", { class: "cm-main cm-chat" }, head, list,
+    h("div", { class: "cm-chat-compose" }, replyBar, imgPrev,
+      h("div", { class: "cm-chat-row" }, photoPicker(async f => { try { image = await compress(f, 1400); showImg(); } catch (x) { msg.textContent = x.message; } }, "📷"), ta, send), msg)));
+
+  let first = true;
+  S.viewUnsubs.push(onSnapshot(query(collection(db, "chats", id, "messages"), orderBy("createdAt", "desc"), limit(200)), snap => {
+    const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 120;
+    const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() })).reverse();
+    clear(list);
+    if (!msgs.length) list.append(h("p", { class: "cm-empty" }, "Say hey."));
+    let prevUid = null;
+    msgs.forEach(m => { list.append(messageNode(id, m, m.uid !== prevUid, r => { replyTo = r; showReply(); ta.focus(); })); prevUid = m.uid; });
+    if (first || nearBottom) list.scrollTop = list.scrollHeight;
+    first = false;
+    markSeen();
+  }, err => { put(list, h("p", { class: "cm-err" }, niceError(err))); }));
+}
+
+function messageNode(chatId, m, showName, onReply) {
+  const mine = m.uid === S.user.uid;
+  const ref = doc(db, "chats", chatId, "messages", m.id);
+  const tools = h("div", { class: "cm-mtools", hidden: true },
+    h("button", { class: "cm-link", onclick: () => onReply(m) }, "Reply"),
+    mine ? h("button", {
+      class: "cm-link", onclick: async () => {
+        const t = prompt("Edit your message", m.text || "");
+        if (t == null) return;
+        try { await updateDoc(ref, { text: t.trim(), editedAt: serverTimestamp() }); } catch (x) { toast(niceError(x)); }
+      }
+    }, "Edit") : null,
+    mine ? h("button", { class: "cm-link", onclick: async () => { if (confirm("Delete this message?")) { try { await deleteDoc(ref); } catch (x) { toast(niceError(x)); } } } }, "Delete") : null);
+  const bubble = h("div", { class: "cm-bub", tabindex: 0, onclick: e => { if (e.target.closest("a,button")) return; tools.hidden = !tools.hidden; } },
+    m.replyTo ? h("div", { class: "cm-quote" }, h("small", {}, nameOf(m.replyTo.uid)), h("p", {}, m.replyTo.text)) : null,
+    m.text ? h("p", { class: "cm-text" }, linkify(m.text)) : null,
+    m.image && /^data:image\//.test(m.image) ? h("img", { class: "cm-img", src: m.image, alt: "Photo from " + nameOf(m.uid), loading: "lazy" }) : null,
+    h("small", { class: "cm-time" }, when(m.createdAt), m.editedAt ? " · edited" : ""));
+  return h("div", { class: "cm-msg" + (mine ? " mine" : "") },
+    !mine && showName ? h("div", { class: "cm-msg-name" }, avatar(m.uid, 24), nameOf(m.uid)) : null,
+    bubble, reactionBar(ref, m.reactions), tools);
+}
+
+// ---------------------------------------------------------------- HOST
+function renderHost() {
+  const list = h("div", { class: "cm-memlist" });
+  const email = h("input", { type: "email", placeholder: "their@email.com" });
+  const msg = h("p", { class: "cm-err", role: "status" });
+  const add = h("button", {
+    class: "cm-btn sm", onclick: async () => {
+      const e = email.value.trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { msg.textContent = "That email doesn't look right."; return; }
+      try { await setDoc(doc(db, "members", e), { addedAt: serverTimestamp() }); email.value = ""; msg.textContent = `Added ${e}. They can sign in now with that email.`; }
+      catch (x) { msg.textContent = niceError(x); }
+    }
+  }, "Add");
+  S.viewUnsubs.push(onSnapshot(collection(db, "members"), snap => {
+    const rows = snap.docs.map(d => d.id).sort();
+    put(list, ...(rows.length ? rows.map(e => h("div", { class: "cm-memrow" }, h("span", {}, e),
+      h("button", { class: "cm-link", onclick: async () => { if (confirm(`Remove ${e}? They won't be able to get in anymore.`)) { try { await deleteDoc(doc(db, "members", e)); } catch (x) { toast(niceError(x)); } } } }, "Remove"))) : [h("p", { class: "cm-empty" }, "No members added yet.")]));
+  }));
+  const backup = h("button", {
+    class: "cm-ghost", onclick: async () => {
+      backup.disabled = true; backup.textContent = "Gathering…";
+      try {
+        const out = { exportedAt: new Date().toISOString(), profiles: {}, posts: [] };
+        (await getDocs(collection(db, "profiles"))).forEach(d => { const { photo, ...rest } = d.data(); out.profiles[d.id] = rest; });
+        for (const d of (await getDocs(collection(db, "posts"))).docs) {
+          const p = { id: d.id, ...d.data(), comments: [] };
+          (await getDocs(collection(db, "posts", d.id, "comments"))).forEach(c => p.comments.push({ id: c.id, ...c.data() }));
+          out.posts.push(p);
+        }
+        const blob = new Blob([JSON.stringify(out, (k, v) => (v && v.toDate ? v.toDate().toISOString() : v), 2)], { type: "application/json" });
+        const a = h("a", { href: URL.createObjectURL(blob), download: `cairn-backup-${new Date().toISOString().slice(0, 10)}.json` });
+        document.body.append(a); a.click(); a.remove();
+      } catch (x) { toast(niceError(x)); }
+      backup.disabled = false; backup.textContent = "Download a backup";
+    }
+  }, "Download a backup");
+  shell("host", h("div", { class: "cm-main" },
+    h("header", { class: "cm-space-head" }, h("p", { class: "eyebrow" }, "Only you see this"), h("h1", {}, "Host ", h("em", {}, "tools"))),
+    h("div", { class: "cm-card flat" },
+      h("h2", {}, "Who can get in"),
+      h("p", { class: "cm-small" }, "Add the email each man will sign in with. Google sign-in uses his Gmail address."),
+      h("div", { class: "cm-row" }, email, add), msg, list),
+    h("div", { class: "cm-card flat" },
+      h("h2", {}, "Backup"),
+      h("p", { class: "cm-small" }, "Saves every post, comment and profile to a file on your device. Direct messages stay private and aren't included."),
+      backup)));
+}
