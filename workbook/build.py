@@ -113,11 +113,11 @@ for i, (title, opener, themes, further, qs) in enumerate(CONVERSATIONS, 1):
           + area("A moment from these six weeks that stayed with me...", 2.4)
           + area("Notes", 3.6) + '</section>')
 P.append('<section class="page" id="lookback"><div class="eyebrow">Looking back</div><h1>What I&rsquo;m <em>carrying forward.</em></h1><p class="lead">Read your first pages again, and flip back through your notes, before you write.</p>'
-  + area("What's different from when I started...", 1.3)
-  + area("What I want to make more room for...", 1.3)
-  + area("What that would look like in an ordinary week...", 1.3)
-  + area("What I'd tell a man thinking about joining...", 1.3) + '</section>')
-P.append('<section class="page finale"><img src="cairn-men-mark-stone.svg" alt=""><p>Take what mattered to you here and make a little more room for it in your life.</p><p class="sign">With love,<br>Jason</p></section>')
+  + area("What I've learned over these twelve weeks, about myself and about the men next to me...", 1.0)
+  + area("What's shifted in how I see myself, and the people in my life...", 1.0)
+  + area("What I want to keep doing, and what I'm making more room for...", 1.0)
+  + area("The support I'll need going forward, and who I'll reach out to...", 1.0)
+  + '<p class="closer">Take what mattered to you here and make a little more room for it in your life.</p><p class="closer-sign">With love, Jason</p></section>')
 
 # ---------- Tools at the back
 P.append('<section class="page" id="tools"><div class="eyebrow">Tools for the road</div><h1>A few things <em>to reach for.</em></h1>'
@@ -200,7 +200,7 @@ body { font-family: "DM Sans"; color: #23272B; font-size: 10.5pt; line-height: 1
 .cover, .backcover { page: bare; height: 11in; background: linear-gradient(165deg, #1A1E21, #23292E 60%, #2C343A); color: #EFE8DA; position: relative; overflow: hidden; text-align: center; }
 .backcover { page-break-before: always; }
 .glow { position: absolute; left: 50%; top: 3.1in; width: 5in; height: 5in; margin-left: -2.5in; margin-top: -2.5in; border-radius: 50%; background: radial-gradient(circle, rgba(200,150,105,.40) 0%, rgba(200,150,105,.14) 38%, rgba(200,150,105,0) 68%); }
-.backcover .glow { top: 4.2in; }
+.backcover .glow { top: 2.6in; }
 .cover .mark { position: relative; width: 1.9in; margin-top: 1.75in; }
 .cname { position: relative; font-family: "Crimson Text"; font-size: 54pt; letter-spacing: .32em; margin: .3in 0 0 .32em; line-height: 1; }
 .crule { position: relative; width: .6in; height: 1.5pt; background: #B0713E; margin: 22pt auto 18pt; }
@@ -283,13 +283,26 @@ td input { width: 96%; border: 0; height: 18pt; background: transparent; }
 .lined { position: relative; width: 100%; border-top: .5pt solid #CFC6B6; }
 .lined .rl { height: 19.5pt; border-bottom: .5pt solid #CFC6B6; }
 .lined textarea { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; background: transparent; padding: 0 2pt; }
+
+.closer { margin-top: 18pt; text-align: center; font-family: "Crimson Text"; font-style: italic; font-size: 16pt; line-height: 1.4; color: #23272B; }
+.closer-sign { text-align: center; font-family: "Crimson Text"; font-style: italic; font-size: 13pt; color: #8A5A30; margin-top: 2pt; }
+.blogo { position: relative; width: 2.9in; margin-top: 1.25in; }
+.bhead { position: relative; font-family: "Crimson Text"; font-size: 30pt; color: #EFE8DA; margin-top: .55in; }
+.bhead em { color: #D9A27A; }
+.brule { position: relative; width: .6in; height: 1.5pt; background: #B0713E; margin: 14pt auto 18pt; }
+.btext { position: relative; max-width: 4.9in; margin: 0 auto 12pt; font-size: 11.5pt; line-height: 1.65; color: #D8D2C7; }
+.burl { position: relative; margin-top: 20pt; font-size: 13pt; letter-spacing: .22em; color: #D9A27A; text-transform: uppercase; }
 .end { text-align: center; font-size: 7.5pt; letter-spacing: .25em; color: #9A8F80; margin-top: 24pt; text-transform: uppercase; }
 '''
 from weasyprint import HTML as _H
 _probe = _H(string='<html><head><meta charset="utf-8"><style>' + CSS + '</style></head><body>' + "".join(P) + '</body></html>', base_url=".").render()
-if len(_probe.pages) % 2 == 0:
-    P.append('<section class="page blank"></section>')
-P.append('<section class="backcover"><div class="glow"></div><img class="bmark" src="cairn-men-mark-cream.svg" alt=""><p class="bline">A conversation can stay with you for a while. If something from these twelve weeks comes back to you, open to that page and see what you notice now.</p><div class="cfoot">CAIRN &middot; A GATHERING OF MEN &middot; CAIRNMEN.COM</div></section>')
+# (page count is checked after building; no blank pages)
+P.append('<section class="backcover"><div class="glow"></div><img class="blogo" src="cairn-men-logo-cream.svg" alt="Cairn, a gathering of men">'
+  '<div class="bhead">The trail <em>keeps going.</em></div><div class="brule"></div>'
+  '<p class="btext">Twelve weeks ends. What you built with these men doesn&rsquo;t have to. Base Camp stays open, so you can keep checking in with the guys you walked with, long after the last gathering.</p>'
+  '<p class="btext">If something from these pages comes back to you, open to it and see what you notice now. And if you know a man who could use a room like this, send him our way.</p>'
+  '<div class="burl">cairnmen.com</div>'
+  '<div class="cfoot">&copy; 2026 CAIRN &middot; ALL RIGHTS RESERVED</div></section>')
 
 html = f'<html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{"".join(P)}</body></html>'
 import os
