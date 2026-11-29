@@ -10,7 +10,7 @@ import {
   getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query,
   where, orderBy, limit, onSnapshot, serverTimestamp, deleteField, getDocs, arrayRemove
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig, ADMINS, EMAILJS } from "./firebase-config.js";
+const { firebaseConfig, ADMINS, EMAILJS } = await import("./firebase-config.js?v=" + (new URL(import.meta.url).searchParams.get("v") || Date.now()));
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
