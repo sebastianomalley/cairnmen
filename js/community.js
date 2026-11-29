@@ -409,11 +409,11 @@ function reactionBar(ref, reactions) {
     catch (x) { toast(niceError(x)); }
   };
   const picker = h("div", { class: "cm-pick", hidden: true }, EMOJI.map(e => h("button", { type: "button", "aria-label": "React " + e, onclick: () => { picker.hidden = true; set(e); } }, e)));
+  const add = h("button", { type: "button", class: "cm-chip cm-add", "aria-label": "Add a reaction", title: "React", onclick: () => { picker.hidden = !picker.hidden; } });
+  add.append(svgIcon(ICON_SMILE), h("span", {}, "+"));
   return h("div", { class: "cm-react" },
-    EMOJI.filter(e => counts[e]).map(e => h("button", { type: "button", class: "cm-chip" + (mine === e ? " mine" : ""), onclick: () => set(e), "aria-label": `${e} ${counts[e]}` }, e, " ", h("b", {}, counts[e]))),
-    h("span", { class: "cm-pickwrap" },
-      h("button", { type: "button", class: "cm-chip cm-add", "aria-label": "Add a reaction", onclick: () => { picker.hidden = !picker.hidden; } }, "☺ +"),
-      picker));
+    h("span", { class: "cm-pickwrap" }, add, picker),
+    EMOJI.filter(e => counts[e]).map(e => h("button", { type: "button", class: "cm-chip" + (mine === e ? " mine" : ""), onclick: () => set(e), "aria-label": `${e} ${counts[e]}` }, e, " ", h("b", {}, counts[e]))));
 }
 
 // ---------------------------------------------------------------- SPACES
@@ -574,6 +574,7 @@ function postNode(p) {
   toggle.addEventListener("click", () => { cwrap.hidden = !cwrap.hidden; cwrap.hidden ? S.openComments.delete(cur.id) : S.openComments.add(cur.id); paintToggle(); if (!cwrap.hidden) cinput.focus(); });
 
   const cinput = h("textarea", { rows: 1, maxlength: 3000, placeholder: "Write a comment…" });
+  cinput.addEventListener("input", () => { cinput.style.height = "44px"; cinput.style.height = Math.min(cinput.scrollHeight + 2, 140) + "px"; });
   const csend = h("button", {
     class: "cm-btn sm", type: "button", onclick: async () => {
       const t = cinput.value.trim(); if (!t) return;
@@ -583,7 +584,7 @@ function postNode(p) {
       csend.disabled = false;
     }
   }, "Send");
-  cwrap.append(clist, h("div", { class: "cm-cbox" }, avatar(S.user.uid, 30), cinput, csend));
+  cwrap.append(clist, h("div", { class: "cm-cbox" }, avatar(S.user.uid, 30), cinput, emojiBtn(cinput), csend));
 
   const cmap = new Map();
   const unsub = onSnapshot(query(collection(db, "posts", p.id, "comments"), orderBy("createdAt")), snap => {

@@ -869,3 +869,15 @@ body.cm-body { overflow-x: clip; } .cm-wrap { overflow: clip !important; } .cm-c
 .cm-chat-row .cm-icon-btn { color: #D8D2C7; }
 .cm-bar-left { gap: 10px; }
 .cm-compose-bar .cm-btn { height: 44px; display: inline-flex; align-items: center; padding-top: 0; padding-bottom: 0; }
+/* Reactions: smiley first, reactions line up to its right; squared to match the site */
+.cm-chip { border-radius: 4px !important; }
+.cm-add { display: inline-flex; align-items: center; gap: 2px; color: #5A6168; }
+.cm-add svg { width: 18px; height: 18px; }
+.cm-add span { font-size: .85rem; line-height: 1; }
+.cm-add:hover { color: #B0713E; }
+.cm-pick { border-radius: 6px !important; }
+.cm-cbox .cm-emoji-pop { left: auto; right: -60px; }
+.cm-cbox .cm-icon-btn { width: 42px; height: 42px; }
+.cm-cbox { align-items: center; }
+.cm-cbox textarea { flex: 1 1 auto; min-width: 0; min-height: 44px; height: 44px; padding: 11px 12px; font-size: .95rem; line-height: 1.4; resize: none; }
+.cm-cbox .cm-btn { height: 44px; display: inline-flex; align-items: center; }
