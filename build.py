@@ -575,7 +575,7 @@ write("app/index.html", _app)
 print("app page: ok")
 
 # ---------------------------------------------------------------- SURVEY (anonymous, end of the twelve weeks)
-# Send the guys https://cairnmen.com/survey/ (add ?g=name to tag a group, like ?g=founding)
+# Lives inside the community as a hidden tab. Jason opens it from Host after Week 12.
 def _stones(name, label):
     btns = "".join(f'<button type="button" class="sv-stone" data-v="{v}" aria-label="{v} of 5"><span></span></button>' for v in range(1, 6))
     return f'<div class="sv-q sv-rate" data-name="{name}"><p class="sv-label">{label}</p><div class="sv-stones" role="group" aria-label="{label}">{btns}</div><div class="sv-ends"><span>Rough going</span><span>Strong</span></div></div>'
@@ -593,16 +593,12 @@ def _pick(name, label, opts, multi=False):
 def _text(name, label, hint=""):
     return f'<div class="sv-q"><label class="sv-label" for="sv-{name}">{label}</label>{f"<p class=sv-hint>{hint}</p>" if hint else ""}<textarea id="sv-{name}" name="{name}" rows="4" maxlength="3000"></textarea></div>'
 _wk = [(str(i), f"{i:02d} &middot; {c[0]}") for i, c in enumerate(CONVERSATIONS, 1)]
-_SV = ver("js/survey.js", "js/firebase-config.js")
-_survey = head("../", "Add your stone | Cairn", "An anonymous survey for men finishing the twelve weeks.") + header("../", None) + page_hero(
-  "The finish line", "Add your <em>stone.</em>",
-  "Every cairn is built by the people who passed through before. Tell me what worked, what didn&rsquo;t and what you&rsquo;d change, and the next group walks a better trail because of you.") + f'''
-<section class="sec sv-sec">
-  <div class="wrap sv-wrap">
+_svform = f'''<template id="sv-tpl">
+<div class="sv-in">
     <div class="sv-promise">
-      <p><b>This is anonymous.</b> No sign in, no name, no email. I won&rsquo;t know who said what, so say it straight. Every question is optional and it takes about five minutes.</p>
+      <p><b>This is anonymous.</b> Your name isn&rsquo;t attached to anything you write here. I&rsquo;ll see how many stones have been laid, never who said what, so say it straight. Every question is optional and it takes about five minutes.</p>
     </div>
-    <form id="sv-form" class="sv-form" novalidate>
+    <form class="sv-form" novalidate>
       <fieldset class="sv-leg"><legend><span>01</span>The trail overall</legend>
         {_stones("overall", "How was the trail for you, overall?")}
         {_text("got", "What did you get out of it?", "Something you see differently, something you&rsquo;re carrying forward, a moment that stuck.")}
@@ -634,15 +630,9 @@ _survey = head("../", "Add your stone | Cairn", "An anonymous survey for men fin
         <p class="sv-err" role="status"></p>
       </div>
     </form>
-    <div class="sv-done" hidden>
-      <img src="../img/cairn-men-mark.svg" alt="" width="70" height="70">
-      <h2>Your stone&rsquo;s on the <em>stack.</em></h2>
-      <p>Thank you, brother. The men who walk this next will be better for it.</p>
-      <p class="sv-sign">With love, Jason</p>
-    </div>
-  </div>
-</section>
-<script type="module" src="../js/survey.js?v={_SV}"></script>
-''' + footer("../")
-write("survey/index.html", _survey)
-print("survey: ok")
+</div>
+</template>'''
+_c = open("community/index.html").read().replace("</section>\n<script type=\"module\"", _svform + "\n</section>\n<script type=\"module\"", 1)
+assert "sv-tpl" in _c
+write("community/index.html", _c)
+print("survey (in community): ok")

@@ -8,7 +8,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query,
-  where, orderBy, limit, onSnapshot, serverTimestamp, deleteField, getDocs, arrayRemove
+  where, orderBy, limit, onSnapshot, serverTimestamp, deleteField, getDocs, arrayRemove, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const { firebaseConfig, ADMINS, EMAILJS } = await import("./firebase-config.js?v=" + (new URL(import.meta.url).searchParams.get("v") || Date.now()));
 
@@ -27,7 +27,8 @@ const S = {
   user: null, admin: false, profile: null,
   profiles: {}, chats: [], view: null,
   unsubs: [], viewUnsubs: [], openComments: new Set(),
-  openThrough: 1
+  openThrough: 1,
+  surveyOpen: false, nudgeAt: 0, surveyDone: false, doneLoaded: false
 };
 
 // ---------------------------------------------------------------- tiny DOM helper (text only, never innerHTML)
@@ -341,11 +342,20 @@ function startApp() {
     a.addEventListener("click", ev => { ev.preventDefault(); signOut(auth).then(() => location.reload()); });
   });
   S.unsubs.push(onSnapshot(doc(db, "settings", "group"), d => {
-    const n = d.exists() && Number.isInteger(d.data().openThrough) ? d.data().openThrough : 1;
-    const changedNow = n !== S.openThrough;
-    S.openThrough = n;
+    const data = d.exists() ? d.data() : {};
+    const n = Number.isInteger(data.openThrough) ? data.openThrough : 1;
+    const sv = data.surveyOpen === true;
+    const changedNow = n !== S.openThrough || sv !== S.surveyOpen;
+    S.openThrough = n; S.surveyOpen = sv; S.nudgeAt = data.nudgeAt && data.nudgeAt.toMillis ? data.nudgeAt.toMillis() : 0;
+    maybeNudge();
     if (changedNow && S.profile && (location.hash.startsWith("#s=") || location.hash === "#host" || !location.hash)) render();
   }, () => {}));
+  // Whether he's already laid his stone. Only he can read this, and it isn't linked to his answers.
+  S.unsubs.push(onSnapshot(doc(db, "surveyDone", S.user.uid), d => {
+    S.surveyDone = d.exists(); S.doneLoaded = true;
+    paintSurveyBanner();
+    maybeNudge();
+  }, () => { S.doneLoaded = true; }));
   S.unsubs.push(onSnapshot(collection(db, "profiles"), snap => {
     snap.docChanges().forEach(ch => { if (ch.type === "removed") delete S.profiles[ch.doc.id]; else S.profiles[ch.doc.id] = ch.doc.data(); });
     document.querySelectorAll("[data-needs-profiles]").forEach(el => el.dispatchEvent(new Event("profiles")));
@@ -387,8 +397,10 @@ function shell(active, body) {
       tab("members", "Members", "#members"),
       tab("you", "You", "#you"),
       S.admin ? tab("host", "Host", "#host") : null),
+    h("div", { id: "cm-svbanner" }),
     body);
   paintBadge();
+  paintSurveyBanner();
 }
 
 function render() {
@@ -474,14 +486,22 @@ function emojiBtn(ta) {
   return wrap;
 }
 
-function renderSpaces(id) {
-  const space = SPACES.find(s => s.id === id) || SPACES[0];
-  const open = spaceOpen(space);
+function spaceChips(activeId) {
   const chips = h("div", { class: "cm-spaces", role: "list" },
     SPACES.map(s => h("a", {
       role: "listitem", href: "#s=" + encodeURIComponent(s.id),
-      class: "cm-space" + (s.id === space.id ? " on" : "") + (s.week && s.week > weekNow() ? " locked" : "")
-    }, s.week ? h("small", {}, `Week ${String(s.week).padStart(2, "0")}`) : h("small", { "aria-hidden": "true", style: "visibility:hidden" }, "Week 00"), s.short || s.name)));
+      class: "cm-space" + (s.id === activeId ? " on" : "") + (s.week && s.week > weekNow() ? " locked" : "")
+    }, s.week ? h("small", {}, `Week ${String(s.week).padStart(2, "0")}`) : h("small", { "aria-hidden": "true", style: "visibility:hidden" }, "Week 00"), s.short || s.name)),
+    (S.surveyOpen || S.admin) ? h("a", { role: "listitem", href: "#s=survey", class: "cm-space cm-space-sv" + (activeId === "survey" ? " on" : "") + (S.surveyOpen ? "" : " locked") },
+      h("small", {}, "The finish"), "Add your stone") : null);
+  return chips;
+}
+
+function renderSpaces(id) {
+  if (id === "survey" && (S.surveyOpen || S.admin)) return renderSurvey();
+  const space = SPACES.find(s => s.id === id) || SPACES[0];
+  const open = spaceOpen(space);
+  const chips = spaceChips(space.id);
   const feed = h("div", { class: "cm-feed" });
   const body = h("div", { class: "cm-main" },
     chips,
@@ -515,6 +535,92 @@ function renderSpaces(id) {
     for (const [pid, n] of nodes) if (!seen.has(pid)) { n.stop(); n.el.remove(); nodes.delete(pid); }
   }, err => { put(feed, h("p", { class: "cm-err" }, niceError(err))); }));
   S.viewUnsubs.push(() => nodes.forEach(n => n.stop()));
+}
+
+// ---------------------------------------------------------------- SURVEY (anonymous, after Week 12)
+function paintSurveyBanner() {
+  const el = document.getElementById("cm-svbanner");
+  if (!el) return;
+  const show = S.surveyOpen && S.doneLoaded && !S.surveyDone && !S.admin && location.hash !== "#s=survey";
+  put(el, show ? h("a", { class: "cm-svbanner", href: "#s=survey" }, h("span", {}, h("b", {}, "You made it to the finish!! "), "Add your stone and help build the trail for the next group."), h("i", { "aria-hidden": "true" }, "→")) : null);
+}
+function maybeNudge() {
+  if (S.admin || !S.surveyOpen || !S.doneLoaded || S.surveyDone || !S.nudgeAt) return;
+  let seen = 0; try { seen = +localStorage.getItem("cairnNudge") || 0; } catch (e) {}
+  if (S.nudgeAt <= seen || document.querySelector(".cm-nudge")) return;
+  const close = () => { try { localStorage.setItem("cairnNudge", String(S.nudgeAt)); } catch (e) {} box.remove(); };
+  const box = h("div", { class: "cm-nudge", role: "dialog", "aria-label": "A note from Jason" },
+    h("div", { class: "cm-nudge-card" },
+      h("p", { class: "eyebrow" }, "A note from Jason"),
+      h("h2", {}, "Got five minutes?"),
+      h("p", {}, "If you haven't added your stone yet, I'd love to hear how the trail went. It's anonymous, and it helps the next group of men."),
+      h("div", { class: "cm-weekbtns" },
+        h("a", { class: "cm-btn sm", href: "#s=survey", onclick: close }, "Add my stone"),
+        h("button", { class: "cm-ghost", onclick: close }, "Later"))));
+  document.body.append(box);
+}
+function renderSurvey() {
+  const tpl = document.getElementById("sv-tpl");
+  const wrap = h("div", { class: "cm-sv" });
+  const head = h("header", { class: "cm-space-head" },
+    h("p", { class: "eyebrow" }, "The finish"),
+    h("h1", {}, "Add your ", h("em", {}, "stone.")),
+    h("p", { class: "cm-lead" }, "Every cairn is built by the people who passed through before. Tell me what worked, what didn't and what you'd change, and the next group walks a better trail because of you."));
+  shell("spaces", h("div", { class: "cm-main" }, spaceChips("survey"), head,
+    S.admin ? h("div", { class: "cm-note" }, h("p", {}, S.surveyOpen ? "This is what the guys see. It's a preview for you, so the button won't send anything." : "Only you can see this for now. Open it for the group from the Host tab after Week 12.")) : null,
+    wrap));
+  setTimeout(() => { const on = document.querySelector(".cm-spaces .on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
+  const thanks = () => put(wrap, h("div", { class: "sv-done" },
+    h("img", { src: HOME + "img/cairn-men-mark.svg", alt: "", width: 64, height: 64 }),
+    h("h2", {}, "Your stone's on the ", h("em", {}, "stack.")),
+    h("p", {}, "Thank you, brother. The men who walk this next will be better for it."),
+    h("p", { class: "sv-sign" }, "With love, Jason")));
+  if (S.surveyDone && !S.admin) return thanks();
+  wrap.append(tpl.content.cloneNode(true));
+  const form = wrap.querySelector(".sv-form"), err = wrap.querySelector(".sv-err"), btn = wrap.querySelector(".sv-btn");
+  const rates = {};
+  wrap.querySelectorAll(".sv-rate").forEach(q => {
+    const name = q.dataset.name, btns = q.querySelectorAll("[data-v]");
+    const paint = () => btns.forEach(b => {
+      const v = +b.dataset.v, cur = rates[name];
+      b.classList.toggle("on", cur != null && (v === 0 ? cur === 0 : cur > 0 && v <= cur));
+      b.setAttribute("aria-pressed", cur === v ? "true" : "false");
+    });
+    btns.forEach(b => b.addEventListener("click", () => { const v = +b.dataset.v; if (rates[name] === v) delete rates[name]; else rates[name] = v; paint(); }));
+  });
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (S.admin) { err.textContent = "Preview only. The guys' answers show up in your Host tab."; return; }
+    const f = new FormData(form);
+    const many = k => f.getAll(k).map(Number).filter(n => n >= 1 && n <= 12);
+    const one = k => (f.get(k) || "").toString();
+    const txt = k => (f.get(k) || "").toString().trim().slice(0, 3000);
+    // Nothing about who he is goes in here. No uid, no name, no time.
+    const data = {
+      overall: rates.overall || 0,
+      parts: { gatherings: rates.gatherings ?? -1, workbook: rates.workbook ?? -1, pages: rates.pages ?? -1, basecamp: rates.basecamp ?? -1 },
+      stayed: many("stayed"), missed: many("missed"),
+      length: one("length"), meeting: one("meeting"), size: one("size"),
+      next: f.getAll("next").slice(0, 4), friend: one("friend"),
+      got: txt("got"), worked: txt("worked"), change: txt("change"), host: txt("host"), note: txt("note"),
+      share: f.get("share") === "1"
+    };
+    const empty = !data.overall && Object.values(data.parts).every(v => v < 0) && !data.stayed.length && !data.missed.length
+      && !data.length && !data.meeting && !data.size && !data.next.length && !data.friend
+      && !data.got && !data.worked && !data.change && !data.host && !data.note;
+    if (empty) { err.textContent = "Answer at least one question and it's good to go."; return; }
+    btn.disabled = true; btn.textContent = "Laying it…"; err.textContent = "";
+    try {
+      const b = writeBatch(db);
+      b.set(doc(collection(db, "feedback")), data);
+      b.set(doc(db, "surveyDone", S.user.uid), { done: true });
+      await b.commit();
+      S.surveyDone = true; thanks(); window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (x) {
+      btn.disabled = false; btn.textContent = "Lay my stone";
+      err.textContent = /permission/.test(String(x && (x.code || x.message))) ? "Looks like your stone's already on the stack. Thank you!!" : "That didn't go through. Check your connection and try again.";
+    }
+  });
 }
 
 function composer(spaceId) {
@@ -922,7 +1028,11 @@ function renderHost() {
   }, "Download a backup");
   const weeks = SPACES.filter(s => s.week);
   const setOpen = async n => {
-    try { await setDoc(doc(db, "settings", "group"), { openThrough: n, updatedAt: serverTimestamp() }); toast(n ? `Open through Week ${String(n).padStart(2, "0")} ✓` : "All weeks closed"); }
+    try { await setDoc(doc(db, "settings", "group"), { openThrough: n, updatedAt: serverTimestamp() }, { merge: true }); toast(n ? `Open through Week ${String(n).padStart(2, "0")} ✓` : "All weeks closed"); }
+    catch (x) { toast(niceError(x)); }
+  };
+  const setSurvey = async on => {
+    try { await setDoc(doc(db, "settings", "group"), { surveyOpen: on, updatedAt: serverTimestamp() }, { merge: true }); toast(on ? "Survey open ✓" : "Survey closed"); }
     catch (x) { toast(niceError(x)); }
   };
   const n = weekNow();
@@ -931,13 +1041,15 @@ function renderHost() {
   const weekCard = h("div", { class: "cm-card flat" },
     h("h2", {}, "Weeks open to the group"),
     h("p", { class: "cm-small" }, "The guys can see every week in the menu. They can post in the ones you've opened, and see what's ahead in the rest."),
-    h("p", { class: "cm-weeknow" }, n ? h("span", {}, h("small", {}, "Open through"), `Week ${String(n).padStart(2, "0")}`, cur ? h("em", {}, cur.name) : null) : h("span", {}, h("small", {}, "Open through"), "Base Camp only")),
+    h("p", { class: "cm-weeknow" }, S.surveyOpen ? h("span", {}, h("small", {}, "Open through"), "The finish", h("em", {}, "Add your stone")) : n ? h("span", {}, h("small", {}, "Open through"), `Week ${String(n).padStart(2, "0")}`, cur ? h("em", {}, cur.name) : null) : h("span", {}, h("small", {}, "Open through"), "Base Camp only")),
     h("div", { class: "cm-weekbtns" },
-      next ? h("button", { class: "cm-btn sm", onclick: () => setOpen(n + 1) }, `Open Week ${String(n + 1).padStart(2, "0")}`) : h("span", { class: "cm-small" }, "Every week is open."),
-      n > 0 ? h("button", { class: "cm-ghost", onclick: () => { if (confirm(`Close Week ${String(n).padStart(2, "0")} again?`)) setOpen(n - 1); } }, "Step back a week") : null));
+      next ? h("button", { class: "cm-btn sm", onclick: () => setOpen(n + 1) }, `Open Week ${String(n + 1).padStart(2, "0")}`)
+        : S.surveyOpen ? h("span", { class: "cm-small" }, "Every week and the survey are open.")
+        : h("button", { class: "cm-btn sm", onclick: () => setSurvey(true) }, "Open the survey"),
+      S.surveyOpen ? h("button", { class: "cm-ghost", onclick: () => { if (confirm("Close the survey? The guys won't see it until you open it again.")) setSurvey(false); } }, "Close the survey")
+        : n > 0 ? h("button", { class: "cm-ghost", onclick: () => { if (confirm(`Close Week ${String(n).padStart(2, "0")} again?`)) setOpen(n - 1); } }, "Step back a week") : null));
 
   // End-of-trail survey results (anonymous)
-  const surveyUrl = new URL("../survey/", location.href).href;
   const svBox = h("div", {}, h("p", { class: "cm-small" }, "Loading…"));
   const tally = (rows, k) => rows.reduce((m, r) => { if (r[k]) m[r[k]] = (m[r[k]] || 0) + 1; return m; }, {});
   const avg = a => { const v = a.filter(n => n > 0); return v.length ? (v.reduce((x, y) => x + y, 0) / v.length).toFixed(1) : "–"; };
@@ -948,13 +1060,14 @@ function renderHost() {
   const loadSurvey = async () => {
     try {
       const rows = (await getDocs(collection(db, "feedback"))).docs.map(d => ({ id: d.id, ...d.data() }));
-      if (!rows.length) { put(svBox, h("p", { class: "cm-empty" }, "No responses yet.")); return; }
+      const men = (await getDocs(collection(db, "members"))).docs.filter(d => !ADMINS.includes(d.id)).length;
+      if (!rows.length) { put(svBox, h("p", { class: "cm-sv-big" }, h("b", {}, "0"), men ? ` of ${men} back` : " back", h("span", {}, "No stones laid yet."))); return; }
       const wk = k => { const m = {}; rows.forEach(r => (r[k] || []).forEach(n => { m[n] = (m[n] || 0) + 1; })); return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([n, c]) => `${weekName(+n)} (${c})`).join(", ") || "–"; };
       const nx = {}; rows.forEach(r => (r.next || []).forEach(k => { nx[k] = (nx[k] || 0) + 1; }));
       const P = k => avg(rows.map(r => (r.parts || {})[k] ?? -1));
       const texts = [["got", "What they got"], ["worked", "What worked"], ["change", "What to change"], ["host", "How you could host better"], ["note", "Notes for the next men"]];
       put(svBox,
-        h("p", { class: "cm-sv-big" }, h("b", {}, String(rows.length)), rows.length === 1 ? " response" : " responses", h("span", {}, `Overall ${avg(rows.map(r => r.overall || 0))} of 5 stones`)),
+        h("p", { class: "cm-sv-big" }, h("b", {}, String(rows.length)), men ? ` of ${men} back` : (rows.length === 1 ? " response" : " responses"), h("span", {}, `Overall ${avg(rows.map(r => r.overall || 0))} of 5 stones`)),
         h("p", { class: "cm-sv-line" }, h("b", {}, "Gear "), `Gatherings ${P("gatherings")} · Workbook ${P("workbook")} · Weekly pages ${P("pages")} · Base Camp ${P("basecamp")}`),
         h("p", { class: "cm-sv-line" }, h("b", {}, "Stayed with them "), wk("stayed")),
         h("p", { class: "cm-sv-line" }, h("b", {}, "Didn't land "), wk("missed")),
@@ -968,11 +1081,21 @@ function renderHost() {
     } catch (x) { put(svBox, h("p", { class: "cm-err" }, niceError(x))); }
   };
   loadSurvey();
-  const copySv = h("button", { class: "cm-btn sm", onclick: () => { (navigator.clipboard ? navigator.clipboard.writeText(surveyUrl) : Promise.reject()).then(() => toast("Survey link copied ✓"), () => prompt("Copy this link", surveyUrl)); } }, "Copy the survey link");
+  const nudge = async () => {
+    if (!confirm("Send a reminder? Anyone who hasn't added his stone yet will see a note from you next time he opens Cairn.")) return;
+    try { await setDoc(doc(db, "settings", "group"), { nudgeAt: serverTimestamp() }, { merge: true }); toast("Reminder sent ✓"); }
+    catch (x) { toast(niceError(x)); }
+  };
+  const REMIND = "Hey brother, if you haven't yet, take five minutes and add your stone. It's the survey in Cairn, under Spaces, and it's anonymous. It'll help the next group of men!! https://cairnmen.com/community/#s=survey";
+  const copyText = h("button", { class: "cm-ghost", onclick: () => { (navigator.clipboard ? navigator.clipboard.writeText(REMIND) : Promise.reject()).then(() => toast("Copied. Paste it in the group chat ✓"), () => prompt("Copy this", REMIND)); } }, "Copy a text for the group chat");
   const surveyCard = h("div", { class: "cm-card flat" },
     h("h2", {}, "Add your stone"),
-    h("p", { class: "cm-small" }, "The anonymous survey for the end of the twelve weeks. Nobody signs in, so you won't see who said what."),
-    h("div", { class: "cm-weekbtns" }, copySv, h("a", { class: "cm-ghost", href: surveyUrl, target: "_blank", rel: "noopener" }, "Preview it")),
+    h("p", { class: "cm-small" }, S.surveyOpen
+      ? "The survey is open. Answers are anonymous, so you'll see how many are back but never who said what."
+      : "The anonymous survey for the end of the twelve weeks. Open it from the card above once Week 12 is open."),
+    S.surveyOpen ? h("div", { class: "cm-weekbtns" }, h("button", { class: "cm-btn sm", onclick: nudge }, "Send a reminder"), copyText) : null,
+    S.nudgeAt ? h("p", { class: "cm-small" }, `Last reminder ${when_({ toMillis: () => S.nudgeAt, toDate: () => new Date(S.nudgeAt) })}.`) : null,
+    h("a", { class: "cm-small-link", href: "#s=survey" }, "Preview the survey →"),
     svBox);
   shell("host", h("div", { class: "cm-main" },
     h("header", { class: "cm-space-head" }, h("p", { class: "eyebrow" }, "Only you see this"), h("h1", {}, "Host ", h("em", {}, "tools"))),

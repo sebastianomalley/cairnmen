@@ -42,9 +42,10 @@ service cloud.firestore {
     match /settings/{id} {
       allow read: if isMember();
       allow write: if isAdmin()
-        && request.resource.data.keys().hasOnly(['openThrough', 'updatedAt'])
-        && request.resource.data.openThrough is int
-        && request.resource.data.openThrough >= 0 && request.resource.data.openThrough <= 20;
+        && request.resource.data.keys().hasOnly(['openThrough', 'updatedAt', 'surveyOpen', 'nudgeAt'])
+        && (!('openThrough' in request.resource.data) || (request.resource.data.openThrough is int
+          && request.resource.data.openThrough >= 0 && request.resource.data.openThrough <= 20))
+        && (!('surveyOpen' in request.resource.data) || request.resource.data.surveyOpen is bool);
     }
 
     // ---------- Profiles
@@ -138,14 +139,23 @@ service cloud.firestore {
       }
     }
 
-    // ---------- End-of-trail survey. Anyone with the link can send one, with no sign in
-    // and nothing that says who sent it. Only Jason can read them.
+    // ---------- End-of-trail survey, inside the community once Jason opens it.
+    // Answers carry nothing about who sent them. Each man gets one, tracked by a separate
+    // "done" marker that only he can read and that isn't linked to his answers.
     function rateOk(v) { return v is int && v >= -1 && v <= 5; }
     function pickOk(v, opts) { return v == '' || v in opts; }
+    function surveyIsOpen() { return get(/databases/$(database)/documents/settings/group).data.get('surveyOpen', false) == true; }
+    function doneDoc() { return /databases/$(database)/documents/surveyDone/$(request.auth.uid); }
+    match /surveyDone/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create: if isMember() && request.auth.uid == uid && surveyIsOpen()
+        && request.resource.data.keys().hasOnly(['done']) && request.resource.data.done == true;
+      allow delete: if isAdmin();
+    }
     match /feedback/{id} {
       allow read, delete: if isAdmin();
-      allow create: if request.resource.data.keys().hasOnly(['group', 'overall', 'parts', 'stayed', 'missed', 'length', 'meeting', 'size', 'next', 'friend', 'got', 'worked', 'change', 'host', 'note', 'share'])
-        && textOk(request.resource.data.group, 40)
+      allow create: if isMember() && surveyIsOpen() && !exists(doneDoc()) && existsAfter(doneDoc())
+        && request.resource.data.keys().hasOnly(['overall', 'parts', 'stayed', 'missed', 'length', 'meeting', 'size', 'next', 'friend', 'got', 'worked', 'change', 'host', 'note', 'share'])
         && rateOk(request.resource.data.overall)
         && request.resource.data.parts is map
         && request.resource.data.parts.keys().hasOnly(['gatherings', 'workbook', 'pages', 'basecamp'])
