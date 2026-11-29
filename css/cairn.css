@@ -852,3 +852,8 @@ body.cm-body { overflow-x: clip; } .cm-wrap { overflow: clip !important; } .cm-c
 .ap .eyebrow::before { background: #C08A5C; }
 .ap-install { background: #B0713E !important; color: #fff !important; border: 0; }
 .ap-steps li { padding: 14px 16px; }
+/* Cards on dark pages: keep headings dark and eyebrows copper */
+.cm-wrap .cm-card h1, .cm-wrap .cm-card h2 { color: #23272B; }
+.cm-wrap .cm-card h1 em, .cm-wrap .cm-card h2 em { color: #B0713E; }
+.cm-wrap .cm-card .eyebrow { color: #B0713E; }
+.cm-wrap .cm-card .eyebrow::before { background: #B0713E; }
