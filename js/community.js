@@ -732,11 +732,11 @@ function messageNode(chatId, m, showName, onReply) {
 }
 
 // ---------------------------------------------------------------- HOST
-function inviteHref(e) {
+function inviteHref(e, first) {
   const link = location.origin + location.pathname + "#welcome";
   const gmail = /@(gmail|googlemail)\.com$/i.test(e);
   const body = [
-    "Hey,",
+    first ? `Hey ${first},` : "Hey,",
     "",
     "You're in, and I'm really glad you're here. Welcome to Cairn.",
     "",
@@ -763,22 +763,24 @@ function inviteHref(e) {
 
 function renderHost() {
   const list = h("div", { class: "cm-memlist" });
-  const email = h("input", { type: "email", placeholder: "their@email.com" });
+  const fname = h("input", { type: "text", placeholder: "First name", maxlength: 40, autocomplete: "off" });
+  const email = h("input", { type: "email", placeholder: "Email", autocomplete: "off" });
   const msg = h("p", { class: "cm-err", role: "status" });
   const add = h("button", {
     class: "cm-btn sm", onclick: async () => {
       const e = email.value.trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { msg.textContent = "That email doesn't look right."; return; }
       try {
-        await setDoc(doc(db, "members", e), { addedAt: serverTimestamp() }); email.value = "";
-        put(msg, `Added ${e}. `, h("a", { class: "cm-btn sm", href: inviteHref(e) }, "Send the invite email"));
+        const first = fname.value.trim().split(/\s+/)[0] || "";
+        await setDoc(doc(db, "members", e), { addedAt: serverTimestamp(), name: first }); email.value = ""; fname.value = "";
+        put(msg, `Added ${first || e}. `, h("a", { class: "cm-btn sm", href: inviteHref(e, first) }, "Send the invite email"));
       }
       catch (x) { msg.textContent = niceError(x); }
     }
-  }, "Add");
+  }, "Add to the group");
   S.viewUnsubs.push(onSnapshot(collection(db, "members"), snap => {
-    const rows = snap.docs.map(d => d.id).sort();
-    put(list, ...(rows.length ? rows.map(e => h("div", { class: "cm-memrow" }, h("span", {}, e), h("a", { class: "cm-link", href: inviteHref(e) }, "Invite"),
+    const rows = snap.docs.map(d => ({ e: d.id, n: d.data().name || "" })).sort((a, b) => (a.n || a.e).localeCompare(b.n || b.e));
+    put(list, ...(rows.length ? rows.map(({ e, n }) => h("div", { class: "cm-memrow" }, h("span", {}, n ? h("b", {}, n + " ") : null, h("small", {}, e)), h("a", { class: "cm-link", href: inviteHref(e, n) }, "Invite"),
       h("button", { class: "cm-link", onclick: async () => { if (confirm(`Remove ${e}? They won't be able to get in anymore.`)) { try { await deleteDoc(doc(db, "members", e)); } catch (x) { toast(niceError(x)); } } } }, "Remove"))) : [h("p", { class: "cm-empty" }, "No members added yet.")]));
   }));
   const backup = h("button", {
@@ -803,8 +805,8 @@ function renderHost() {
     h("header", { class: "cm-space-head" }, h("p", { class: "eyebrow" }, "Only you see this"), h("h1", {}, "Host ", h("em", {}, "tools"))),
     h("div", { class: "cm-card flat" },
       h("h2", {}, "Who can get in"),
-      h("p", { class: "cm-small" }, "Add the email each man will sign in with, then send him the invite. It opens your email app with a welcome note and his link, ready to send."),
-      h("div", { class: "cm-row" }, email, add), msg, list),
+      h("p", { class: "cm-small" }, "Add his first name and the email he'll sign in with, then send the invite. It opens your email app with a welcome note to him, ready to send."),
+      h("div", { class: "cm-addform" }, fname, email, add), msg, list),
     h("div", { class: "cm-card flat" },
       h("h2", {}, "Backup"),
       h("p", { class: "cm-small" }, "Saves every post, comment and profile to a file on your device. Direct messages stay private and aren't included."),
