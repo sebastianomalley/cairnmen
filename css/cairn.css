@@ -686,3 +686,9 @@ body.cm-gate .c-foot { margin-top: 0; }
 .cm-visit { margin-top: 22px; padding-top: 18px; border-top: 1px solid #DAD5CB; font-size: .92rem; color: #5B6268; }
 .cm-visit p { margin: 0 0 4px; font-weight: 600; color: #23272B; }
 .cm-visit a { color: #8A5428; }
+/* Tabs: all five fit on a phone */
+.cm-tab { flex: 1 1 0; min-width: 0; padding: 11px 4px; letter-spacing: .08em; font-size: .68rem; }
+@media (min-width: 600px) { .cm-tab { font-size: .76rem; letter-spacing: .14em; padding: 11px 10px; } }
+.cm-wrap { padding-top: 96px; }
+@media (max-width: 600px) { .cm-wrap { padding-top: 84px; } }
+body.cm-gate .cm-wrap { padding-top: 110px; }
