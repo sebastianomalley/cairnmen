@@ -25,6 +25,12 @@ service cloud.firestore {
             || newR[request.auth.uid] in ['👍', '❤️', '🙏', '🔥', '💪', '😂']);
     }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    // The order reactions first showed up in, so new ones line up beside the old ones
+    function rorderOk() {
+      return !('rorder' in request.resource.data)
+        || (request.resource.data.rorder is list && request.resource.data.rorder.size() <= 6
+            && request.resource.data.rorder.hasOnly(['👍', '❤️', '🙏', '🔥', '💪', '😂']));
+    }
 
     // ---------- Member list (only Jason manages it)
     match /members/{email} {
@@ -68,7 +74,7 @@ service cloud.firestore {
           && changed().hasOnly(['text', 'image', 'editedAt'])
           && textOk(request.resource.data.text, 5000)
           && imageOk(request.resource.data.get('image', null)))
-        || (changed().hasOnly(['reactions'])
+        || (changed().hasOnly(['reactions', 'rorder']) && rorderOk()
           && reactionsOk(request.resource.data.reactions, resource.data.reactions)));
       allow delete: if isMember() && (resource.data.uid == request.auth.uid || isAdmin());
 
@@ -84,7 +90,7 @@ service cloud.firestore {
           (resource.data.uid == request.auth.uid
             && changed().hasOnly(['text', 'editedAt'])
             && textOk(request.resource.data.text, 3000))
-          || (changed().hasOnly(['reactions'])
+          || (changed().hasOnly(['reactions', 'rorder']) && rorderOk()
             && reactionsOk(request.resource.data.reactions, resource.data.reactions)));
         allow delete: if isMember() && (resource.data.uid == request.auth.uid || isAdmin());
       }
@@ -126,7 +132,7 @@ service cloud.firestore {
           (resource.data.uid == request.auth.uid
             && changed().hasOnly(['text', 'editedAt'])
             && textOk(request.resource.data.text, 4000))
-          || (changed().hasOnly(['reactions'])
+          || (changed().hasOnly(['reactions', 'rorder']) && rorderOk()
             && reactionsOk(request.resource.data.reactions, resource.data.reactions)));
         allow delete: if isMember() && inParent() && resource.data.uid == request.auth.uid;
       }

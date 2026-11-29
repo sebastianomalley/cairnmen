@@ -400,12 +400,19 @@ function render() {
 }
 
 // ---------------------------------------------------------------- REACTIONS (shared)
-function reactionBar(ref, reactions) {
+function reactionBar(ref, reactions, rorder) {
   const mine = (reactions || {})[S.user.uid];
   const counts = {};
   Object.values(reactions || {}).forEach(e => { counts[e] = (counts[e] || 0) + 1; });
+  // Order reactions by when they first showed up. Older posts without an order fall back to the standard list.
+  const order = (Array.isArray(rorder) ? rorder : []).filter(e => counts[e]);
+  EMOJI.forEach(e => { if (counts[e] && !order.includes(e)) order.unshift(e); });
   const set = async emoji => {
-    try { await updateDoc(ref, { [`reactions.${S.user.uid}`]: mine === emoji ? deleteField() : emoji }); }
+    const others = Object.entries(reactions || {}).filter(([u]) => u !== S.user.uid).map(([, e]) => e);
+    const next = order.filter(e => e !== mine || others.includes(e));
+    const turningOff = mine === emoji;
+    if (!turningOff && !next.includes(emoji)) next.push(emoji);
+    try { await updateDoc(ref, { [`reactions.${S.user.uid}`]: turningOff ? deleteField() : emoji, rorder: next }); }
     catch (x) { toast(niceError(x)); }
   };
   const picker = h("div", { class: "cm-pick", hidden: true }, EMOJI.map(e => h("button", { type: "button", "aria-label": "React " + e, onclick: () => { picker.hidden = true; set(e); } }, e)));
@@ -413,7 +420,7 @@ function reactionBar(ref, reactions) {
   add.append(svgIcon(ICON_SMILE), h("span", {}, "+"));
   return h("div", { class: "cm-react" },
     h("span", { class: "cm-pickwrap" }, add, picker),
-    h("span", { class: "cm-reacted" }, EMOJI.filter(e => counts[e]).map(e => h("button", { type: "button", class: "cm-chip" + (mine === e ? " mine" : ""), onclick: () => set(e), "aria-label": `${e} ${counts[e]}` }, e, " ", h("b", {}, counts[e])))));
+    h("span", { class: "cm-reacted" }, order.slice().reverse().map(e => h("button", { type: "button", class: "cm-chip" + (mine === e ? " mine" : ""), onclick: () => set(e), "aria-label": `${e} ${counts[e]}` }, e, " ", h("b", {}, counts[e])))));
 }
 
 // ---------------------------------------------------------------- SPACES
@@ -569,7 +576,7 @@ function postNode(p) {
     if (cur.text) body.append(h("p", { class: "cm-text" }, linkify(cur.text)));
     if (cur.image && /^data:image\//.test(cur.image)) body.append(h("img", { class: "cm-img", src: cur.image, alt: "Photo shared by " + nameOf(cur.uid), loading: "lazy" }));
   };
-  const paintReact = () => { put(react, reactionBar(ref, cur.reactions)); };
+  const paintReact = () => { put(react, reactionBar(ref, cur.reactions, cur.rorder)); };
   const paintToggle = () => { toggle.textContent = cwrap.hidden ? (count ? `${count} comment${count > 1 ? "s" : ""}` : "Comment") : "Hide comments"; };
   toggle.addEventListener("click", () => { cwrap.hidden = !cwrap.hidden; cwrap.hidden ? S.openComments.delete(cur.id) : S.openComments.add(cur.id); paintToggle(); if (!cwrap.hidden) cinput.focus(); });
 
@@ -619,7 +626,7 @@ function commentNode(postId, c) {
         h("button", { class: "cm-btn sm", onclick: async () => { try { await updateDoc(ref, { text: ta.value.trim(), editedAt: serverTimestamp() }); editing = false; paint(); } catch (x) { toast(niceError(x)); } } }, "Save"),
         h("button", { class: "cm-ghost", onclick: () => { editing = false; paint(); } }, "Cancel")));
     } else bubble.append(h("p", { class: "cm-text" }, linkify(cur.text || "")));
-    const tools = h("div", { class: "cm-ctools" }, reactionBar(ref, cur.reactions),
+    const tools = h("div", { class: "cm-ctools" }, reactionBar(ref, cur.reactions, cur.rorder),
       cur.uid === S.user.uid ? h("button", { class: "cm-link", onclick: () => { editing = true; paint(); } }, "Edit") : null,
       (cur.uid === S.user.uid || S.admin) ? h("button", { class: "cm-link", onclick: async () => { if (confirm("Delete this comment?")) { try { await deleteDoc(ref); } catch (x) { toast(niceError(x)); } } } }, "Delete") : null);
     el.append(avatar(cur.uid, 30), h("div", { class: "cm-cwrap" }, bubble, tools));
@@ -791,7 +798,7 @@ function messageNode(chatId, m, showName, onReply) {
     h("small", { class: "cm-time" }, when(m.createdAt), m.editedAt ? " · edited" : ""));
   return h("div", { class: "cm-msg" + (mine ? " mine" : "") },
     !mine && showName ? h("div", { class: "cm-msg-name" }, avatar(m.uid, 24), nameOf(m.uid)) : null,
-    bubble, reactionBar(ref, m.reactions), tools);
+    bubble, reactionBar(ref, m.reactions, m.rorder), tools);
 }
 
 // ---------------------------------------------------------------- HOST
