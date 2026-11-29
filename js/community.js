@@ -424,7 +424,7 @@ function installTip() {
   const card = h("div", { class: "cm-apptip" });
   const done = () => { try { localStorage.setItem("cairnTipDone", "1"); } catch (e) {} card.remove(); };
   const how = ios
-    ? h("p", {}, "Tap the Share button at the bottom of Safari, then Add to Home Screen. Cairn opens full screen, one tap away.")
+    ? h("p", {}, "Tap the Share button (bottom of the screen in Safari, top right in Chrome), then Add to Home Screen. Cairn opens full screen, one tap away.")
     : h("p", {}, "Tap the ⋮ menu in your browser, then Add to Home screen or Install app. Cairn opens full screen, one tap away.");
   put(card,
     h("img", { src: HOME + "img/icon-192.png", alt: "", width: 52, height: 52 }),
