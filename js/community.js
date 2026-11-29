@@ -159,6 +159,11 @@ function stopView() { S.viewUnsubs.forEach(u => u()); S.viewUnsubs = []; }
 function stopAll() { stopView(); S.unsubs.forEach(u => u()); S.unsubs = []; }
 
 // ---------------------------------------------------------------- spaces + release
+async function setOpen(n) {
+  try { await setDoc(doc(db, "settings", "group"), { openThrough: n, updatedAt: serverTimestamp() }, { merge: true }); toast(n ? `Open through Week ${String(n).padStart(2, "0")} ✓` : "All weeks closed"); }
+  catch (x) { toast(niceError(x)); }
+}
+
 function weekNow() {
   return S.openThrough;
 }
@@ -311,7 +316,7 @@ function renderProfileForm(first) {
 onAuthStateChanged(auth, user => {
   stopAll();
   S.user = user; S.profile = null; S.profiles = {}; S.chats = [];
-  if (!user) return renderSignIn();
+  if (!user) { try { localStorage.removeItem("cairnMember"); } catch (e) {} return renderSignIn(); }
   boot(user);
 });
 
@@ -336,6 +341,8 @@ async function boot(user) {
 }
 
 function startApp() {
+  // Lets the weekly pages show a "Back to the group" bar
+  try { localStorage.setItem("cairnMember", "1"); } catch (e) {}
   // In the footer, swap "Member sign in" for "Sign out" while he's signed in
   document.querySelectorAll('.c-foot a[href$="community/"]').forEach(a => {
     a.textContent = "Sign out"; a.href = "#";
@@ -497,6 +504,20 @@ function spaceChips(activeId) {
   return chips;
 }
 
+// Host only: what he sees inside a week the group hasn't reached yet
+function hostLockNote(space) {
+  const wk = String(space.week).padStart(2, "0");
+  if (space.week === weekNow() + 1) {
+    const btn = h("button", { class: "cm-btn sm", type: "button", onclick: async () => {
+      if (!confirm(`Open Week ${wk} for the group?`)) return;
+      btn.disabled = true; await setOpen(space.week); btn.disabled = false;
+    } }, `Open Week ${wk} for the group`);
+    return h("div", { class: "cm-note" }, h("p", {}, "Only you can see inside this one for now. When you're ready, open it here."), btn);
+  }
+  const nxt = String(weekNow() + 1).padStart(2, "0");
+  return h("div", { class: "cm-note" }, h("p", {}, `Only you can see inside this one for now. Weeks open in order, so Week ${nxt} comes first.`));
+}
+
 function renderSpaces(id) {
   if (id === "survey" && (S.surveyOpen || S.admin)) return renderSurvey();
   const space = SPACES.find(s => s.id === id) || SPACES[0];
@@ -511,7 +532,7 @@ function renderSpaces(id) {
       h("h1", {}, space.name),
       space.blurb ? h("p", { class: "cm-lead" }, space.blurb) : null,
       space.week ? h("a", { class: "cm-small-link", href: `${HOME}w/${space.id}/` }, "Open this week's topic and readings ↗") : null),
-    (S.admin && space.week && space.week > weekNow()) ? h("div", { class: "cm-note" }, h("p", {}, "Only you can see inside this one for now. Open it for the group from the Host tab when you're ready.")) : null,
+    (S.admin && space.week && space.week > weekNow()) ? hostLockNote(space) : null,
     open ? composer(space.id) : h("div", { class: "cm-note" }, h("p", {}, "This space opens when the group reaches this week. Have a look at what's ahead in the meantime.")),
     feed);
   shell("spaces", body);
@@ -1027,10 +1048,6 @@ function renderHost() {
     }
   }, "Download a backup");
   const weeks = SPACES.filter(s => s.week);
-  const setOpen = async n => {
-    try { await setDoc(doc(db, "settings", "group"), { openThrough: n, updatedAt: serverTimestamp() }, { merge: true }); toast(n ? `Open through Week ${String(n).padStart(2, "0")} ✓` : "All weeks closed"); }
-    catch (x) { toast(niceError(x)); }
-  };
   const setSurvey = async on => {
     try { await setDoc(doc(db, "settings", "group"), { surveyOpen: on, updatedAt: serverTimestamp() }, { merge: true }); toast(on ? "Survey open ✓" : "Survey closed"); }
     catch (x) { toast(niceError(x)); }

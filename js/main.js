@@ -103,3 +103,11 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   update();
 }
+
+// Week pages: members get a way back into the group
+const memberBar = document.querySelector('.c-memberbar');
+if (memberBar) {
+  let member = false;
+  try { member = localStorage.getItem('cairnMember') === '1'; } catch (e) {}
+  if (member) memberBar.hidden = false;
+}

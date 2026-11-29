@@ -415,7 +415,8 @@ def week(i, title, opener, themes, further, qs):
     r = "../../"
     prev_ = f'<a href="../{slug(CONVERSATIONS[i-2][0])}/">&larr; {CONVERSATIONS[i-2][0]}</a>' if i > 1 else '<span></span>'
     next_ = f'<a href="../{slug(CONVERSATIONS[i][0])}/">{CONVERSATIONS[i][0]} &rarr;</a>' if i < N else '<span></span>'
-    return head(r, f"{title} | Cairn", opener) + header(r, None) + page_hero(f"Week {i:02d} of {N:02d}", title, opener) + week_body(i, (title, opener, themes, further, qs), r) + f'<nav class="c-weeknav"><div class="wrap">{prev_}{next_}</div></nav>\n' + footer(r)
+    back = f'<div class="c-memberbar" hidden><div class="wrap"><a href="{r}community/#s={slug(title)}">&larr; Back to Week {i:02d} in the group</a></div></div>\n'
+    return head(r, f"{title} | Cairn", opener) + header(r, None) + back + page_hero(f"Week {i:02d} of {N:02d}", title, opener) + week_body(i, (title, opener, themes, further, qs), r) + f'<nav class="c-weeknav"><div class="wrap">{prev_}{next_}</div></nav>\n' + footer(r)
 
 for i, c in enumerate(CONVERSATIONS, 1):
     write(f"w/{slug(c[0])}/index.html", week(i, *c))

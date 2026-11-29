@@ -145,6 +145,11 @@
 .c-weeknav .wrap { display: flex; justify-content: space-between; gap: 20px; }
 .c-weeknav a { color: #D9CBB4; text-decoration: none; font-family: var(--serif); font-size: 1.2rem; }
 .c-weeknav a:hover { color: #EFE8DA; }
+.c-memberbar { background: #1E2B24; border-bottom: 1px solid rgba(192,138,92,.35); position: sticky; top: 0; z-index: 50; }
+.c-memberbar[hidden] { display: none; }
+.c-memberbar .wrap { padding-top: 12px; padding-bottom: 12px; }
+.c-memberbar a { color: #D9A27A; text-decoration: none; font-weight: 600; font-size: .9rem; letter-spacing: .04em; }
+.c-memberbar a:hover { color: #EFE8DA; }
 .cairn .head .wrap > .btn { margin-left: auto; }
 .fit-list.one { columns: 1; max-width: 560px; }
 
