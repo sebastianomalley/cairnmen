@@ -855,3 +855,9 @@ function renderHost() {
       h("p", { class: "cm-small" }, "Saves every post, comment and profile to a file on your device. Direct messages stay private and aren't included."),
       backup)));
 }
+
+// Give the tab row a solid full-width background only once it's pinned to the top
+addEventListener("scroll", () => {
+  const t = document.querySelector(".cm-tabs");
+  if (t) t.classList.toggle("stuck", t.getBoundingClientRect().top <= 0.5 && scrollY > 0);
+}, { passive: true });

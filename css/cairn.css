@@ -797,3 +797,17 @@ body.cm-body { overflow-x: clip; } .cm-wrap { overflow: clip !important; } .cm-c
 #cm-app .cm-err b { color: #23272B; }
 .cm-tabs { border-radius: 0 0 4px 4px; }
 .cm-app * { scroll-margin-top: 90px; }
+
+/* Community tabs: editorial underline style */
+.cm-tabs { display: flex; justify-content: space-between; align-items: stretch; gap: 0; padding: 0 2px; margin: 0 0 26px; border: 0; border-radius: 0; box-shadow: none;
+  background: rgba(22,25,28,.78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(239,232,218,.14); }
+.cm-tab { flex: 0 0 auto; min-width: 0; padding: 18px 0 15px; background: none !important; border-radius: 0; color: #9EA6AC; font-size: .68rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; transition: color .2s; }
+.cm-tab:hover { color: #E4DED3; }
+.cm-tab.on { color: #D9A27A; background: none !important; }
+.cm-tab::after { content: ""; position: absolute; left: 0; right: .2em; bottom: -1px; height: 2px; background: #C08A5C; transform: scaleX(0); transition: transform .25s; }
+.cm-tab.on::after { transform: scaleX(1); }
+@media (min-width: 600px) { .cm-tabs { justify-content: flex-start; gap: 44px; padding: 0; } .cm-tab { font-size: .74rem; letter-spacing: .22em; padding: 20px 0 16px; } }
+@media (max-width: 360px) { .cm-tab { letter-spacing: .14em; font-size: .64rem; } }
+.cm-tabs { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; transition: background .2s; }
+.cm-tabs.stuck { background: #16191C; box-shadow: 0 0 0 100vmax #16191C; clip-path: inset(0 -100vmax 0); border-bottom-color: rgba(239,232,218,.10); }
