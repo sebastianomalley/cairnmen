@@ -743,7 +743,7 @@ async function sendInvite(e, first) {
       template_params: {
         to_email: e, email: e, name: first || "there", first_name: first || "there",
         link: base + "community/#welcome",
-        logo_url: base + "img/cairn-email-header-v2.png",
+        logo_url: base + "img/cairn-email-header-v4.png",
         assets: base + "img/",
         signin_tip: gmail ? "Since you use Gmail, just tap Continue with Google and you're in. That's it!"
           : "Tap \"New here? Create an account,\" use this email address, and pick a password. You'll get a quick note to confirm it's you."
