@@ -408,7 +408,7 @@ function renderSpaces(id) {
     SPACES.map(s => h("a", {
       role: "listitem", href: "#s=" + encodeURIComponent(s.id),
       class: "cm-space" + (s.id === space.id ? " on" : "") + (spaceOpen(s) ? "" : " locked")
-    }, s.week ? h("small", {}, `Week ${String(s.week).padStart(2, "0")}`) : null, s.short || s.name)));
+    }, s.week ? h("small", {}, `Week ${String(s.week).padStart(2, "0")}`) : h("small", { "aria-hidden": "true", style: "visibility:hidden" }, "Week 00"), s.short || s.name)));
   const feed = h("div", { class: "cm-feed" });
   const body = h("div", { class: "cm-main" },
     chips,
