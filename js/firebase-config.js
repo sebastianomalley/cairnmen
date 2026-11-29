@@ -11,3 +11,7 @@ export const firebaseConfig = {
 
 // Hosts. Must match the list in firestore.rules.
 export const ADMINS = ["sebastianomalley@gmail.com"];
+
+// Designed invite emails, sent from Jason's Gmail through EmailJS (free plan).
+// Leave blank to fall back to opening the email app.
+export const EMAILJS = { publicKey: "", serviceId: "", templateId: "" };

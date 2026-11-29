@@ -10,7 +10,7 @@ import {
   getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query,
   where, orderBy, limit, onSnapshot, serverTimestamp, deleteField, getDocs, arrayRemove
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig, ADMINS } from "./firebase-config.js";
+import { firebaseConfig, ADMINS, EMAILJS } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -733,6 +733,24 @@ function messageNode(chatId, m, showName, onReply) {
 }
 
 // ---------------------------------------------------------------- HOST
+async function sendInvite(e, first) {
+  const base = location.origin + location.pathname.replace(/community\/?(index\.html)?$/, "");
+  const gmail = /@(gmail|googlemail)\.com$/i.test(e);
+  const r = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      service_id: EMAILJS.serviceId, template_id: EMAILJS.templateId, user_id: EMAILJS.publicKey,
+      template_params: {
+        to_email: e, first_name: first || "there",
+        link: base + "community/#welcome",
+        logo_url: base + "img/cairn-email-logo.png",
+        signin_tip: gmail ? "Since you use Gmail, just tap Continue with Google and you're in. That's it!"
+          : "Tap \"New here? Create an account,\" use this email address, and pick a password. You'll get a quick note to confirm it's you."
+      }
+    })
+  });
+  if (!r.ok) throw new Error(await r.text());
+}
 function inviteHref(e, first) {
   const link = location.origin + location.pathname + "#welcome";
   const gmail = /@(gmail|googlemail)\.com$/i.test(e);
@@ -769,7 +787,18 @@ function renderHost() {
   const msg = h("p", { class: "cm-err", role: "status" });
   let current = {};
   const markInvited = e => { setDoc(doc(db, "members", e), { invitedAt: serverTimestamp() }, { merge: true }).catch(() => {}); };
-  const inviteBtn = (e, n, label, cls = "cm-btn sm") => h("a", { class: cls, href: inviteHref(e, n), onclick: () => markInvited(e) }, label);
+  const inviteBtn = (e, n, label, cls = "cm-btn sm") => {
+    const a = h("a", { class: cls, href: inviteHref(e, n) }, label);
+    a.addEventListener("click", async ev => {
+      if (!(EMAILJS.publicKey && EMAILJS.serviceId && EMAILJS.templateId)) { markInvited(e); return; }
+      ev.preventDefault();
+      const was = a.textContent; a.textContent = "Sending…"; a.style.pointerEvents = "none";
+      try { await sendInvite(e, n); markInvited(e); toast(`Invite sent to ${n || e} ✓`); }
+      catch (x) { markInvited(e); location.href = inviteHref(e, n); }
+      a.textContent = was; a.style.pointerEvents = "";
+    });
+    return a;
+  };
   const add = h("button", {
     class: "cm-btn sm", onclick: async () => {
       const e = email.value.trim().toLowerCase();
