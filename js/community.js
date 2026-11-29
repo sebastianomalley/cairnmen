@@ -741,7 +741,7 @@ async function sendInvite(e, first) {
     body: JSON.stringify({
       service_id: EMAILJS.serviceId, template_id: EMAILJS.templateId, user_id: EMAILJS.publicKey,
       template_params: {
-        to_email: e, first_name: first || "there",
+        to_email: e, email: e, name: first || "there", first_name: first || "there",
         link: base + "community/#welcome",
         logo_url: base + "img/cairn-email-logo.png",
         signin_tip: gmail ? "Since you use Gmail, just tap Continue with Google and you're in. That's it!"
