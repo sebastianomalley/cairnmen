@@ -137,5 +137,32 @@ service cloud.firestore {
         allow delete: if isMember() && inParent() && resource.data.uid == request.auth.uid;
       }
     }
+
+    // ---------- End-of-trail survey. Anyone with the link can send one, with no sign in
+    // and nothing that says who sent it. Only Jason can read them.
+    function rateOk(v) { return v is int && v >= -1 && v <= 5; }
+    function pickOk(v, opts) { return v == '' || v in opts; }
+    match /feedback/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['group', 'overall', 'parts', 'stayed', 'missed', 'length', 'meeting', 'size', 'next', 'friend', 'got', 'worked', 'change', 'host', 'note', 'share'])
+        && textOk(request.resource.data.group, 40)
+        && rateOk(request.resource.data.overall)
+        && request.resource.data.parts is map
+        && request.resource.data.parts.keys().hasOnly(['gatherings', 'workbook', 'pages', 'basecamp'])
+        && rateOk(request.resource.data.parts.gatherings) && rateOk(request.resource.data.parts.workbook)
+        && rateOk(request.resource.data.parts.pages) && rateOk(request.resource.data.parts.basecamp)
+        && request.resource.data.stayed is list && request.resource.data.stayed.size() <= 12
+        && request.resource.data.missed is list && request.resource.data.missed.size() <= 12
+        && pickOk(request.resource.data.length, ['long', 'right', 'short'])
+        && pickOk(request.resource.data.meeting, ['long', 'right', 'short'])
+        && pickOk(request.resource.data.size, ['small', 'right', 'big'])
+        && pickOk(request.resource.data.friend, ['yes', 'maybe', 'no'])
+        && request.resource.data.next is list && request.resource.data.next.size() <= 4
+        && request.resource.data.next.hasOnly(['round', 'monthly', 'basecamp', 'none'])
+        && textOk(request.resource.data.got, 3000) && textOk(request.resource.data.worked, 3000)
+        && textOk(request.resource.data.change, 3000) && textOk(request.resource.data.host, 3000)
+        && textOk(request.resource.data.note, 3000)
+        && request.resource.data.share is bool;
+    }
   }
 }

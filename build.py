@@ -573,3 +573,76 @@ _app = head("../", "Get the app | Cairn", "Put Cairn on your home screen.", " cm
 ''' + footer("../")
 write("app/index.html", _app)
 print("app page: ok")
+
+# ---------------------------------------------------------------- SURVEY (anonymous, end of the twelve weeks)
+# Send the guys https://cairnmen.com/survey/ (add ?g=name to tag a group, like ?g=founding)
+def _stones(name, label):
+    btns = "".join(f'<button type="button" class="sv-stone" data-v="{v}" aria-label="{v} of 5"><span></span></button>' for v in range(1, 6))
+    return f'<div class="sv-q sv-rate" data-name="{name}"><p class="sv-label">{label}</p><div class="sv-stones" role="group" aria-label="{label}">{btns}</div><div class="sv-ends"><span>Rough going</span><span>Strong</span></div></div>'
+def _parts():
+    rows = [("gatherings", "The gatherings"), ("workbook", "The workbook"), ("pages", "The weekly pages online"), ("basecamp", "Base Camp and the app")]
+    out = ""
+    for k, t in rows:
+        dots = "".join(f'<button type="button" class="sv-pip" data-v="{v}" aria-label="{t} {v} of 5"></button>' for v in range(1, 6))
+        out += f'<div class="sv-part sv-rate" data-name="{k}"><span class="sv-pname">{t}</span><span class="sv-pips">{dots}</span><button type="button" class="sv-skip" data-v="0">Didn&rsquo;t use</button></div>'
+    return out
+def _pick(name, label, opts, multi=False):
+    t = "checkbox" if multi else "radio"
+    o = "".join(f'<label class="sv-chip"><input type="{t}" name="{name}" value="{v}"><span>{l}</span></label>' for v, l in opts)
+    return f'<div class="sv-q"><p class="sv-label">{label}</p><div class="sv-chips">{o}</div></div>'
+def _text(name, label, hint=""):
+    return f'<div class="sv-q"><label class="sv-label" for="sv-{name}">{label}</label>{f"<p class=sv-hint>{hint}</p>" if hint else ""}<textarea id="sv-{name}" name="{name}" rows="4" maxlength="3000"></textarea></div>'
+_wk = [(str(i), f"{i:02d} &middot; {c[0]}") for i, c in enumerate(CONVERSATIONS, 1)]
+_SV = ver("js/survey.js", "js/firebase-config.js")
+_survey = head("../", "Add your stone | Cairn", "An anonymous survey for men finishing the twelve weeks.") + header("../", None) + page_hero(
+  "The finish line", "Add your <em>stone.</em>",
+  "Every cairn is built by the people who passed through before. Tell me what worked, what didn&rsquo;t and what you&rsquo;d change, and the next group walks a better trail because of you.") + f'''
+<section class="sec sv-sec">
+  <div class="wrap sv-wrap">
+    <div class="sv-promise">
+      <p><b>This is anonymous.</b> No sign in, no name, no email. I won&rsquo;t know who said what, so say it straight. Every question is optional and it takes about five minutes.</p>
+    </div>
+    <form id="sv-form" class="sv-form" novalidate>
+      <fieldset class="sv-leg"><legend><span>01</span>The trail overall</legend>
+        {_stones("overall", "How was the trail for you, overall?")}
+        {_text("got", "What did you get out of it?", "Something you see differently, something you&rsquo;re carrying forward, a moment that stuck.")}
+      </fieldset>
+      <fieldset class="sv-leg"><legend><span>02</span>The gear</legend>
+        <p class="sv-label">How much did each of these help? Five stones is a lot.</p>
+        <div class="sv-partlist">{_parts()}</div>
+      </fieldset>
+      <fieldset class="sv-leg"><legend><span>03</span>The route</legend>
+        {_pick("stayed", "Which conversations stayed with you?", _wk, True)}
+        {_pick("missed", "Any that didn&rsquo;t land?", _wk, True)}
+        {_pick("length", "Twelve weeks felt...", [("long", "Too long"), ("right", "About right"), ("short", "Could&rsquo;ve gone longer")])}
+        {_pick("meeting", "Each gathering felt...", [("short", "Too short"), ("right", "About right"), ("long", "Too long")])}
+        {_pick("size", "The size of the group felt...", [("small", "Too small"), ("right", "About right"), ("big", "Too big")])}
+      </fieldset>
+      <fieldset class="sv-leg"><legend><span>04</span>Trail work</legend>
+        {_text("worked", "What worked for you?")}
+        {_text("change", "What would you change, cut or add?")}
+        {_text("host", "How could I host better?", "Be honest. I can take it!!")}
+      </fieldset>
+      <fieldset class="sv-leg"><legend><span>05</span>The next stretch</legend>
+        {_pick("next", "What would you want next?", [("round", "Another round"), ("monthly", "A monthly drop-in"), ("basecamp", "Base Camp is enough for me"), ("none", "Not right now")], True)}
+        {_pick("friend", "Would you send a friend our way?", [("yes", "Yes"), ("maybe", "Maybe"), ("no", "Not yet")])}
+        {_text("note", "A note for the men who come next", "What would you tell a guy about to start Week 1?")}
+        <label class="sv-ok"><input type="checkbox" name="share" value="1"><span>It&rsquo;s fine to share my note, without my name, with future groups.</span></label>
+      </fieldset>
+      <div class="sv-send">
+        <button class="btn sv-btn" type="submit">Lay my stone</button>
+        <p class="sv-err" role="status"></p>
+      </div>
+    </form>
+    <div class="sv-done" hidden>
+      <img src="../img/cairn-men-mark.svg" alt="" width="70" height="70">
+      <h2>Your stone&rsquo;s on the <em>stack.</em></h2>
+      <p>Thank you, brother. The men who walk this next will be better for it.</p>
+      <p class="sv-sign">With love, Jason</p>
+    </div>
+  </div>
+</section>
+<script type="module" src="../js/survey.js?v={_SV}"></script>
+''' + footer("../")
+write("survey/index.html", _survey)
+print("survey: ok")

@@ -917,3 +917,71 @@ body.cm-body { overflow-x: clip; } .cm-wrap { overflow: clip !important; } .cm-c
 .c-rhythm { max-width: 640px; margin: -6px 0 28px; color: rgba(239,232,218,.8); font-size: 1.02rem; line-height: 1.6; }
 .mock-bar { background: #141D18 !important; color: #D9A27A !important; }
 html { background: #141D18; }
+
+/* ---------- Survey: Add your stone */
+.sv-sec { background: #EEE8DC var(--grain); }
+.sv-wrap { max-width: 720px; }
+.sv-promise { border-left: 2px solid #B0713E; padding: 6px 0 6px 18px; margin: 0 0 40px; font-family: var(--serif); font-size: 1.2rem; line-height: 1.5; color: #36423B; }
+.sv-promise b { color: #1E2B24; }
+.sv-leg { border: 0; padding: 0; margin: 0 0 56px; }
+.sv-leg legend { font-family: var(--serif); font-size: clamp(1.9rem, 4vw, 2.4rem); line-height: 1.1; color: #1E2B24; padding: 0; margin-bottom: 22px; width: 100%; border-bottom: 1px solid rgba(30,43,36,.18); padding-bottom: 12px; }
+.sv-leg legend span { display: block; font-family: var(--sans); font-size: .74rem; letter-spacing: .3em; color: #B0713E; margin-bottom: 6px; font-weight: 600; }
+.sv-q { margin: 0 0 30px; }
+.sv-label { display: block; font-family: var(--serif); font-size: 1.3rem; line-height: 1.35; color: #1F2823; margin: 0 0 10px; }
+.sv-hint { font-size: .9rem; color: #6B756E; margin: -4px 0 10px; font-style: italic; font-family: var(--serif); }
+.sv-form textarea { width: 100%; box-sizing: border-box; min-height: 120px; padding: 14px 16px; font: 1.1rem/1.5 var(--serif); color: #1F2823; background: #F7F3EB; border: 1px solid rgba(30,43,36,.2); border-radius: 3px; resize: vertical;
+  background-image: repeating-linear-gradient(transparent 0 calc(1.65em - 1px), rgba(176,113,62,.16) calc(1.65em - 1px) 1.65em); background-attachment: local; line-height: 1.65em; }
+.sv-form textarea:focus { outline: none; border-color: #B0713E; box-shadow: 0 0 0 3px rgba(176,113,62,.15); }
+/* stones */
+.sv-stones { display: flex; align-items: flex-end; gap: 10px; }
+.sv-stone { background: none; border: 0; padding: 6px 2px; cursor: pointer; }
+.sv-stone span { display: block; border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%; background: transparent; border: 2px solid #8E9A88; transition: background .2s, border-color .2s, transform .2s; }
+.sv-stone:nth-child(1) span { width: 50px; height: 30px; }
+.sv-stone:nth-child(2) span { width: 46px; height: 32px; }
+.sv-stone:nth-child(3) span { width: 54px; height: 34px; }
+.sv-stone:nth-child(4) span { width: 44px; height: 30px; }
+.sv-stone:nth-child(5) span { width: 50px; height: 36px; }
+.sv-stone:hover span { transform: translateY(-2px); border-color: #B0713E; }
+.sv-stone.on span { background: linear-gradient(160deg, #3D5244, #1E2B24); border-color: #1E2B24; }
+
+.sv-ends { display: flex; justify-content: space-between; max-width: 300px; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: #8A938D; margin-top: 6px; }
+/* gear rows */
+.sv-partlist { margin-top: 6px; }
+.sv-part { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid rgba(30,43,36,.12); }
+.sv-pname { font-family: var(--serif); font-size: 1.15rem; color: #1F2823; }
+.sv-pips { display: flex; gap: 7px; }
+.sv-pip { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #8E9A88; background: transparent; padding: 0; cursor: pointer; transition: background .2s, border-color .2s; }
+.sv-pip.on { background: #B0713E; border-color: #B0713E; }
+.sv-skip { background: none; border: 1px solid transparent; font: .78rem var(--sans); letter-spacing: .06em; color: #7A847D; padding: 4px 8px; border-radius: 20px; cursor: pointer; }
+.sv-skip.on { border-color: #1E2B24; color: #1E2B24; }
+/* chips */
+.sv-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.sv-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.sv-chip span { display: inline-block; padding: 7px 13px; border: 1px solid rgba(30,43,36,.25); border-radius: 999px; font-size: .86rem; color: #2D3D33; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.sv-chip input:checked + span { background: #1E2B24; border-color: #1E2B24; color: #EFE8DA; }
+.sv-chip input:focus-visible + span { outline: 2px solid #B0713E; outline-offset: 2px; }
+.sv-ok { display: flex; gap: 10px; align-items: flex-start; font-size: .95rem; color: #36423B; margin-top: -10px; cursor: pointer; }
+.sv-ok input { margin-top: 4px; accent-color: #B0713E; width: 17px; height: 17px; }
+.sv-send { text-align: center; padding: 10px 0 30px; }
+.sv-btn { font-size: 1rem; }
+.sv-btn:disabled { opacity: .6; }
+.sv-err { color: #9A4A2A; min-height: 1.4em; margin-top: 14px; }
+.sv-done { text-align: center; padding: 40px 0 60px; }
+.sv-done h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 5vw, 3rem); color: #1E2B24; margin: 18px 0 10px; }
+.sv-done h2 em { color: #B0713E; }
+.sv-done p { font-family: var(--serif); font-size: 1.25rem; color: #36423B; }
+.sv-sign { font-style: italic; color: #5E6B4C !important; }
+@media (max-width: 560px) {
+  .sv-part { grid-template-columns: 1fr auto; }
+  .sv-part .sv-skip { grid-column: 2; justify-self: end; margin-top: -6px; }
+  .sv-stones { gap: 4px; }
+}
+.cm-sv-big { font-family: var(--serif); font-size: 1.3rem; margin: 18px 0 8px; }
+.cm-sv-big b { font-size: 2.2rem; color: #B0713E; font-weight: 400; }
+.cm-sv-big span { display: block; font-family: var(--sans); font-size: .85rem; letter-spacing: .04em; color: #5C5F55; }
+.cm-sv-line { font-size: .92rem; margin: 6px 0; line-height: 1.5; }
+.cm-sv-line b { font-weight: 600; letter-spacing: .02em; }
+.cm-sv-texts { margin: 10px 0; border-top: 1px solid rgba(30,43,36,.12); padding-top: 10px; }
+.cm-sv-texts summary { cursor: pointer; font-weight: 600; font-size: .95rem; }
+.cm-sv-texts blockquote { margin: 10px 0; padding: 6px 0 6px 14px; border-left: 2px solid #B0713E; font-family: var(--serif); font-size: 1.08rem; white-space: pre-wrap; }
+.cm-sv-texts blockquote small { display: block; font-family: var(--sans); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: #8A938D; margin-top: 4px; }

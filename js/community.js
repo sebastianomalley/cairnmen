@@ -935,6 +935,45 @@ function renderHost() {
     h("div", { class: "cm-weekbtns" },
       next ? h("button", { class: "cm-btn sm", onclick: () => setOpen(n + 1) }, `Open Week ${String(n + 1).padStart(2, "0")}`) : h("span", { class: "cm-small" }, "Every week is open."),
       n > 0 ? h("button", { class: "cm-ghost", onclick: () => { if (confirm(`Close Week ${String(n).padStart(2, "0")} again?`)) setOpen(n - 1); } }, "Step back a week") : null));
+
+  // End-of-trail survey results (anonymous)
+  const surveyUrl = new URL("../survey/", location.href).href;
+  const svBox = h("div", {}, h("p", { class: "cm-small" }, "Loading…"));
+  const tally = (rows, k) => rows.reduce((m, r) => { if (r[k]) m[r[k]] = (m[r[k]] || 0) + 1; return m; }, {});
+  const avg = a => { const v = a.filter(n => n > 0); return v.length ? (v.reduce((x, y) => x + y, 0) / v.length).toFixed(1) : "–"; };
+  const LBL = { long: "Too long", right: "About right", short: "Too short", small: "Too small", big: "Too big", yes: "Yes", maybe: "Maybe", no: "Not yet",
+    round: "Another round", monthly: "Monthly drop-in", basecamp: "Base Camp is enough", none: "Not right now" };
+  const line = (label, m) => h("p", { class: "cm-sv-line" }, h("b", {}, label + " "), Object.entries(m).map(([k, n]) => `${LBL[k] || k} ${n}`).join(" · ") || "–");
+  const weekName = n => (SPACES.find(s => s.week === n) || {}).name || `Week ${n}`;
+  const loadSurvey = async () => {
+    try {
+      const rows = (await getDocs(collection(db, "feedback"))).docs.map(d => ({ id: d.id, ...d.data() }));
+      if (!rows.length) { put(svBox, h("p", { class: "cm-empty" }, "No responses yet.")); return; }
+      const wk = k => { const m = {}; rows.forEach(r => (r[k] || []).forEach(n => { m[n] = (m[n] || 0) + 1; })); return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([n, c]) => `${weekName(+n)} (${c})`).join(", ") || "–"; };
+      const nx = {}; rows.forEach(r => (r.next || []).forEach(k => { nx[k] = (nx[k] || 0) + 1; }));
+      const P = k => avg(rows.map(r => (r.parts || {})[k] ?? -1));
+      const texts = [["got", "What they got"], ["worked", "What worked"], ["change", "What to change"], ["host", "How you could host better"], ["note", "Notes for the next men"]];
+      put(svBox,
+        h("p", { class: "cm-sv-big" }, h("b", {}, String(rows.length)), rows.length === 1 ? " response" : " responses", h("span", {}, `Overall ${avg(rows.map(r => r.overall || 0))} of 5 stones`)),
+        h("p", { class: "cm-sv-line" }, h("b", {}, "Gear "), `Gatherings ${P("gatherings")} · Workbook ${P("workbook")} · Weekly pages ${P("pages")} · Base Camp ${P("basecamp")}`),
+        h("p", { class: "cm-sv-line" }, h("b", {}, "Stayed with them "), wk("stayed")),
+        h("p", { class: "cm-sv-line" }, h("b", {}, "Didn't land "), wk("missed")),
+        line("Twelve weeks", tally(rows, "length")), line("Each gathering", tally(rows, "meeting")), line("Group size", tally(rows, "size")),
+        line("Send a friend", tally(rows, "friend")), line("Next", nx),
+        ...texts.map(([k, t]) => {
+          const said = rows.filter(r => r[k]);
+          return said.length ? h("details", { class: "cm-sv-texts" }, h("summary", {}, `${t} (${said.length})`),
+            ...said.map(r => h("blockquote", {}, r[k], k === "note" ? h("small", {}, r.share ? "OK to share" : "Just for you") : null))) : null;
+        }));
+    } catch (x) { put(svBox, h("p", { class: "cm-err" }, niceError(x))); }
+  };
+  loadSurvey();
+  const copySv = h("button", { class: "cm-btn sm", onclick: () => { (navigator.clipboard ? navigator.clipboard.writeText(surveyUrl) : Promise.reject()).then(() => toast("Survey link copied ✓"), () => prompt("Copy this link", surveyUrl)); } }, "Copy the survey link");
+  const surveyCard = h("div", { class: "cm-card flat" },
+    h("h2", {}, "Add your stone"),
+    h("p", { class: "cm-small" }, "The anonymous survey for the end of the twelve weeks. Nobody signs in, so you won't see who said what."),
+    h("div", { class: "cm-weekbtns" }, copySv, h("a", { class: "cm-ghost", href: surveyUrl, target: "_blank", rel: "noopener" }, "Preview it")),
+    svBox);
   shell("host", h("div", { class: "cm-main" },
     h("header", { class: "cm-space-head" }, h("p", { class: "eyebrow" }, "Only you see this"), h("h1", {}, "Host ", h("em", {}, "tools"))),
     weekCard,
@@ -942,6 +981,7 @@ function renderHost() {
       h("h2", {}, "Who can get in"),
       h("p", { class: "cm-small" }, "Add his first name and the email he'll sign in with, then send the invite. It opens your email app with a welcome note to him, ready to send."),
       h("div", { class: "cm-addform" }, fname, email, add), msg, list),
+    surveyCard,
     h("div", { class: "cm-card flat" },
       h("h2", {}, "Backup"),
       h("p", { class: "cm-small" }, "Saves every post, comment and profile to a file on your device. Direct messages stay private and aren't included."),
