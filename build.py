@@ -232,7 +232,7 @@ PAGES["index.html"] = ("", "Cairn | A gathering of men",
     <p class="eyebrow">Find your way around</p>
     <h2>Where to <em>go next</em></h2>
     <div class="c-doors reveal">
-      <a class="c-door" href="path/"><span class="n">01</span><b>The Path</b><span>Twelve conversations and the workbook we use along the way.</span><i aria-hidden="true">&rarr;</i></a>
+      <a class="c-door" href="path/"><span class="n">01</span><b>The Path</b><span>Thirteen conversations and the workbook we use along the way.</span><i aria-hidden="true">&rarr;</i></a>
       <a class="c-door" href="resources/"><span class="n">02</span><b>Resources</b><span>Books that have meant something to me and to men I've sat with.</span><i aria-hidden="true">&rarr;</i></a>
       <a class="c-door" href="about/"><span class="n">03</span><b>About</b><span>Who I am, and why I started Cairn.</span><i aria-hidden="true">&rarr;</i></a>
     </div>
@@ -243,8 +243,8 @@ PAGES["index.html"] = ("", "Cairn | A gathering of men",
 # ---------------------------------------------------------------- THE PATH
 topics = "".join(f'<li><span class="n">{i:02d}</span><div><b>{c[0]}</b><span>{c[1]}</span></div></li>' for i, c in enumerate(CONVERSATIONS, 1))
 PAGES["path/index.html"] = ("path/", "The Path | Cairn",
-"Twelve conversations Cairn groups walk through together, and the workbook that goes with them.", "", page_hero(
-"The Path", "Twelve <em>conversations.</em>",
+"Thirteen conversations Cairn groups walk through together, and the workbook that goes with them.", "", page_hero(
+"The Path", "Thirteen <em>conversations.</em>",
 "A loose path we walk together, one conversation at a time. It starts with who you are, goes deeper as the group builds trust, and ends with letting life lead.") + f'''
 <section class="sec c-sand">
   <div class="wrap split">
@@ -352,11 +352,11 @@ PAGES["join/index.html"] = ("join/", "Join | Cairn",
     <div class="main reveal c-price">
       <p>The first Cairn group is small on purpose, and the men in it help shape what Cairn becomes. It's priced that way.</p>
       <ul class="fit-list one">
-        <li>12 weekly gatherings, about 90 minutes each</li>
+        <li>13 weekly gatherings, about 90 minutes each</li>
         <li>6 to 8 men</li>
         <li>The Cairn workbook and weekly pages included</li>
       </ul>
-      <p class="c-price-num"><b>$175</b> <span>for all 12 weeks</span></p>
+      <p class="c-price-num"><b>$175</b> <span>for all 13 weeks</span></p>
       <p class="c-price-note">A couple of seats are pay what you can. If money's the only thing in the way, just tell me. Later groups will cost a bit more.</p>
     </div>
   </div>

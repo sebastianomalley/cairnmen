@@ -92,15 +92,24 @@ READINGS = {
   ]},
 "Letting life lead": {
   "try": ["Notice a coincidence that feels like more than chance. No need to explain it.",
-          "Is there something you'd regret not saying to someone?"],
+          "Maybe say yes to one thing you'd normally talk yourself out of, and see where it goes."],
   "items": [
     ("Synchronicity", "Psychology Today", "Read", "https://www.psychologytoday.com/us/basics/synchronicity", "Jung's meaningful coincidences, with the believers and the skeptics both heard out."),
     ("Do Coincidences Mean Anything?", "TheCollector", "Read", "https://www.thecollector.com/do-coincidences-mean-anything-carl-jung/", "A deeper look at where the idea came from."),
     ("The Existence and Journey of the Soul", "Daaji, Heartfulness", "Read", "https://www.daaji.org/existence-and-journey-of-soul-in-human-body", "Where the soul comes from and how it travels, from the Heartfulness guide."),
     ("Spiritual Beings Having a Human Experience", "Scott Alpert", "Read", "", "A therapist on spirit, for believers and skeptics alike."),
-    ("Flight From Death: The Quest for Immortality", "Narrated by Gabriel Byrne", "Watch", "https://www.justwatch.com/us/movie/flight-from-death-the-quest-for-immortality", "A 1.5 hour documentary on how fear of death shapes us. Some violent scenes. Free on Tubi at times, otherwise about $3 to rent."),
-    ("More from my doula training", "Jason", "Watch", "", "A few videos that stayed with me. Coming soon."),
     ("Seven Ways to Find Your Purpose in Life", "Jill Suttie, Greater Good", "Read", "https://greatergood.berkeley.edu/article/item/seven_ways_to_find_your_purpose_in_life", "Practical, research-backed ways in."),
+  ]},
+"What death teaches us": {
+  "try": ["If it feels right, write a letter to someone you've lost. Nobody ever has to read it.",
+          "Maybe have one honest conversation about what you'd want at the end, with someone who'd need to know."],
+  "items": [
+    ("What Really Matters at the End of Life", "BJ Miller, TED", "Watch", "https://www.ted.com/talks/bj_miller_what_really_matters_at_the_end_of_life", "A hospice doctor who nearly died young, on comfort, dignity and what we actually want. About 19 minutes."),
+    ("Being Mortal", "Atul Gawande, FRONTLINE", "Watch", "https://www.pbs.org/video/frontline-being-mortal/", "A surgeon on why even doctors struggle to talk about dying. Free on PBS, under an hour."),
+    ("Flight From Death: The Quest for Immortality", "Narrated by Gabriel Byrne", "Watch", "https://www.justwatch.com/us/movie/flight-from-death-the-quest-for-immortality", "A 1.5 hour documentary on how fear of death shapes us. Some violent scenes. Free on Tubi at times, otherwise about $3 to rent."),
+    ("The Conversation Project", "Institute for Healthcare Improvement", "Read", "https://theconversationproject.org/", "Free guides for talking with the people you love about what you'd want. A good place to start."),
+    ("What is Death Cafe?", "Death Cafe", "Read", "https://deathcafe.com/what/", "Strangers sharing tea, cake and talk about death. There may be one near you."),
+    ("More from my doula training", "Jason", "Watch", "", "A few videos that stayed with me. Coming soon."),
   ]},
 }
 
@@ -117,5 +126,6 @@ BOOKS = {
   'Integrity, consistency and trust': ['Dare to Lead'],
   'Love, conflict and growth': ['Fight Right', 'Mating in Captivity'],
   'Breathing underwater': ['When Things Fall Apart', 'Meeting the Shadow', 'The Book of Awakening'],
-  'Letting life lead': ['The Universe Has Your Back', 'The Five Invitations', "Man's Search for Meaning"],
+  'Letting life lead': ['The Universe Has Your Back', "Man's Search for Meaning"],
+  'What death teaches us': ['Swallowed by a Snake', 'Final Gifts', 'The Five Invitations'],
 }

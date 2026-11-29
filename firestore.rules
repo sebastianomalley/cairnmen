@@ -44,7 +44,7 @@ service cloud.firestore {
       allow write: if isAdmin()
         && request.resource.data.keys().hasOnly(['openThrough', 'updatedAt'])
         && request.resource.data.openThrough is int
-        && request.resource.data.openThrough >= 0 && request.resource.data.openThrough <= 12;
+        && request.resource.data.openThrough >= 0 && request.resource.data.openThrough <= 20;
     }
 
     // ---------- Profiles
