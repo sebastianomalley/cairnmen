@@ -11,48 +11,92 @@ def checks(items):
 
 from conversations import CONVERSATIONS
 
+from conversations import WORKBOOK
+
 P = []
 P.append('''<section class="cover">
-  <img class="stones" src="cairn-men-mark-stone.svg" alt="">
-  <img class="logo" src="cairn-men-logo-cream.svg" alt="Cairn, a gathering of men">
-  <div class="ctitle">The Cairn Workbook</div>
-  <div class="csub">A companion for the road</div>
+  <div class="glow"></div>
+  <img class="mark" src="cairn-men-mark-cream.svg" alt="">
+  <div class="cname">CAIRN</div>
+  <div class="crule"></div>
+  <div class="csub">Twelve conversations for a small group of men</div>
+  <div class="ced">Founding group workbook</div>
   <div class="cfoot">CAIRNMEN.COM</div>
 </section>''')
 P.append('''<section class="page">
   <div class="eyebrow">Welcome</div>
   <h1>Glad you're <em>here.</em></h1>
-  <p class="lead">This is yours. Write in it, scribble in it, skip pages. However you want to use it.</p>
+  <p class="lead">This is yours. Write in it before we meet, during the conversation, or a few days later. Use whatever helps you pay attention to what comes up.</p>
   <p>Showing up already took something. A lot of us were never taught how to talk about what's going on inside, or we learned it wasn't safe to. I know I did. So go slow. You can't do this work slow enough.</p>
-  <p>Each week has a few things we might talk about, a few things to try on, and some space to write. Keep what fits and leave what doesn't. Some weeks you'll fill pages. Some weeks you'll just show up. Both count.</p>
-  <p>A few things we carry every week. Lay a brick and celebrate it, no matter how small. Stay curious. Speak from your own experience. Hold space for each other, and for yourself. Let it be uncomfortable sometimes. That's usually where the growth is.</p>
+  <p>Each week gets two pages. The left one is for the night itself, with one question to start us off and room for notes. The right one is for after, once it's had time to settle, with one thing to try if you want it. Some weeks you'll fill the page. Some weeks you'll just show up. Both count.</p>
+  <p>A few things we carry every week. Check in and lay a stone, whatever small step you took. Stay curious. Speak from your own experience. Pass whenever you want. Hold space for each other, and for yourself.</p>
   <p>Nobody reads this but you, unless you choose to share it.</p>
   <p class="sign">With love,<br>Jason</p>
   <div class="rule"></div>
   <div class="eyebrow">Your name</div>
   <input class="nameline" type="text" name="name">
 </section>''')
-P.append('<section class="page"><div class="eyebrow">Before we start</div><h1>Where I&rsquo;m <em>starting.</em></h1><p class="lead">Come back to this page at the end and see what&rsquo;s changed.</p>'
+def tli(href, n, t, cls=""):
+    return f'<li class="{cls}"><a href="#{href}"><span class="tn">{n}</span><span class="tt">{t}</span></a></li>'
+toc = tli("start", "&middot;", "Where I&rsquo;m starting")
+for i, c in enumerate(CONVERSATIONS, 1):
+    toc += tli(f"w{i}", f"{i:02d}", c[0])
+    if i == 6:
+        toc += tli("overlook", "&middot;", "The overlook", "tov")
+toc += tli("lookback", "&middot;", "What I&rsquo;m carrying forward") + tli("tools", "&middot;", "Tools for the road") + tli("dump", "&middot;", "Brain dump")
+P.append(f'<section class="page"><div class="eyebrow">Inside</div><h1>The <em>path.</em></h1><ol class="toc">{toc}</ol></section>')
+P.append('<section class="page"><div class="eyebrow">Every week</div><h1>How a night <em>goes.</em></h1>'
+  '<p class="lead">About 90 minutes. We start by checking in, spend most of the night on one conversation, and close by saying what we&rsquo;re taking with us.</p>'
+  '<ul class="themes rhythm">'
+  '<li><b>Check in, about 20 minutes.</b> How are you coming in tonight? If you took a small step since last time, that&rsquo;s a stone on the pile. Big or small, it counts.</li>'
+  '<li><b>The conversation, about 50 minutes.</b> One question to start us off. We follow wherever the men take it.</li>'
+  '<li><b>Close, about 20 minutes.</b> What you&rsquo;re taking with you, and anything you want to try this week.</li>'
+  '</ul>'
+  '<h2 style="margin-top:22pt">What we <em>carry.</em></h2>'
+  '<ul class="themes rhythm">'
+  '<li><b>Pass anytime.</b> Listening counts as showing up.</li>'
+  '<li><b>Speak from your own experience.</b> Just where you&rsquo;re at.</li>'
+  '<li><b>Ask before advice.</b> Most of the time a man just wants to be heard.</li>'
+  '<li><b>Stay curious.</b> None of us has it all figured out.</li>'
+  '<li><b>Let it be uncomfortable.</b> New muscles feel awkward at first.</li>'
+  '<li><b>What&rsquo;s shared here stays here.</b></li>'
+  '</ul></section>')
+P.append('<section class="page" id="start"><div class="eyebrow">Before we start</div><h1>Where I&rsquo;m <em>starting.</em></h1><p class="lead">Come back to this page at the end and see what&rsquo;s changed.</p>'
   + area("How I'm doing right now, honestly...", 1.6)
   + area("What brought me here...", 1.6)
   + area("What I'm hoping for, if anything...", 1.6) + '</section>')
-for i,(title, opener, themes, further, qs) in enumerate(CONVERSATIONS, 1):
-    tone = "dark" if i % 2 else "light"
-    P.append(f'''<section class="page">
-  <div class="band {tone}"><div class="bnum">{i:02d}</div><div class="btitle">{title}</div></div>
-  <p class="opener">{opener}</p>
-  <div class="two">
-    <div><div class="mini">What we might talk about</div><ul class="themes">{"".join(f"<li>{t}</li>" for t in themes)}</ul></div>
-    <div><div class="mini">If you want to go further</div><div class="mini-note">Pick one, some, or none.</div>{checks(further)}</div>
-  </div>
-  {area("Notes", 3.3)}
-</section>''')
-    P.append('<section class="page"><div class="eyebrow">' + f'{i:02d} &middot; {title}' + '</div><h2>Reflections</h2>'
-      + "".join(area(q, 1.45) for q in qs)
-      + area("A brick I laid this week...", 1.0) + '</section>')
+for i, (title, opener, themes, further, qs) in enumerate(CONVERSATIONS, 1):
+    bridge, follow, reflect, tryit = WORKBOOK[title]
+    P.append(f'<section class="page" id="w{i}"><div class="band"><div class="bnum">WEEK {i:02d}</div><div class="btitle">{title}</div></div>'
+      f'<p class="bridge">{bridge}</p><p class="opener">{opener}</p>'
+      f'<div class="follow"><span class="mini">Follow-up</span><br>{follow}</div>'
+      + area("Notes from tonight", 4.0) + '</section>')
+    P.append(f'<section class="page"><div class="eyebrow">{i:02d} &middot; {title} &middot; After we meet</div>'
+      + area(reflect, 4.6).replace('<div class="q">', '<div class="q big">')
+      + '<div class="tryit"><div class="mini">If you want to try something</div>' + checks([tryit]) + '</div>'
+      + area("A stone I laid this week...", 1.0) + '</section>')
+    if i == 6:
+        P.append('<section class="page" id="overlook"><div class="eyebrow">Halfway</div><h1>The <em>overlook.</em></h1>'
+          '<p class="lead">Halfway up, we stop and look back. Not at the topics, at the group, and at how you&rsquo;re showing up in it.</p>'
+          + area("What's helped me feel at home here so far...", 1.6)
+          + area("What would make it easier to speak, or to listen, in the second half...", 1.6)
+          + area("How I want to show up for these men on the way up...", 1.6) + '</section>')
+        P.append('<section class="page"><div class="eyebrow">Halfway &middot; The overlook</div><h2>Looking back <em>down the trail.</em></h2>'
+          + area("A moment from these six weeks that stayed with me...", 2.4)
+          + area("Notes", 3.6) + '</section>')
+P.append('<section class="page" id="lookback"><div class="eyebrow">Looking back</div><h1>What I&rsquo;m <em>carrying forward.</em></h1><p class="lead">Read your first pages again, and flip back through your notes, before you write.</p>'
+  + area("What's different from when I started...", 1.3)
+  + area("What I want to make more room for...", 1.3)
+  + area("What that would look like in an ordinary week...", 1.3)
+  + area("What I'd tell a man thinking about joining...", 1.0) + '</section>')
+rows = "".join(f'<tr><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td></tr>' for _ in range(10))
+P.append(f'<section class="page"><div class="eyebrow">Stay in touch</div><h1>The men <em>I walked with.</em></h1>'
+  f'<table><thead><tr><th style="width:45%">Name</th><th>Phone or email</th></tr></thead><tbody>{rows}</tbody></table>'
+  + area("Notes", 2.0) + '</section>')
+P.append('<section class="page finale"><img src="cairn-men-mark-stone.svg" alt=""><p>Take what mattered to you here and make a little more room for it in your life.</p><p class="sign">With love,<br>Jason</p></section>')
 
-# ---------- Tools at the back (after week 12 so week page numbers don't shift)
-P.append('<section class="page"><div class="eyebrow">Tools for the road</div><h1>A few things <em>to reach for.</em></h1>'
+# ---------- Tools at the back
+P.append('<section class="page" id="tools"><div class="eyebrow">Tools for the road</div><h1>A few things <em>to reach for.</em></h1>'
   '<p class="lead">These pages aren\'t tied to one week. Come back to them whenever something comes up.</p>'
   '<ul class="themes">'
   '<li><b>Where it started.</b> What the house you grew up in taught you about saying no.</li>'
@@ -109,16 +153,8 @@ P.append('<section class="page"><div class="eyebrow">Tools &middot; Feelings and
   + "".join(f'<p><b>{k}.</b> {v}</p>' for k, v in NEEDS)
   + '<p class="mini-note">Needs list &copy; 2005 by Center for Nonviolent Communication. Website: www.cnvc.org. Email: cnvc@cnvc.org. Phone: +1.505-244-4041. Their full feelings and needs inventory is free at cnvc.org.</p>'
   + '</section>')
-P.append('<section class="page"><div class="eyebrow">Looking back</div><h1>Where I <em>am now.</em></h1><p class="lead">Read your first pages again before you write.</p>'
-  + area("What's different from when I started...", 1.6)
-  + area("What I want to remember...", 1.6)
-  + area("What I'd tell a man thinking about joining...", 1.6) + '</section>')
-rows = "".join(f'<tr><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td></tr>' for _ in range(10))
-P.append(f'''<section class="page"><div class="eyebrow">Stay in touch</div><h1>The men <em>I walked with.</em></h1>
-  <table><thead><tr><th style="width:45%">Name</th><th>Phone or email</th></tr></thead><tbody>{rows}</tbody></table>
-  {area("Notes", 2.0)}</section>''')
 # ---------- Brain dump pages at the very end
-P.append('<section class="page"><div class="eyebrow">Brain dump</div><h1>Get it all <em>out.</em></h1>'
+P.append('<section class="page" id="dump"><div class="eyebrow">Brain dump</div><h1>Get it all <em>out.</em></h1>'
   '<p class="lead">This one comes from a book called <i>The Artist&rsquo;s Way</i> by Julia Cameron. You don&rsquo;t need to read it. Some of you might already know it.</p>'
   '<p>One of the big things I took from it was what she calls morning pages. The way I use it, you just write down everything that&rsquo;s on your mind, unedited. It doesn&rsquo;t have to make sense or line up. No perfect sentences, no worrying about spelling or punctuation. Whatever thought comes, dump it on the page. Keep going until you feel like you&rsquo;ve got nothing left.</p>'
   '<p>I get the most out of it first thing in the morning. I&rsquo;ll be honest, I don&rsquo;t do it as often as I know I should. But every time I do, I feel lighter.</p>'
@@ -129,49 +165,69 @@ for i in range(5):
     end = '<p class="end" style="margin-top:8pt">Cairn &middot; A gathering of men &middot; cairnmen.com</p>' if i == 4 else ''
     P.append(f'<section class="page"><div class="eyebrow">Brain dump</div>' + area("Date:", 0.3).replace('style="height:0.3in"', 'style="height:0.3in;width:40%"') + f'<textarea name="{fid()}" class="dump"' + (' style="height:521.2pt"' if i == 4 else '') + f'></textarea>{end}</section>')
 
+P.append('<section class="backcover"><div class="glow"></div><img class="bmark" src="cairn-men-mark-cream.svg" alt=""><p class="bline">A conversation can stay with you for a while. If something from these twelve weeks comes back to you, open to that page and see what you notice now.</p><div class="cfoot">CAIRN &middot; A GATHERING OF MEN &middot; CAIRNMEN.COM</div></section>')
 
 CSS = '''
 .dump { width: 100%; padding: 0; box-sizing: border-box; height: 547.2pt; margin-top: 4pt; background: #F7F3EC repeating-linear-gradient(transparent, transparent 25pt, #DDD5C6 25pt, #DDD5C6 26pt); border: .6pt solid #C8C0AE; border-radius: 4pt; }
-@font-face { font-family: "Cinzel"; src: url("/home/claude/brand/fonts/Cinzel-500.ttf"); }
-@page { size: Letter; margin: 0.65in 0.7in 0.7in; @bottom-center { content: counter(page); font-family: "DM Sans"; font-size: 7.5pt; color: #8E9A78; letter-spacing: .15em; } }
+@page { size: Letter; margin: 0.65in 0.75in 0.7in 0.85in; @bottom-center { content: counter(page); font-family: "DM Sans"; font-size: 7.5pt; color: #9A8F80; letter-spacing: .15em; } }
 @page :first { margin: 0; @bottom-center { content: none; } }
-body { font-family: "DM Sans"; color: #23261F; font-size: 10.5pt; line-height: 1.55; margin: 0; }
+@page bare { margin: 0; @bottom-center { content: none; } }
+body { font-family: "DM Sans"; color: #23272B; font-size: 10.5pt; line-height: 1.55; margin: 0; }
 .page { page-break-before: always; }
-.cover { height: 11in; background: linear-gradient(160deg, #23261F, #343A2E 70%, #4A5340); color: #EFE8DA; position: relative; overflow: hidden; text-align: center; }
-.cover .stones { position: absolute; width: 6.2in; right: -1.4in; bottom: -0.6in; opacity: .08; }
-.cover .logo { width: 2.6in; margin-top: 2.5in; }
-.ctitle { font-family: "Crimson Text"; font-size: 40pt; margin-top: .55in; }
-.csub { font-family: "Crimson Text"; font-style: italic; font-size: 17pt; color: #D9CBB4; margin-top: 4pt; }
-.cfoot { position: absolute; bottom: .6in; left: 0; right: 0; font-size: 7.5pt; letter-spacing: .3em; color: #8E9A78; }
-.eyebrow, .mini { font-size: 7.5pt; letter-spacing: .26em; text-transform: uppercase; color: #5E6B4C; font-weight: 600; }
+.cover, .backcover { page: bare; height: 11in; background: linear-gradient(165deg, #1A1E21, #23292E 60%, #2C343A); color: #EFE8DA; position: relative; overflow: hidden; text-align: center; }
+.backcover { page-break-before: always; }
+.glow { position: absolute; left: 50%; top: 3.1in; width: 5in; height: 5in; margin-left: -2.5in; margin-top: -2.5in; border-radius: 50%; background: radial-gradient(circle, rgba(200,150,105,.40) 0%, rgba(200,150,105,.14) 38%, rgba(200,150,105,0) 68%); }
+.backcover .glow { top: 4.2in; }
+.cover .mark { position: relative; width: 2.1in; margin-top: 2.05in; }
+.cname { position: relative; font-family: "Crimson Text"; font-size: 54pt; letter-spacing: .32em; margin: .35in 0 0 .32em; }
+.crule { width: .6in; height: 1.5pt; background: #B0713E; margin: 16pt auto 18pt; }
+.csub { font-family: "Crimson Text"; font-style: italic; font-size: 17pt; color: #E4D9C6; }
+.ced { font-size: 8pt; letter-spacing: .3em; text-transform: uppercase; color: #C98A55; margin-top: 12pt; }
+.cfoot { position: absolute; bottom: .6in; left: 0; right: 0; font-size: 7.5pt; letter-spacing: .3em; color: #8A8F93; }
+.bmark { position: relative; width: 1.1in; margin-top: 3.6in; opacity: .9; }
+.bline { position: relative; font-family: "Crimson Text"; font-style: italic; font-size: 17pt; line-height: 1.45; color: #E4D9C6; max-width: 4.6in; margin: 30pt auto 0; }
+.eyebrow, .mini { font-size: 7.5pt; letter-spacing: .26em; text-transform: uppercase; color: #B0713E; font-weight: 600; }
 h1 { font-family: "Crimson Text"; font-weight: 400; font-size: 34pt; line-height: 1.05; margin: 6pt 0 10pt; }
-h1 em, h2 em { color: #7A6A55; }
+h1 em, h2 em { color: #B0713E; }
 h2 { font-family: "Crimson Text"; font-weight: 400; font-size: 26pt; margin: 4pt 0 12pt; }
-.lead, .opener { font-family: "Crimson Text"; font-size: 15pt; line-height: 1.35; color: #3A4032; }
-.opener { font-style: italic; margin: 14pt 0 12pt; font-size: 17pt; }
-.sign { font-family: "Crimson Text"; font-style: italic; font-size: 16pt; color: #5E6B4C; }
+.lead { font-family: "Crimson Text"; font-size: 15pt; line-height: 1.35; color: #3A4046; }
+.sign { font-family: "Crimson Text"; font-style: italic; font-size: 16pt; color: #8A5A30; }
 .rule { height: .6pt; background: #C8C0AE; margin: 26pt 0 14pt; }
-.nameline { width: 100%; border: 0; border-bottom: .6pt solid #8E9A78; height: 22pt; font-size: 12pt; background: transparent; }
-.band { border-radius: 4pt; padding: 26pt 24pt; }
-.band.dark { background: linear-gradient(125deg, #23261F, #3A4032); color: #EFE8DA; }
-.band.light { background: linear-gradient(125deg, #DDE2CF, #E9DCCB); color: #23261F; }
-.bnum { font-size: 8pt; letter-spacing: .3em; color: #8E9A78; }
-.btitle { font-family: "Crimson Text"; font-size: 36pt; line-height: 1.05; margin-top: 6pt; }
-.two { display: flex; gap: 22pt; margin-bottom: 10pt; }
-.two > div { flex: 1; }
+.nameline { width: 100%; border: 0; border-bottom: .6pt solid #B0713E; height: 22pt; font-size: 12pt; background: transparent; }
+.toc { list-style: none; padding: 0; margin: 18pt 0 0; }
+.toc li { border-bottom: .5pt solid #DAD5CB; }
+.toc a { display: block; padding: 4.5pt 0; color: #23272B; text-decoration: none; font-family: "Crimson Text"; font-size: 13.5pt; }
+.toc .tn { display: inline-block; width: 30pt; font-family: "DM Sans"; font-size: 8pt; letter-spacing: .15em; color: #B0713E; padding-top: 4pt; }
+.toc .tt { }
+.toc a::after { content: target-counter(attr(href), page); float: right; font-family: "DM Sans"; font-size: 9pt; color: #8A8F93; padding-top: 3pt; }
+.toc li.tov a { font-style: italic; color: #8A5A30; }
+.band { background: linear-gradient(125deg, #1E2327, #2C343A); color: #EFE8DA; border-radius: 4pt; padding: 24pt 24pt 22pt; border-top: 2.5pt solid #B0713E; }
+.bnum { font-size: 8pt; letter-spacing: .3em; color: #C98A55; }
+.btitle { font-family: "Crimson Text"; font-size: 34pt; line-height: 1.05; margin-top: 6pt; }
+.bridge { font-size: 9.5pt; color: #6B7277; margin: 12pt 0 0; font-style: italic; }
+.opener { font-family: "Crimson Text"; font-size: 21pt; line-height: 1.3; color: #23272B; margin: 14pt 0 14pt; }
+.follow { font-family: "Crimson Text"; font-size: 13pt; line-height: 1.4; color: #3A4046; padding: 8pt 0 8pt 12pt; border-left: 1.5pt solid #B0713E; margin-bottom: 6pt; }
+.follow .mini { font-family: "DM Sans"; font-size: 7pt; }
+.q.big label { font-size: 17pt; font-weight: 400; line-height: 1.3; margin-bottom: 8pt; }
+.tryit { margin: 14pt 0 6pt; padding: 10pt 12pt; background: #F3EFE8; border-radius: 4pt; }
+.mini-note { font-size: 8.5pt; color: #7A6A55; margin: 2pt 0 4pt; font-style: italic; }
+.checks .ck { display: flex; gap: 7pt; align-items: flex-start; margin: 5pt 0 0; }
+.checks input { width: 10pt; height: 10pt; margin-top: 2pt; }
 .themes { margin: 6pt 0 0; padding-left: 14pt; }
 .themes li { margin-bottom: 4pt; }
-.mini-note { font-size: 8.5pt; color: #7A6A55; margin: 2pt 0 4pt; font-style: italic; }
-.checks .ck { display: flex; gap: 7pt; align-items: flex-start; margin: 5pt 0; }
-.checks input { width: 10pt; height: 10pt; margin-top: 2pt; }
+.rhythm li { margin-bottom: 9pt; line-height: 1.5; }
 .q { margin: 10pt 0; }
 .q label { display: block; font-family: "Crimson Text"; font-size: 13.5pt; font-weight: 600; margin-bottom: 4pt; }
-textarea { width: 100%; border: .6pt solid #C8C0AE; background: #F7F3EC; border-radius: 4pt; font-family: "DM Sans"; font-size: 10pt; padding: 5pt; }
+textarea { width: 100%; border: .6pt solid #D3CBBD; background: #F7F3EC; border-radius: 4pt; font-family: "DM Sans"; font-size: 10pt; padding: 5pt; }
 table { width: 100%; border-collapse: collapse; margin: 10pt 0; }
-th { text-align: left; font-size: 7.5pt; letter-spacing: .2em; text-transform: uppercase; color: #5E6B4C; padding: 4pt 0; border-bottom: .8pt solid #8E9A78; }
+th { text-align: left; font-size: 7.5pt; letter-spacing: .2em; text-transform: uppercase; color: #B0713E; padding: 4pt 0; border-bottom: .8pt solid #B0713E; }
 td { border-bottom: .5pt solid #D8D0C0; height: 22pt; }
 td input { width: 96%; border: 0; height: 18pt; background: transparent; }
-.end { text-align: center; font-size: 7.5pt; letter-spacing: .25em; color: #8E9A78; margin-top: 24pt; text-transform: uppercase; }
+.finale { text-align: center; padding-top: 2.6in; }
+.finale img { width: .9in; opacity: .7; }
+.finale p { font-family: "Crimson Text"; font-size: 22pt; line-height: 1.35; max-width: 4.8in; margin: 22pt auto 0; color: #23272B; }
+.finale .sign { font-size: 16pt; margin-top: 26pt; color: #8A5A30; }
+.end { text-align: center; font-size: 7.5pt; letter-spacing: .25em; color: #9A8F80; margin-top: 24pt; text-transform: uppercase; }
 '''
 html = f'<html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{"".join(P)}</body></html>'
 import os

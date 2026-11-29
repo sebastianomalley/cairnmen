@@ -400,6 +400,7 @@ body.cairn > main { background: #ECE9E3; }
   .c-biglogo .w1 { animation: c-rise 1.1s cubic-bezier(.22,.61,.36,1) 2.2s both; }
   .c-biglogo .w2 { animation: c-rise 1.1s cubic-bezier(.22,.61,.36,1) 2.6s both; }
   .c-land-lede { animation: c-rise 1.1s cubic-bezier(.22,.61,.36,1) 3s both; }
+  .c-land-sub { animation: c-rise 1.1s cubic-bezier(.22,.61,.36,1) 3.2s both; }
   .c-land-btns { animation: c-rise 1.1s cubic-bezier(.22,.61,.36,1) 3.4s both; }
   .c-land-down { animation: c-fade 1s ease 3.8s both, c-bob 2.6s ease-in-out 4.8s infinite; }
 }
@@ -912,3 +913,5 @@ body.cm-body { overflow-x: clip; } .cm-wrap { overflow: clip !important; } .cm-c
 .c-overlook-band .eyebrow { color: #D9A27A; justify-content: center; }
 .c-overlook-band p { max-width: 560px; margin: 0 auto 12px; color: #D8D2C7; }
 .c-overlook-q { font-family: var(--serif); font-style: italic; font-size: 1.2rem; color: #EFE8DA !important; margin-top: 18px !important; }
+.c-land-sub { margin: 10px auto 0; max-width: 520px; font-size: .95rem; letter-spacing: .04em; color: rgba(239,232,218,.72); }
+.c-rhythm { max-width: 640px; margin: -6px 0 28px; color: rgba(239,232,218,.8); font-size: 1.02rem; line-height: 1.6; }

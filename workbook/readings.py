@@ -5,13 +5,17 @@
 BS = "https://bookshop.org/a/132116/"
 
 READINGS = {
+"How we show up": {
+  "try": ["Learn the name of someone you see all the time, the barista, the guy at the gym, and use it next time.",
+          "If you want, write a few lines on what you hope is different twelve weeks from now."],
+  "items": [("It's Not About the Nail", "Jason Headley", "Watch", "https://www.youtube.com/watch?v=-4EDhdAHrOg", "Two minutes. Funny, and a little too familiar."),
+  ]},
 "Stepping into yourself": {
   "try": ["If you want, write a few lines on who you are when nobody needs anything from you.",
           "Maybe try a brain dump. Everything on your mind, unedited, until there's nothing left. There are pages at the back of your workbook."],
   "items": [
     ("How Much Self-Knowledge Is Too Much?", "Sharon Begley, Mindful", "Read", "https://www.mindful.org/how-much-self-knowledge-is-too-much/", "Knowing yourself can free you, and it can sting. Worth both."),
     ("What Is Self-Knowledge?", "PositivePsychology.com", "Read", "https://positivepsychology.com/self-knowledge/", "Where self-knowledge comes from, and why it's the first step to change."),
-    ("It's Not About the Nail", "Jason Headley", "Watch", "https://www.youtube.com/watch?v=-4EDhdAHrOg", "Two minutes. Funny, and a little too familiar."),
   ]},
 "Where I come from": {
   "try": ["You could sketch a simple family map. You, your parents, their parents. See what got handed down.",
@@ -42,7 +46,7 @@ READINGS = {
     ("Physical, Mental, Emotional, and Spiritual Health Are One", "Murray Blehart", "Read", "", "Health is more than the body, and none of it needs religion."),
     ("The History of Fitness", "Lance Dalleck and Len Kravitz, University of New Mexico", "Read", "https://www.unm.edu/~lkravitz/Article%20folder/history.html", "From hunter-gatherers to the modern gym. How far we've drifted from moving every day."),
   ]},
-"Friendship and who can make the climb": {
+"Who's on the trail with you": {
   "try": ["You could take inventory of your people. Who do you want more with, who less, and who's just right?",
           "Reach out to someone you've lost touch with. A text is enough."],
   "items": [
@@ -50,25 +54,20 @@ READINGS = {
     ("Experiencing Brotherhood", "Wyn Mitton", "Read", "", "Brotherhood as something we already share."),
     ("Brotherhood and the Individual", "Mark Davidson", "Read", "", "Why brotherhood starts inside each of us."),
   ]},
-"Anger and ego": {
+"What anger tells us": {
   "try": ["When anger comes up, get curious about what's underneath it.",
           "See if you notice a moment you needed to be right more than you needed to understand."],
   "items": [
     ("Why We Get Mad, and Why It's Healthy", "Ryan Martin, TEDx", "Watch", "https://www.ted.com/talks/ryan_martin_why_we_get_mad_and_why_it_s_healthy", "An anger researcher on why we need it."),
     ("Why Do We Need Anger?", "Ryan Martin, NPR TED Radio Hour", "Listen", "https://www.npr.org/2019/10/18/769450162/ryan-martin-why-do-we-need-anger", "The same idea if you'd rather listen."),
   ]},
-"Courage and taking a stand": {
+"Courage and integrity": {
   "try": ["If you want to explore it, the What I'm available for page at the back of your workbook is there for one relationship.",
           "Think about a conversation you've been waiting for the right time to have. What would it look like to come with curiosity instead of a sword?"],
   "items": [
     ("How to Find Your Power and Avoid Abusing It", "Dacher Keltner, Greater Good", "Read", "https://greatergood.berkeley.edu/article/item/how_to_find_your_power_avoid_abusing_it", "Real power is given to us by others, and it can be lost."),
     ("Living BIG, Part 1", "Brené Brown and Ashley Brown Ruiz, Unlocking Us", "Listen", "https://brenebrown.com/podcast/living-big-part-1-of-2/", "Boundaries, integrity and generosity. What has to be in place for me to stay true to myself and still assume the best about you?"),
     ("Why the Secret to Gaining Power Is Different Today", "PBS NewsHour", "Read", "https://www.pbs.org/newshour/making-sense/why-the-secret-to-gaining-power-is-different-today/", "Real strength brings people with you instead of pushing them."),
-  ]},
-"Integrity, consistency and trust": {
-  "try": ["Make one small promise to yourself and see how it goes.",
-          "Notice where your words and actions line up, and where they don't yet."],
-  "items": [
     ("The Anatomy of Trust", "Brené Brown, SuperSoul Sessions", "Watch", "https://brenebrown.com/videos/anatomy-trust-video/", "About 22 minutes. Trust gets built in small moments, and she breaks it into seven parts you can actually work on."),
     ("The Anatomy of Trust (podcast)", "Brené Brown, Unlocking Us", "Listen", "https://brenebrown.com/podcast/the-anatomy-of-trust/", "The same talk if you'd rather listen."),
   ]},
@@ -97,7 +96,8 @@ READINGS = {
   ]},
 "What death teaches us": {
   "try": ["If it feels right, write a letter to someone you've lost. Nobody ever has to read it.",
-          "Maybe have one honest conversation about what you'd want at the end, with someone who'd need to know."],
+          "Maybe have one honest conversation about what you'd want at the end, with someone who'd need to know.",
+          "Before our last night, flip back through your workbook. What do you want to make more room for?"],
   "items": [
     ("What Really Matters at the End of Life", "BJ Miller, TED", "Watch", "https://www.ted.com/talks/bj_miller_what_really_matters_at_the_end_of_life", "A hospice doctor who nearly died young, on comfort, dignity and what we actually want. About 19 minutes."),
     ("Being Mortal", "Atul Gawande, FRONTLINE", "Watch", "https://www.pbs.org/video/frontline-being-mortal/", "A surgeon on why even doctors struggle to talk about dying. Free on PBS, under an hour."),
@@ -110,15 +110,15 @@ READINGS = {
 
 # Books shown at the bottom of each week (titles must match books.py)
 BOOKS = {
-  'Stepping into yourself': ['Let Your Life Speak', 'Inner Work'],
-  'Where I come from': ['Iron John', 'How to Do the Work'],
-  'Seen, heard and valued': ["I Don't Want to Talk About It", 'Of Boys and Men'],
+  'How we show up': ["I Don't Want to Talk About It"],
   'Play, awe and adventure': ['The Backyard Adventurer', 'Finding Ultra'],
+  'Where I come from': ['Iron John', 'How to Do the Work'],
+  'Stepping into yourself': ['Let Your Life Speak', 'Inner Work'],
+  'Seen, heard and valued': ['Of Boys and Men'],
+  "Who's on the trail with you": ['Platonic', 'The Let Them Theory'],
   'Body and breath': ['Breath', 'Think Like a Monk', 'Meditation for Beginners'],
-  'Friendship and who can make the climb': ['Platonic', 'The Let Them Theory'],
-  'Anger and ego': ['Dealing with Feeling', 'No Bad Parts'],
-  'Courage and taking a stand': ['Daring Greatly', 'King, Warrior, Magician, Lover'],
-  'Integrity, consistency and trust': ['Dare to Lead'],
+  'What anger tells us': ['Dealing with Feeling', 'No Bad Parts'],
+  'Courage and integrity': ['Daring Greatly', 'Dare to Lead', 'King, Warrior, Magician, Lover'],
   'Love, conflict and growth': ['Fight Right', 'Mating in Captivity'],
   'Letting go': ['When Things Fall Apart', 'The Book of Awakening', 'The Universe Has Your Back', "Man's Search for Meaning"],
   'What death teaches us': ['Swallowed by a Snake', 'Final Gifts', 'The Five Invitations'],

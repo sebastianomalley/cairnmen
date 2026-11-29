@@ -187,6 +187,7 @@ PAGES["index.html"] = ("", "Cairn | A gathering of men",
   <div class="c-land-inner">
     <div class="c-biglogo-wrap">{LOGO_BIG}</div>
     <p class="c-land-lede">A place to show up as you are, be heard, and sit alongside other men doing the same.</p>
+    <p class="c-land-sub">Six to eight men. Once a week for twelve weeks. Share, listen, or pass.</p>
     <div class="btn-row c-land-btns">
       <a class="btn btn-stone" href="join/">Get on the list</a>
       <a class="btn btn-line" href="#what">What it is</a>
@@ -199,8 +200,8 @@ PAGES["index.html"] = ("", "Cairn | A gathering of men",
   <div class="wrap split">
     <div class="side"><div class="stick"><p class="eyebrow">What it is</p><h2>A gathering, <em>not a class.</em></h2></div></div>
     <div class="main reveal">
-      <p>Cairn is a small group of like-minded men who meet regularly to talk about the things that matter. No judgment, no pressure, no one trying to fix anyone.</p>
-      <p>There's a loose path we walk together, but nothing is asked of you except showing up. Share where you're at, or just sit and listen. Both are welcome, every time.</p>
+      <p>Cairn is a small men's group for honest conversation. Six to eight of us meet once a week for twelve weeks and talk about the things that matter... friendship, family, anger, loss, and what we want to make more room for. No judgment, no pressure, no one trying to fix anyone.</p>
+      <p>You can share, listen, or pass. Both are welcome, every time. And if you've never been in a men's group before, you're especially welcome here.</p>
     </div>
   </div>
 </section>
@@ -241,8 +242,9 @@ PAGES["index.html"] = ("", "Cairn | A gathering of men",
 ''')
 
 # ---------------------------------------------------------------- THE PATH
-OVERLOOK = "Halfway up, we stop and look back. What's shifted, what's surprised you, and what you want from the climb ahead."
-COMMIT = "We ask every man to commit to all twelve weeks, and to be there on time. The room is built by who's in it, and trust grows when everyone shows up. Life happens, though. If you miss one, that's okay. Let the group know, and come back the next week."
+OVERLOOK = "Halfway up, we stop and look back. At the end of Week 6 we take a few minutes to talk about the group itself... what's helped you feel at home, what would make it easier to speak or listen, and how we want to show up for each other on the way up."
+COMMIT = "We ask every man to make room for all twelve gatherings and to be there on time. That's how trust gets built. Life happens, though. If you have to miss a week, just let me know. We'll be glad to see you when you're back."
+RHYTHM = "About 90 minutes. We start by checking in, spend most of the night on one conversation, and close by saying what we're taking with us."
 OVERLOOK_LI = '<li class="c-overlook"><span class="n"><img src="../img/cairn-men-mark.svg" alt=""></span><div><b>The overlook</b><span>' + OVERLOOK + '</span></div></li>'
 topics = "".join(f'<li><span class="n">{i:02d}</span><div><b>{c[0]}</b><span>{c[1]}</span></div></li>' + (OVERLOOK_LI if i == 6 else "") for i, c in enumerate(CONVERSATIONS, 1))
 PAGES["path/index.html"] = ("path/", "The Path | Cairn",
@@ -260,8 +262,9 @@ PAGES["path/index.html"] = ("path/", "The Path | Cairn",
   <div class="wrap">
     <p class="eyebrow">Every week</p>
     <h2>A few things <em>we try to carry.</em></h2>
+    <p class="c-rhythm">{RHYTHM}</p>
     <div class="steps three reveal">
-      <div class="step"><h3>Lay a brick</h3><p>We open by sharing one brick we laid since last time. Big or small, it counts. Growth is slow, like turning a big ship, so we celebrate every step.</p></div>
+      <div class="step"><h3>Lay a stone</h3><p>We open by checking in. How are you coming in tonight? If there's a small step you took since last time, that's a stone on the pile. Big or small, it counts. Growth is slow, like turning a big ship, so we notice every step.</p></div>
       <div class="step"><h3>Stay curious</h3><p>None of us has it all figured out, and that's kind of the point. There's always more going on than we can see.</p></div>
       <div class="step"><h3>Speak from your own experience</h3><p>Just where you're at, no fixing and no advice unless someone asks. Your own experience is the thing only you can bring.</p></div>
       <div class="step"><h3>Try things on</h3><p>Every practice is something to try, like clothes in a fitting room. Keep what fits. Leave what doesn't.</p></div>
@@ -312,8 +315,8 @@ PAGES["about/index.html"] = ("about/", "About | Cairn",
       <p>That kind of house makes a kid easy to take advantage of. As a teenager I was sexually assaulted, more than once, by people I knew and trusted. A teacher saw I wasn't getting what I needed at home and used that too. When I tried to tell my mom, it didn't land. So I stopped talking about it. I went from straight A's to barely getting by. I fell in with the wrong crowd. I was silent on the outside and screaming on the inside.</p>
       <p>My parents split up my senior year, and my dad moved across the country. I got my act together, finished college, and found my way to New York and then LA, working in film and acting. I'd found something I loved.</p>
       <p>Then, when I was 29, my younger brother Scott died. He was 25. He'd just gotten clean and was crushing it in school. After he died, we found out he'd graduated with honors. Losing him knocked all the light out of me. I left LA, moved back to New York, and went from never smoking to three packs a day. I drank, and leaned on medication to numb the pain. My family didn't talk about it. Everyone grieved alone.</p>
-      <p>Getting out of that took a long time, and it didn't happen all at once. I started laying bricks. Therapy. Stacks of workbooks. Learning how to have conflict without it turning into a war. Eventually a men's group, where for the first time I could just be where I was and other men met me there. And then training as an end-of-life doula, sitting with people at the end and hearing, again and again, that everyone's a work in progress.</p>
-      <p>At some point it was like a switch flipped. I can't tell you exactly when. Maybe one more brick just clicked into place. I stopped compromising who I was. I started speaking up, standing in what I value, and letting people choose whether to meet me there.</p>
+      <p>Getting out of that took a long time, and it didn't happen all at once. I started laying stones. Therapy. Stacks of workbooks. Learning how to have conflict without it turning into a war. Eventually a men's group, where for the first time I could just be where I was and other men met me there. And then training as an end-of-life doula, sitting with people at the end and hearing, again and again, that everyone's a work in progress.</p>
+      <p>At some point it was like a switch flipped. I can't tell you exactly when. Maybe one more stone just settled into place. I stopped compromising who I was. I started speaking up, standing in what I value, and letting people choose whether to meet me there.</p>
       <p>None of what happened to me defines me, and none of what happened to you has to define you. I started Cairn because I know what it's like to carry it alone, and what changed when I didn't have to. I'm not here to lead anyone anywhere. I'm here to open the door, hold the space, and sit alongside you.</p>
       <p class="c-sign">With love,<br>Jason</p>
     </div>
@@ -348,7 +351,7 @@ PAGES["about/index.html"] = ("about/", "About | Cairn",
 PAGES["join/index.html"] = ("join/", "Join | Cairn",
 "The first Cairn group is forming now. Leave your details and Jason will reach out.", "", page_hero(
 "The first gathering", "Get on <em>the list.</em>",
-"The first Cairn group is forming now. Leave your details and I'll reach out with dates and next steps. No pressure.") + f'''
+"The first Cairn group is forming now. Filling out the form isn't a commitment. It just starts a conversation.") + f'''
 <section class="sec c-steel" id="founding">
   <div class="wrap split">
     <div class="side"><div class="stick"><p class="eyebrow">The first group</p><h2>The founding <em>group</em></h2></div></div>
@@ -365,9 +368,20 @@ PAGES["join/index.html"] = ("join/", "Join | Cairn",
     </div>
   </div>
 </section>
+<section class="sec c-slate" id="how">
+  <div class="wrap">
+    <p class="eyebrow">How it works</p>
+    <h2>From hello <em>to your first night.</em></h2>
+    <div class="steps three reveal">
+      <div class="step"><h3>Say hello</h3><p>Fill out the form below. It just tells me you're interested. Nothing's reserved and nothing's owed.</p></div>
+      <div class="step"><h3>We talk</h3><p>I'll reach out personally. We'll have a short call so you can ask anything, and I'll share the dates, the time and where we meet.</p></div>
+      <div class="step"><h3>Your seat</h3><p>If it feels right, your seat is held once you say yes and pay, any time before the first gathering. Pay what you can is a private conversation, just between us.</p></div>
+    </div>
+  </div>
+</section>
 <section class="sec c-sand" id="join">
   <div class="wrap split">
-    <div class="side"><div class="stick"><p class="eyebrow">What happens next</p><h2>A simple <em>hello.</em></h2><p class="c-side-note">Most of us have plenty of people around and not many we really talk to. If you're ready to go a little deeper, fill out the form and I'll let you know when the next group starts.</p></div></div>
+    <div class="side"><div class="stick"><p class="eyebrow">What happens next</p><h2>A simple <em>hello.</em></h2><p class="c-side-note">Most of us have plenty of people around and not many we really talk to. If you're ready to go a little deeper, say hello and I'll be in touch personally.</p></div></div>
     <form class="main c-form" id="contactForm">
       <input type="hidden" name="access_key" value="{FORM_KEY}">
       <input type="hidden" name="subject" value="New Cairn interest from the website">
@@ -377,7 +391,7 @@ PAGES["join/index.html"] = ("join/", "Join | Cairn",
       <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email"></div>
       <div class="field"><label for="phone">Phone <span>(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
       <div class="field"><label for="msg">What's drawing you here? <span>(optional)</span></label><textarea id="msg" name="message" rows="4"></textarea></div>
-      <button class="btn btn-stone" type="submit">Add me to the list</button>
+      <button class="btn btn-stone" type="submit">Say hello</button>
       <p class="form-status" id="formStatus" role="status"></p>
     </form>
     <template id="thanksTpl"><div class="main c-thanks" role="status" tabindex="-1">
@@ -424,14 +438,14 @@ for i, c in enumerate(CONVERSATIONS, 1):
     <p><a class="btn btn-line" href="../w/{slug(c[0])}/">The full week, with questions</a></p>
   </div>
 </article>''')
-blocks.insert(6, '<aside class="c-overlook-band"><div class="wrap"><p class="eyebrow">Halfway</p><h2>The <em>overlook.</em></h2><p>' + OVERLOOK + '</p><p class="c-overlook-q">Flip back to your first pages. What would you tell the man who wrote them?</p></div></aside>')
+blocks.insert(6, '<aside class="c-overlook-band"><div class="wrap"><p class="eyebrow">Halfway</p><h2>The <em>overlook.</em></h2><p>' + OVERLOOK + '</p><p class="c-overlook-q">What&rsquo;s helped you feel at home in this group? What would make the second half even better?</p></div></aside>')
 chat = f'<a class="btn btn-stone" href="{GROUP_CHAT}" target="_blank" rel="noopener">Join the group chat</a>' if GROUP_CHAT else ''
 group = head("../", "Your group | Cairn", "Weekly topics for Cairn members.") + header("../", None) + page_hero(
 "For Cairn members", "Your <em>group.</em>",
 "A new conversation shows up here each week. These are starting points, not answers. Come at each one from wherever you are, explore what calls to you, and leave the rest.") + f'''
 <section class="sec c-steel" id="how-we-share">
   <div class="wrap split">
-    <div class="side"><div class="stick"><p class="eyebrow">Tips for sharing</p><h2>Try these <em>on.</em></h2><p class="side-note">These aren't rules. They're suggestions, and some of them are muscles to build. For a lot of us this is a new way of doing things, so it's a place to practice laying bricks. Use what works for you.</p></div></div>
+    <div class="side"><div class="stick"><p class="eyebrow">Tips for sharing</p><h2>Try these <em>on.</em></h2><p class="side-note">These aren't rules. They're suggestions, and some of them are muscles to build. For a lot of us this is a new way of doing things, so it's a place to practice laying stones. Use what works for you.</p></div></div>
     <div class="main reveal">
       <ul class="fit-list one">
         <li><b>Build on each other.</b> Share your own reflection without putting anyone else's down. Let every man have his take.</li>
@@ -440,7 +454,9 @@ group = head("../", "Your group | Cairn", "Weekly topics for Cairn members.") + 
         <li><b>Ask a question, if one comes.</b> Ending with "What do you guys think?" invites the others in. If nothing comes, that's fine.</li>
         <li><b>Set yourself up.</b> If you're about to share something hard, take a minute to plan it. Pick a good time, and know how you'll take care of yourself after. There's a page for this in the workbook.</li>
         <li><b>Let it be a little uncomfortable.</b> Wanting to fit in is wired into all of us. Sharing anyway is how new muscles get built. Go at your own pace.</li>
-        <li><b>Respect each man's road.</b> Everyone's somewhere different. Support him where he is, and trust he'll lay his next brick when he's ready.</li>
+        <li><b>Respect each man's road.</b> Everyone's somewhere different. Support him where he is, and trust he'll lay his next stone when he's ready.</li>
+        <li><b>Pass anytime.</b> Listening counts as showing up. Nobody has to share to belong here.</li>
+        <li><b>Ask before advice.</b> If you want to offer a suggestion, ask first. Most of the time a man just wants to be heard.</li>
         <li><b>What's shared here stays here.</b></li>
       </ul>
     </div>
@@ -473,7 +489,7 @@ print("pages:", ", ".join(PAGES), "| books:", nbooks, "| weeks:", N)
 
 # ---------------------------------------------------------------- COMMUNITY (members only, Firebase)
 import json as _json
-_spaces = [{"id": "general", "name": "Base Camp", "short": "Base Camp", "blurb": "Anything on your mind. Check-ins, wins, questions, the brick you laid this week."}]
+_spaces = [{"id": "general", "name": "Base Camp", "short": "Base Camp", "blurb": "Whatever's on your mind. Wins, rough days, a question, a photo from the trail. No topic needed."}]
 for _i, _c in enumerate(CONVERSATIONS, 1):
     _spaces.append({"id": slug(_c[0]), "name": _c[0], "short": _c[0], "week": _i, "blurb": _c[1]})
 _JS = ver("js/community.js", "js/firebase-config.js")
