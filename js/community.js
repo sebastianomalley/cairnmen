@@ -351,9 +351,9 @@ onAuthStateChanged(auth, user => {
 });
 
 // Three stones settle into a stack while the door opens
-// Let the three stones finish stacking before the app appears (about 1.6s, never longer)
+// Let the three stones finish stacking before the app appears (about 2.5s, never longer)
 let loaderAt = performance.now();
-const STACK_MS = 1600;
+const STACK_MS = 2500;
 const settle = () => new Promise(res => setTimeout(res, Math.max(0, STACK_MS - (performance.now() - loaderAt))));
 const loader = () => { loaderAt = performance.now(); return h("div", { class: "cm-loading", role: "status" },
   h("div", { class: "cm-load-stones", "aria-hidden": "true" }, h("span"), h("span"), h("span")),
