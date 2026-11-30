@@ -1118,3 +1118,11 @@ html.sv-hold, html.sv-hold body { overflow: hidden; }
 }
 .c-who-title h1::after { width: min(260px, 70%); border-radius: 2px; background: linear-gradient(90deg, #D9A27A 0%, #C9895A 40%, rgba(201,137,90,0) 100%); }
 .c-who-title h1::after { width: 260px; max-width: 70vw; }
+/* About story on pine, flowing right out of the photo */
+.c-about-sec { background: linear-gradient(180deg, #141D18 0%, #1A2620 55%, #1E2B24 100%); color: #E2DBCC; border: 0; }
+.c-about-sec p { color: #E2DBCC; }
+.c-about-sec .c-with { margin-top: 30px; margin-bottom: 0; }
+.c-about-sec .c-sig { font-size: 3.4rem; line-height: 1.1; color: #EFE8DA; margin: 2px 0 0; }
+@font-face { font-family: "Yellowtail"; src: url("../fonts/yellowtail.woff2") format("woff2"); font-display: swap; }
+.c-about-sec .c-sig { font-family: "Yellowtail", cursive; font-size: 3.6rem; }
+.cairn .c-about-sec { border-top: 0; }
