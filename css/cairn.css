@@ -1126,3 +1126,4 @@ html.sv-hold, html.sv-hold body { overflow: hidden; }
 @font-face { font-family: "Yellowtail"; src: url("../fonts/yellowtail.woff2") format("woff2"); font-display: swap; }
 .c-about-sec .c-sig { font-family: "Yellowtail", cursive; font-size: 3.6rem; }
 .cairn .c-about-sec { border-top: 0; }
+.c-about-sec { padding-top: clamp(20px, 4vw, 60px); } @media (max-width: 899px) { .c-who-title { padding-bottom: 28px; } }
