@@ -351,9 +351,13 @@ onAuthStateChanged(auth, user => {
 });
 
 // Three stones settle into a stack while the door opens
-const loader = () => h("div", { class: "cm-loading", role: "status" },
+// Let the three stones finish stacking before the app appears (about 1.6s, never longer)
+let loaderAt = performance.now();
+const STACK_MS = 1600;
+const settle = () => new Promise(res => setTimeout(res, Math.max(0, STACK_MS - (performance.now() - loaderAt))));
+const loader = () => { loaderAt = performance.now(); return h("div", { class: "cm-loading", role: "status" },
   h("div", { class: "cm-load-stones", "aria-hidden": "true" }, h("span"), h("span"), h("span")),
-  h("p", {}, "Opening the door"));
+  h("p", {}, "Opening the door")); };
 
 async function boot(user) {
   gate(true); put(root, loader());
@@ -409,6 +413,7 @@ async function enterGroup() {
       } catch (e) {}
     }
   }
+  await settle();
   if (!S.profile) { gate(true); put(root, h("div", { class: "cm-gate-mark", "aria-hidden": "true" }, h("img", { src: HOME + "img/cairn-men-logo-cream.svg", alt: "" })), renderProfileForm(true)); return; }
   startApp();
   if (location.hash.startsWith("#invite=") || location.hash === "#welcome") history.replaceState(null, "", location.pathname + "#s=general");
