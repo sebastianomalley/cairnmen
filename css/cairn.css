@@ -1077,3 +1077,12 @@ html.sv-hold, html.sv-hold body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .sv-moment-close { animation-delay: .4s; } }
 /* On phones the side headings stack above the text, so they shouldn't stick */
 @media (max-width: 960px) { .split > .side .stick { position: static; } }
+/* About on phones: the question and its answer first, then the photo, then the story */
+@media (max-width: 960px) {
+  .c-about { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .c-about-text { display: contents; }
+  .c-about-text > * { order: 3; }
+  .c-about-text > .c-open { order: 1; }
+  .c-about > .c-photo { order: 2; margin: 14px 0 34px; align-self: flex-start; }
+}
+@media (min-width: 961px) { .c-about { align-items: start; } .c-about > .c-photo { position: sticky; top: 110px; } }
