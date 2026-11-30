@@ -1086,3 +1086,13 @@ html.sv-hold, html.sv-hold body { overflow: hidden; }
   .c-about > .c-photo { order: 2; margin: 14px 0 34px; align-self: flex-start; }
 }
 @media (min-width: 961px) { .c-about { align-items: start; } .c-about > .c-photo { position: sticky; top: 110px; } }
+/* About: photo front and center in the hero, then "Who am I?", then straight into the story */
+.c-about-hero { min-height: 0; padding-top: clamp(120px, 16vh, 170px); padding-bottom: clamp(56px, 8vh, 90px); text-align: center; }
+.c-about-hero .inner { display: flex; flex-direction: column; align-items: center; }
+.c-about-photo { width: min(280px, 64vw); aspect-ratio: 4/5; object-fit: cover; border-radius: 4px; filter: saturate(.85); box-shadow: 0 40px 80px -30px rgba(0,0,0,.6), 0 0 0 1px rgba(239,232,218,.12); margin-bottom: 34px; }
+.c-about-hero .eyebrow { justify-content: center; }
+.c-about-hero h1 { margin: 0; }
+.c-about-sec { padding-top: clamp(56px, 8vw, 90px); }
+.c-about-one { max-width: 720px; }
+.c-about-one .c-open { font-family: var(--serif); font-size: clamp(1.35rem, 2.4vw, 1.6rem); line-height: 1.5; color: #1F2823; }
+@media (max-width: 700px) { .c-about-hero { padding-top: 56px; padding-bottom: 54px; } }

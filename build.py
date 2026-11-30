@@ -304,12 +304,16 @@ PAGES["resources/index.html"] = ("resources/", "Resources | Cairn",
 
 # ---------------------------------------------------------------- ABOUT
 PAGES["about/index.html"] = ("about/", "About | Cairn",
-"Jason O'Malley on who he is and why he started Cairn, a gathering of men.", "", page_hero(
-"About", "Who <em>am I?</em>",
-"Honestly, it depends on the day.") + '''
-<section class="sec c-sand">
-  <div class="wrap c-about">
-    <img class="c-photo reveal" src="../img/jason.jpg" alt="Jason O'Malley, smiling, with a grey beard">
+"Jason O'Malley on who he is and why he started Cairn, a gathering of men.", "", '''<section class="hero small c-hero c-about-hero">
+  <div class="orbs c-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="inner">
+    <img class="c-about-photo" src="../img/jason.jpg" alt="Jason O'Malley, smiling, with a grey beard" width="300" height="375">
+    <p class="eyebrow">About</p>
+    <h1>Who <em>am I?</em></h1>
+  </div>
+</section>
+<section class="sec c-sand c-about-sec">
+  <div class="wrap c-about-one">
     <div class="reveal c-about-text">
       <p class="c-open">Some days I feel like I have a pretty good grasp on that. Other days I feel like I know absolutely nothing about who I am. I used to think I'd get more certain as I got older. Turns out the more I learn, the less I feel like I know... and I've gotten comfortable with that.</p>
       <p>Almost twenty years ago, a loss in my family knocked the light out of me. I didn't want to feel any of it, so for a long time I didn't. I numbed out and kept going. Eventually I hit bottom, and thankfully, I bounced off of it. I consider that a gift, because I've known plenty of people who weren't as fortunate. From there, I started living my life with intention. I got into therapy. I read every book and listened to every podcast on health and well-being I could get my hands on. I made that my main priority and began rebuilding my life brick by brick.</p>
