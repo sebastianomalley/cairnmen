@@ -417,6 +417,34 @@ def week(i, title, opener, themes, further, qs):
 for i, c in enumerate(CONVERSATIONS, 1):
     write(f"w/{slug(c[0])}/index.html", week(i, *c))
 
+# ---------------------------------------------------------------- EDITIONS
+# Every version of the program content gets a permanent snapshot under e/{edition}/.
+# A finished group stays pinned to the edition it walked, so later changes never touch it.
+# Snapshots are written once and never overwritten.
+import json as _json, shutil as _shutil
+_spaces = [{"id": "general", "name": "Base Camp", "short": "Base Camp", "blurb": "Whatever's on your mind. Wins, rough days, a question, a photo from the trail. No topic needed."}]
+for _i, _c in enumerate(CONVERSATIONS, 1):
+    _spaces.append({"id": slug(_c[0]), "name": _c[0], "short": _c[0], "week": _i, "blurb": _c[1]})
+_content = _json.dumps(_spaces) + "".join(week_body(i, c, "../../") for i, c in enumerate(CONVERSATIONS, 1))
+EDITION = hashlib.md5(_content.encode() + open(WORKBOOK, "rb").read()).hexdigest()[:8]
+_ed = f"e/{EDITION}"
+if not os.path.exists(f"{_ed}/spaces.json"):
+    def _frozen_week(i, title, opener, themes, further, qs):
+        r = "../../../../"
+        prev_ = f'<a href="../{slug(CONVERSATIONS[i-2][0])}/">&larr; {CONVERSATIONS[i-2][0]}</a>' if i > 1 else '<span></span>'
+        next_ = f'<a href="../{slug(CONVERSATIONS[i][0])}/">{CONVERSATIONS[i][0]} &rarr;</a>' if i < N else '<span></span>'
+        back = f'<div class="c-memberbar" hidden><div class="wrap"><a href="{r}community/#s={slug(title)}">&larr; Back to Week {i:02d} in the group</a></div></div>\n'
+        return (head(r, f"{title} | Cairn", opener).replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1) + header(r, None) + back
+                + page_hero(f"Week {i:02d} of {N:02d}", title, opener) + week_body(i, (title, opener, themes, further, qs), r).replace(r + WORKBOOK, "../../workbook.pdf")
+                + f'<nav class="c-weeknav"><div class="wrap">{prev_}{next_}</div></nav>\n' + footer(r))
+    for i, c in enumerate(CONVERSATIONS, 1):
+        write(f"{_ed}/w/{slug(c[0])}/index.html", _frozen_week(i, *c))
+    _shutil.copyfile(WORKBOOK, f"{_ed}/workbook.pdf")
+    write(f"{_ed}/spaces.json", _json.dumps(_spaces))
+    print("edition: saved new snapshot", EDITION)
+else:
+    print("edition:", EDITION)
+
 # ---------------------------------------------------------------- GROUP PAGE (hidden)
 blocks = []
 for i, c in enumerate(CONVERSATIONS, 1):
@@ -485,14 +513,10 @@ print("pages:", ", ".join(PAGES), "| books:", nbooks, "| weeks:", N)
 
 
 # ---------------------------------------------------------------- COMMUNITY (members only, Firebase)
-import json as _json
-_spaces = [{"id": "general", "name": "Base Camp", "short": "Base Camp", "blurb": "Whatever's on your mind. Wins, rough days, a question, a photo from the trail. No topic needed."}]
-for _i, _c in enumerate(CONVERSATIONS, 1):
-    _spaces.append({"id": slug(_c[0]), "name": _c[0], "short": _c[0], "week": _i, "blurb": _c[1]})
 _JS = ver("js/community.js", "js/firebase-config.js")
 _cm = head("../", "Community | Cairn", "The private space for Cairn members.", " cm-body") + header("../", None) + f'''
 <section class="cm-wrap">
-  <div id="cm-app" class="cm-app" data-spaces='{_json.dumps(_spaces).replace("'", "&#39;")}' data-start="{START}" data-home="../">
+  <div id="cm-app" class="cm-app" data-spaces='{_json.dumps(_spaces).replace("'", "&#39;")}' data-start="{START}" data-home="../" data-edition="{EDITION}">
     <div class="cm-loading">Opening the door…</div>
   </div>
   <noscript><p class="cm-loading">The community needs JavaScript turned on.</p></noscript>

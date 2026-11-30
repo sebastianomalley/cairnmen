@@ -20,7 +20,10 @@ const gdoc = (...p) => doc(db, "groups", S.gid, ...p);
 const gcol = (...p) => collection(db, "groups", S.gid, ...p);
 
 const root = document.getElementById("cm-app");
-const SPACES = JSON.parse(root.dataset.spaces || "[]");
+// The weeks as they are today. A finished group swaps in the edition it walked (see loadEdition).
+const CURRENT_SPACES = JSON.parse(root.dataset.spaces || "[]");
+const EDITION = root.dataset.edition || "";
+let SPACES = CURRENT_SPACES;
 const START = root.dataset.start || "";
 const HOME = root.dataset.home || "../";
 const EMOJI = ["👍", "❤️", "🙏", "🔥", "💪", "😂"];
@@ -177,6 +180,22 @@ function weekByDate() {
   if (!START) return 99;
   const d = (Date.now() - new Date(START + "T00:00:00").getTime()) / 86400000;
   return d < 0 ? 0 : Math.floor(d / 7) + 1;
+}
+// Finished groups are pinned to their edition: same weeks, readings and books they had.
+const pinned = () => !!(S.group.finishedAt && S.group.edition && S.group.edition !== EDITION);
+const weekHref = id => pinned() ? `${HOME}e/${S.group.edition}/w/${id}/` : `${HOME}w/${id}/`;
+let edLoaded = "";
+async function loadEdition() {
+  const want = pinned() ? S.group.edition : "";
+  if (want === edLoaded) return false;
+  edLoaded = want;
+  if (!want) { SPACES = CURRENT_SPACES; return true; }
+  try {
+    const r = await fetch(`${HOME}e/${want}/spaces.json`);
+    if (!r.ok) throw new Error(r.status);
+    SPACES = await r.json();
+  } catch (e) { SPACES = CURRENT_SPACES; }
+  return true;
 }
 const spaceOpen = s => !s.week || s.week <= weekNow() || S.admin;
 
@@ -362,6 +381,7 @@ async function boot(user) {
   let pick = null; try { pick = localStorage.getItem("cairnGroup"); } catch (e) {}
   S.gid = (S.groups.find(g => g.id === pick) || S.groups[0] || { id: "founding" }).id;
   S.group = S.groups.find(g => g.id === S.gid) || {};
+  await loadEdition();
   await enterGroup();
 }
 
@@ -394,6 +414,7 @@ async function switchGroup(id) {
   if (id === S.gid) return;
   stopAll();
   S.gid = id; S.group = S.groups.find(g => g.id === id) || {}; S.openThrough = 1; S.surveyOpen = false; S.nudgeAt = 0;
+  await loadEdition();
   gate(true); put(root, h("div", { class: "cm-loading" }, "Opening the door…"));
   history.replaceState(null, "", location.pathname + (location.hash === "#host" ? "#host" : "#s=general"));
   await enterGroup();
@@ -445,6 +466,7 @@ function startApp() {
     const changedNow = n !== S.openThrough || sv !== S.surveyOpen || wasDone !== !!data.finishedAt;
     S.openThrough = n; S.surveyOpen = sv; S.nudgeAt = data.nudgeAt && data.nudgeAt.toMillis ? data.nudgeAt.toMillis() : 0;
     maybeNudge();
+    loadEdition().then(edChanged => { if (edChanged && S.profile) render(); });
     if (changedNow && S.profile && (location.hash.startsWith("#s=") || location.hash === "#host" || !location.hash)) render();
   }, () => {}));
   // Whether he's already laid his stone. Only he can read this, and it isn't linked to his answers.
@@ -639,7 +661,7 @@ function renderSpaces(id) {
       h("p", { class: "eyebrow" }, space.week ? `Week ${String(space.week).padStart(2, "0")}` : "Open to everyone"),
       h("h1", {}, space.name),
       space.blurb ? h("p", { class: "cm-lead" }, space.blurb) : null,
-      space.week ? h("a", { class: "cm-small-link", href: `${HOME}w/${space.id}/` }, "Open this week's topic and readings ↗") : null),
+      space.week ? h("a", { class: "cm-small-link", href: weekHref(space.id) }, "Open this week's topic and readings ↗") : null),
     (S.admin && space.week && space.week > weekNow()) ? hostLockNote(space) : null,
     open ? composer(space.id) : h("div", { class: "cm-note" }, h("p", {}, "This space opens when the group reaches this week. Have a look at what's ahead in the meantime.")),
     feed);
@@ -1331,14 +1353,14 @@ function renderHost() {
   const finish = async on => {
     if (on && !confirm(`Mark ${groupName(S.group)} as finished? Every week opens for good and the survey closes. Nobody loses access, ever. The men can keep posting, reading and messaging.`)) return;
     if (!on && !confirm(`Reopen ${groupName(S.group)}? Weeks go back to what you'd opened before.`)) return;
-    try { await setDoc(gdoc(), { finishedAt: on ? serverTimestamp() : null, surveyOpen: false, updatedAt: serverTimestamp() }, { merge: true }); toast(on ? "Marked finished ✓" : "Reopened"); }
+    try { await setDoc(gdoc(), { finishedAt: on ? serverTimestamp() : null, edition: on ? EDITION : null, surveyOpen: false, updatedAt: serverTimestamp() }, { merge: true }); toast(on ? "Marked finished ✓" : "Reopened"); }
     catch (x) { toast(niceError(x)); }
   };
   const finishCard = h("div", { class: "cm-card flat" },
     h("h2", {}, S.group.finishedAt ? "This group has finished" : "When the twelve weeks wrap"),
     h("p", { class: "cm-small" }, S.group.finishedAt
-      ? "Every week stays open and the men keep their access for life. They can sign in, read back through everything, post in Base Camp and message each other anytime."
-      : "Mark the group finished once you're done. Every week opens for good and the survey closes, but nobody loses access. The men keep everything for life."),
+      ? "Every week stays open and the men keep their access for life. They can sign in, read back through everything, post in Base Camp and message each other anytime. Their weeks, readings, books and workbook stay exactly as they were when they finished, even as you update things for future groups."
+      : "Mark the group finished once you're done. Every week opens for good and the survey closes, but nobody loses access. The men keep everything for life, and their weeks, readings, books and workbook are saved just as they walked them."),
     S.group.finishedAt ? h("button", { class: "cm-ghost", onclick: () => finish(false) }, "Reopen the group") : h("button", { class: "cm-ghost", onclick: () => finish(true) }, "Mark finished"));
   shell("host", h("div", { class: "cm-main" },
     h("header", { class: "cm-space-head" }, h("p", { class: "eyebrow" }, "Only you see this"), h("h1", {}, "Host ", h("em", {}, "tools")),

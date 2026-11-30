@@ -46,8 +46,9 @@ service cloud.firestore {
       allow get: if inGroup(gid);
       allow list: if isAdmin();
       allow write: if isAdmin()
-        && request.resource.data.keys().hasOnly(['name', 'createdAt', 'openThrough', 'surveyOpen', 'nudgeAt', 'updatedAt', 'finishedAt', 'movedAt'])
+        && request.resource.data.keys().hasOnly(['name', 'createdAt', 'openThrough', 'surveyOpen', 'nudgeAt', 'updatedAt', 'finishedAt', 'movedAt', 'edition'])
         && textOk(request.resource.data.get('name', ''), 60)
+        && (request.resource.data.get('edition', null) == null || textOk(request.resource.data.edition, 20))
         && (!('openThrough' in request.resource.data) || (request.resource.data.openThrough is int
           && request.resource.data.openThrough >= 0 && request.resource.data.openThrough <= 20))
         && (!('surveyOpen' in request.resource.data) || request.resource.data.surveyOpen is bool);
