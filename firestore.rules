@@ -7,9 +7,11 @@ service cloud.firestore {
     function myEmail() { return request.auth.token.email.lower(); }
     function verified() { return request.auth.token.email_verified == true; }
     function isAdmin() { return signedIn() && verified() && myEmail() in ['sebastianomalley@gmail.com']; }
-    function isMember() {
-      return signedIn() && verified()
-        && (isAdmin() || exists(/databases/$(database)/documents/members/$(myEmail())));
+    function memberDoc() { return /databases/$(database)/documents/members/$(myEmail()); }
+    // Each man belongs to one or more groups. Older member records with no list belong to the Founding group.
+    function inGroup(gid) {
+      return isAdmin() || (signedIn() && verified() && exists(memberDoc())
+        && gid in get(memberDoc()).data.get('groups', ['founding']));
     }
 
     // ---------- Shape checks
@@ -25,155 +27,172 @@ service cloud.firestore {
             || newR[request.auth.uid] in ['👍', '❤️', '🙏', '🔥', '💪', '😂']);
     }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
-    // The order reactions first showed up in, so new ones line up beside the old ones
     function rorderOk() {
       return !('rorder' in request.resource.data)
         || (request.resource.data.rorder is list && request.resource.data.rorder.size() <= 6
             && request.resource.data.rorder.hasOnly(['👍', '❤️', '🙏', '🔥', '💪', '😂']));
     }
+    function rateOk(v) { return v is int && v >= -1 && v <= 5; }
+    function pickOk(v, opts) { return v == '' || v in opts; }
 
-    // ---------- Member list (only Jason manages it)
+    // ---------- Member list (only Jason manages it). Each record says which groups he's in.
     match /members/{email} {
       allow get: if signedIn() && (email == myEmail() || isAdmin());
       allow list, write: if isAdmin();
     }
 
-    // ---------- Group settings (which weeks are open; only Jason changes them)
-    match /settings/{id} {
-      allow read: if isMember();
+    // ---------- Groups. Every group is private to its own men, for life. Nothing here ever expires.
+    match /groups/{gid} {
+      allow get: if inGroup(gid);
+      allow list: if isAdmin();
       allow write: if isAdmin()
-        && request.resource.data.keys().hasOnly(['openThrough', 'updatedAt', 'surveyOpen', 'nudgeAt'])
+        && request.resource.data.keys().hasOnly(['name', 'createdAt', 'openThrough', 'surveyOpen', 'nudgeAt', 'updatedAt', 'finishedAt', 'movedAt'])
+        && textOk(request.resource.data.get('name', ''), 60)
         && (!('openThrough' in request.resource.data) || (request.resource.data.openThrough is int
           && request.resource.data.openThrough >= 0 && request.resource.data.openThrough <= 20))
         && (!('surveyOpen' in request.resource.data) || request.resource.data.surveyOpen is bool);
-    }
 
-    // ---------- Profiles
-    match /profiles/{uid} {
-      allow read: if isMember();
-      allow create, update: if isMember() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'bio', 'photo', 'joinedAt', 'updatedAt'])
-        && textOk(request.resource.data.name, 60) && request.resource.data.name.size() > 0
-        && textOk(request.resource.data.get('bio', ''), 300)
-        && imageOk(request.resource.data.get('photo', null));
-      allow delete: if isAdmin() || request.auth.uid == uid;
-    }
-
-    // ---------- Posts in the weekly and general spaces
-    match /posts/{postId} {
-      allow read: if isMember();
-      allow create: if isMember()
-        && request.resource.data.keys().hasOnly(['space', 'uid', 'text', 'image', 'createdAt', 'reactions'])
-        && request.resource.data.uid == request.auth.uid
-        && textOk(request.resource.data.space, 80)
-        && textOk(request.resource.data.text, 5000)
-        && imageOk(request.resource.data.get('image', null))
-        && request.resource.data.reactions == {}
-        && request.resource.data.createdAt == request.time;
-      allow update: if isMember() && (
-        (resource.data.uid == request.auth.uid
-          && changed().hasOnly(['text', 'image', 'editedAt'])
-          && textOk(request.resource.data.text, 5000)
-          && imageOk(request.resource.data.get('image', null)))
-        || (changed().hasOnly(['reactions', 'rorder']) && rorderOk()
-          && reactionsOk(request.resource.data.reactions, resource.data.reactions)));
-      allow delete: if isMember() && (resource.data.uid == request.auth.uid || isAdmin());
-
-      match /comments/{commentId} {
-        allow read: if isMember();
-        allow create: if isMember()
-          && request.resource.data.keys().hasOnly(['uid', 'text', 'createdAt', 'reactions'])
-          && request.resource.data.uid == request.auth.uid
-          && textOk(request.resource.data.text, 3000) && request.resource.data.text.size() > 0
-          && request.resource.data.reactions == {}
-          && request.resource.data.createdAt == request.time;
-        allow update: if isMember() && (
-          (resource.data.uid == request.auth.uid
-            && changed().hasOnly(['text', 'editedAt'])
-            && textOk(request.resource.data.text, 3000))
-          || (changed().hasOnly(['reactions', 'rorder']) && rorderOk()
-            && reactionsOk(request.resource.data.reactions, resource.data.reactions)));
-        allow delete: if isMember() && (resource.data.uid == request.auth.uid || isAdmin());
+      function surveyIsOpen() {
+        return get(/databases/$(database)/documents/groups/$(gid)).data.get('surveyOpen', false) == true;
       }
-    }
+      function doneDoc() { return /databases/$(database)/documents/groups/$(gid)/surveyDone/$(request.auth.uid); }
 
-    // ---------- Direct messages and group chats (only the men in a chat can see it)
-    match /chats/{chatId} {
-      function inChat() { return request.auth.uid in resource.data.members; }
-      allow read: if isMember() && inChat();
-      allow create: if isMember()
-        && request.resource.data.keys().hasOnly(['members', 'name', 'createdBy', 'createdAt', 'lastAt', 'lastText', 'lastUid', 'seen'])
-        && request.resource.data.members is list
-        && request.resource.data.members.size() >= 2 && request.resource.data.members.size() <= 30
-        && request.auth.uid in request.resource.data.members
-        && request.resource.data.createdBy == request.auth.uid
-        && textOk(request.resource.data.get('name', ''), 60);
-      allow update: if isMember() && inChat()
-        && changed().hasOnly(['lastAt', 'lastText', 'lastUid', 'seen', 'name', 'members'])
-        && textOk(request.resource.data.get('name', ''), 60)
-        && (!('members' in changed())
-            || resource.data.createdBy == request.auth.uid
-            || resource.data.members.removeAll([request.auth.uid]) == request.resource.data.members)
-        && (!('seen' in changed())
-            || request.resource.data.seen.diff(resource.data.get('seen', {})).affectedKeys().hasOnly([request.auth.uid]));
+      // ---------- Profiles (one per group he's in)
+      match /profiles/{uid} {
+        allow read: if inGroup(gid);
+        allow create, update: if inGroup(gid) && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['name', 'bio', 'photo', 'joinedAt', 'updatedAt'])
+          && textOk(request.resource.data.name, 60) && request.resource.data.name.size() > 0
+          && textOk(request.resource.data.get('bio', ''), 300)
+          && imageOk(request.resource.data.get('photo', null));
+        allow create, update: if isAdmin();
+        allow delete: if isAdmin() || request.auth.uid == uid;
+      }
 
-      match /messages/{msgId} {
-        function inParent() {
-          return request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.members;
-        }
-        allow read: if isMember() && inParent();
-        allow create: if isMember() && inParent()
-          && request.resource.data.keys().hasOnly(['uid', 'text', 'image', 'replyTo', 'createdAt', 'reactions'])
+      // ---------- Posts in Base Camp and the weekly spaces
+      match /posts/{postId} {
+        allow read: if inGroup(gid);
+        allow create: if inGroup(gid)
+          && request.resource.data.keys().hasOnly(['space', 'uid', 'text', 'image', 'createdAt', 'reactions'])
           && request.resource.data.uid == request.auth.uid
-          && textOk(request.resource.data.text, 4000)
+          && textOk(request.resource.data.space, 80)
+          && textOk(request.resource.data.text, 5000)
           && imageOk(request.resource.data.get('image', null))
           && request.resource.data.reactions == {}
           && request.resource.data.createdAt == request.time;
-        allow update: if isMember() && inParent() && (
+        allow update: if inGroup(gid) && (
           (resource.data.uid == request.auth.uid
-            && changed().hasOnly(['text', 'editedAt'])
-            && textOk(request.resource.data.text, 4000))
+            && changed().hasOnly(['text', 'image', 'editedAt'])
+            && textOk(request.resource.data.text, 5000)
+            && imageOk(request.resource.data.get('image', null)))
           || (changed().hasOnly(['reactions', 'rorder']) && rorderOk()
             && reactionsOk(request.resource.data.reactions, resource.data.reactions)));
-        allow delete: if isMember() && inParent() && resource.data.uid == request.auth.uid;
+        allow create, update: if isAdmin();
+        allow delete: if inGroup(gid) && (resource.data.uid == request.auth.uid || isAdmin());
+
+        match /comments/{commentId} {
+          allow read: if inGroup(gid);
+          allow create: if inGroup(gid)
+            && request.resource.data.keys().hasOnly(['uid', 'text', 'createdAt', 'reactions'])
+            && request.resource.data.uid == request.auth.uid
+            && textOk(request.resource.data.text, 3000) && request.resource.data.text.size() > 0
+            && request.resource.data.reactions == {}
+            && request.resource.data.createdAt == request.time;
+          allow update: if inGroup(gid) && (
+            (resource.data.uid == request.auth.uid
+              && changed().hasOnly(['text', 'editedAt'])
+              && textOk(request.resource.data.text, 3000))
+            || (changed().hasOnly(['reactions', 'rorder']) && rorderOk()
+              && reactionsOk(request.resource.data.reactions, resource.data.reactions)));
+          allow create, update: if isAdmin();
+          allow delete: if inGroup(gid) && (resource.data.uid == request.auth.uid || isAdmin());
+        }
+      }
+
+      // ---------- Direct messages and group chats (only the men in a chat can see it, Jason included)
+      match /chats/{chatId} {
+        function inChat() { return request.auth.uid in resource.data.members; }
+        allow read: if inGroup(gid) && inChat();
+        allow create: if inGroup(gid)
+          && request.resource.data.keys().hasOnly(['members', 'name', 'createdBy', 'createdAt', 'lastAt', 'lastText', 'lastUid', 'seen'])
+          && request.resource.data.members is list
+          && request.resource.data.members.size() >= 2 && request.resource.data.members.size() <= 30
+          && request.auth.uid in request.resource.data.members
+          && request.resource.data.createdBy == request.auth.uid
+          && textOk(request.resource.data.get('name', ''), 60);
+        allow update: if inGroup(gid) && inChat()
+          && changed().hasOnly(['lastAt', 'lastText', 'lastUid', 'seen', 'name', 'members'])
+          && textOk(request.resource.data.get('name', ''), 60)
+          && (!('members' in changed())
+              || resource.data.createdBy == request.auth.uid
+              || resource.data.members.removeAll([request.auth.uid]) == request.resource.data.members)
+          && (!('seen' in changed())
+              || request.resource.data.seen.diff(resource.data.get('seen', {})).affectedKeys().hasOnly([request.auth.uid]));
+
+        match /messages/{msgId} {
+          function inParent() {
+            return request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)/chats/$(chatId)).data.members;
+          }
+          allow read: if inGroup(gid) && inParent();
+          allow create: if inGroup(gid) && inParent()
+            && request.resource.data.keys().hasOnly(['uid', 'text', 'image', 'replyTo', 'createdAt', 'reactions'])
+            && request.resource.data.uid == request.auth.uid
+            && textOk(request.resource.data.text, 4000)
+            && imageOk(request.resource.data.get('image', null))
+            && request.resource.data.reactions == {}
+            && request.resource.data.createdAt == request.time;
+          allow update: if inGroup(gid) && inParent() && (
+            (resource.data.uid == request.auth.uid
+              && changed().hasOnly(['text', 'editedAt'])
+              && textOk(request.resource.data.text, 4000))
+            || (changed().hasOnly(['reactions', 'rorder']) && rorderOk()
+              && reactionsOk(request.resource.data.reactions, resource.data.reactions)));
+          allow delete: if inGroup(gid) && inParent() && resource.data.uid == request.auth.uid;
+        }
+      }
+
+      // ---------- End-of-trail survey. Answers carry nothing about who sent them.
+      // Each man gets one, tracked by a separate marker that isn't linked to his answers.
+      match /surveyDone/{uid} {
+        allow get: if signedIn() && request.auth.uid == uid && inGroup(gid);
+        allow list: if isAdmin();
+        allow create: if inGroup(gid) && request.auth.uid == uid && surveyIsOpen()
+          && request.resource.data.keys().hasOnly(['done']) && request.resource.data.done == true;
+        allow create, update, delete: if isAdmin();
+      }
+      match /feedback/{id} {
+        allow read, delete: if isAdmin();
+        allow create: if isAdmin() || (inGroup(gid) && surveyIsOpen() && !exists(doneDoc()) && existsAfter(doneDoc())
+          && request.resource.data.keys().hasOnly(['overall', 'parts', 'stayed', 'missed', 'length', 'meeting', 'size', 'next', 'friend', 'got', 'worked', 'change', 'host', 'note', 'share'])
+          && rateOk(request.resource.data.overall)
+          && request.resource.data.parts is map
+          && request.resource.data.parts.keys().hasOnly(['gatherings', 'workbook', 'pages', 'basecamp'])
+          && rateOk(request.resource.data.parts.gatherings) && rateOk(request.resource.data.parts.workbook)
+          && rateOk(request.resource.data.parts.pages) && rateOk(request.resource.data.parts.basecamp)
+          && request.resource.data.stayed is list && request.resource.data.stayed.size() <= 12
+          && request.resource.data.missed is list && request.resource.data.missed.size() <= 12
+          && pickOk(request.resource.data.length, ['long', 'right', 'short'])
+          && pickOk(request.resource.data.meeting, ['long', 'right', 'short'])
+          && pickOk(request.resource.data.size, ['small', 'right', 'big'])
+          && pickOk(request.resource.data.friend, ['yes', 'maybe', 'no'])
+          && request.resource.data.next is list && request.resource.data.next.size() <= 4
+          && request.resource.data.next.hasOnly(['round', 'monthly', 'basecamp', 'none'])
+          && textOk(request.resource.data.got, 3000) && textOk(request.resource.data.worked, 3000)
+          && textOk(request.resource.data.change, 3000) && textOk(request.resource.data.host, 3000)
+          && textOk(request.resource.data.note, 3000)
+          && request.resource.data.share is bool);
       }
     }
 
-    // ---------- End-of-trail survey, inside the community once Jason opens it.
-    // Answers carry nothing about who sent them. Each man gets one, tracked by a separate
-    // "done" marker that only he can read and that isn't linked to his answers.
-    function rateOk(v) { return v is int && v >= -1 && v <= 5; }
-    function pickOk(v, opts) { return v == '' || v in opts; }
-    function surveyIsOpen() { return get(/databases/$(database)/documents/settings/group).data.get('surveyOpen', false) == true; }
-    function doneDoc() { return /databases/$(database)/documents/surveyDone/$(request.auth.uid); }
-    match /surveyDone/{uid} {
-      allow get: if signedIn() && request.auth.uid == uid;
-      allow list: if isAdmin();
-      allow create: if isMember() && request.auth.uid == uid && surveyIsOpen()
-        && request.resource.data.keys().hasOnly(['done']) && request.resource.data.done == true;
-      allow delete: if isAdmin();
+    // ---------- From before groups existed. Read-only, for Jason, so it can move into the Founding group.
+    // Old direct messages are not readable by anyone here, so they stay private.
+    match /settings/{id} { allow read: if isAdmin(); }
+    match /profiles/{uid} { allow read: if isAdmin(); }
+    match /posts/{postId} {
+      allow read: if isAdmin();
+      match /comments/{commentId} { allow read: if isAdmin(); }
     }
-    match /feedback/{id} {
-      allow read, delete: if isAdmin();
-      allow create: if isMember() && surveyIsOpen() && !exists(doneDoc()) && existsAfter(doneDoc())
-        && request.resource.data.keys().hasOnly(['overall', 'parts', 'stayed', 'missed', 'length', 'meeting', 'size', 'next', 'friend', 'got', 'worked', 'change', 'host', 'note', 'share'])
-        && rateOk(request.resource.data.overall)
-        && request.resource.data.parts is map
-        && request.resource.data.parts.keys().hasOnly(['gatherings', 'workbook', 'pages', 'basecamp'])
-        && rateOk(request.resource.data.parts.gatherings) && rateOk(request.resource.data.parts.workbook)
-        && rateOk(request.resource.data.parts.pages) && rateOk(request.resource.data.parts.basecamp)
-        && request.resource.data.stayed is list && request.resource.data.stayed.size() <= 12
-        && request.resource.data.missed is list && request.resource.data.missed.size() <= 12
-        && pickOk(request.resource.data.length, ['long', 'right', 'short'])
-        && pickOk(request.resource.data.meeting, ['long', 'right', 'short'])
-        && pickOk(request.resource.data.size, ['small', 'right', 'big'])
-        && pickOk(request.resource.data.friend, ['yes', 'maybe', 'no'])
-        && request.resource.data.next is list && request.resource.data.next.size() <= 4
-        && request.resource.data.next.hasOnly(['round', 'monthly', 'basecamp', 'none'])
-        && textOk(request.resource.data.got, 3000) && textOk(request.resource.data.worked, 3000)
-        && textOk(request.resource.data.change, 3000) && textOk(request.resource.data.host, 3000)
-        && textOk(request.resource.data.note, 3000)
-        && request.resource.data.share is bool;
-    }
+    match /surveyDone/{uid} { allow read: if isAdmin(); }
+    match /feedback/{id} { allow read: if isAdmin(); }
   }
 }

@@ -8,13 +8,16 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query,
-  where, orderBy, limit, onSnapshot, serverTimestamp, deleteField, getDocs, arrayRemove, writeBatch
+  where, orderBy, limit, onSnapshot, serverTimestamp, deleteField, getDocs, arrayRemove, arrayUnion, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const { firebaseConfig, ADMINS, EMAILJS } = await import("./firebase-config.js?v=" + (new URL(import.meta.url).searchParams.get("v") || Date.now()));
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+// Every group has its own private copy of everything, under groups/{id}/...
+const gdoc = (...p) => doc(db, "groups", S.gid, ...p);
+const gcol = (...p) => collection(db, "groups", S.gid, ...p);
 
 const root = document.getElementById("cm-app");
 const SPACES = JSON.parse(root.dataset.spaces || "[]");
@@ -28,7 +31,9 @@ const S = {
   profiles: {}, chats: [], view: null,
   unsubs: [], viewUnsubs: [], openComments: new Set(),
   openThrough: 1,
-  surveyOpen: false, nudgeAt: 0, surveyDone: false, doneLoaded: false
+  surveyOpen: false, nudgeAt: 0, surveyDone: false, doneLoaded: false,
+  // Groups: each one is private. gid is the one he's looking at; groups are the ones he can open.
+  gid: null, groups: [], group: {}
 };
 
 // ---------------------------------------------------------------- tiny DOM helper (text only, never innerHTML)
@@ -160,12 +165,13 @@ function stopAll() { stopView(); S.unsubs.forEach(u => u()); S.unsubs = []; }
 
 // ---------------------------------------------------------------- spaces + release
 async function setOpen(n) {
-  try { await setDoc(doc(db, "settings", "group"), { openThrough: n, updatedAt: serverTimestamp() }, { merge: true }); toast(n ? `Open through Week ${String(n).padStart(2, "0")} ✓` : "All weeks closed"); }
+  try { await setDoc(gdoc(), { openThrough: n, updatedAt: serverTimestamp() }, { merge: true }); toast(n ? `Open through Week ${String(n).padStart(2, "0")} ✓` : "All weeks closed"); }
   catch (x) { toast(niceError(x)); }
 }
 
 function weekNow() {
-  return S.openThrough;
+  // A finished group keeps every week open for good
+  return S.group.finishedAt ? 99 : S.openThrough;
 }
 function weekByDate() {
   if (!START) return 99;
@@ -288,7 +294,12 @@ function renderProfileForm(first) {
       try {
         const data = { name: name.value.trim(), bio: bio.value.trim(), photo: photo || null, updatedAt: serverTimestamp() };
         if (first) data.joinedAt = serverTimestamp();
-        await setDoc(doc(db, "profiles", S.user.uid), data, { merge: true });
+        await setDoc(gdoc("profiles", S.user.uid), data, { merge: true });
+        if (!first) {
+          const { joinedAt, ...same } = data;
+          await Promise.all(S.groups.filter(g => g.id !== S.gid).map(g =>
+            getDoc(doc(db, "groups", g.id, "profiles", S.user.uid)).then(d => d.exists() ? setDoc(d.ref, same, { merge: true }) : null).catch(() => null)));
+        }
         S.profile = { ...p, ...data };
         if (first) { startApp(); history.replaceState(null, "", location.pathname + "#s=general"); render(); } else { toast("Saved"); render(); }
       } catch (x) { msg.textContent = niceError(x); save.disabled = false; }
@@ -304,7 +315,7 @@ function renderProfileForm(first) {
     h("label", { class: "cm-label" }, "About you", bio),
     save, msg,
     first ? null : h("div", { class: "cm-note" },
-      h("p", {}, h("b", {}, "About privacy. "), "Posts and comments are only visible to signed-in Cairn members. Direct messages and group chats are only visible to the men in them, inside Cairn. Like any online service, Jason holds the account behind it, so treat it like a trusted room, not a vault.")),
+      h("p", {}, h("b", {}, "About privacy. "), "Everything here is private to your group. Posts and comments are only visible to the men in your group, and direct messages and group chats only to the men in them. Like any online service, Jason holds the account behind it, so treat it like a trusted room, not a vault.")),
     first ? null : h("div", { class: "cm-signout" },
       h("span", {}, "Signed in as ", h("b", {}, S.user.email || "")),
       h("button", { class: "cm-ghost", onclick: () => signOut(auth) }, "Sign out"))
@@ -325,19 +336,95 @@ async function boot(user) {
   const email = (user.email || "").toLowerCase();
   S.admin = ADMINS.includes(email);
   if (!user.emailVerified) return renderVerify(user);
-  let member = S.admin;
-  if (!member) {
-    try { member = (await getDoc(doc(db, "members", email))).exists(); } catch (e) { member = false; }
+
+  // Which groups can he open? Jason sees every group. Everyone else, the ones he's been added to.
+  let ids = [];
+  if (S.admin) {
+    try { await moveIntoFounding(); } catch (e) { console.warn("Founding move", e); }
+    try { S.groups = (await getDocs(collection(db, "groups"))).docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { S.groups = []; }
+    ids = S.groups.map(g => g.id);
+  } else {
+    try {
+      const m = await getDoc(doc(db, "members", email));
+      if (m.exists()) ids = Array.isArray(m.data().groups) ? m.data().groups : ["founding"];
+    } catch (e) { ids = []; }
+    if (!ids.length) return renderNotMember(user);
+    const got = await Promise.all(ids.map(id => getDoc(doc(db, "groups", id)).then(d => d.exists() ? { id, ...d.data() } : null).catch(() => null)));
+    S.groups = got.filter(Boolean);
+    if (!S.groups.length) return screen(
+      h("p", { class: "eyebrow" }, "Almost there"),
+      h("h1", {}, "Getting things ", h("em", {}, "ready.")),
+      h("p", { class: "cm-lead" }, "Your group's space is being set up. Check back in a few minutes."),
+      h("p", { class: "cm-small" }, h("button", { class: "cm-link", onclick: () => signOut(auth) }, "Sign out")));
   }
-  if (!member) return renderNotMember(user);
-  try {
-    const snap = await getDoc(doc(db, "profiles", user.uid));
-    S.profile = snap.exists() ? snap.data() : null;
-  } catch (e) { S.profile = null; }
+  // Newest group first, so a man in two rounds lands in his current one
+  S.groups.sort((a, b) => tsMs(b.createdAt || { toMillis: () => 0 }) - tsMs(a.createdAt || { toMillis: () => 0 }));
+  let pick = null; try { pick = localStorage.getItem("cairnGroup"); } catch (e) {}
+  S.gid = (S.groups.find(g => g.id === pick) || S.groups[0] || { id: "founding" }).id;
+  S.group = S.groups.find(g => g.id === S.gid) || {};
+  await enterGroup();
+}
+
+// Load his profile for the group he's in. If he has one from another group, bring it over.
+async function enterGroup() {
+  try { localStorage.setItem("cairnGroup", S.gid); } catch (e) {}
+  S.profile = null; S.profiles = {}; S.chats = []; S.surveyDone = false; S.doneLoaded = false;
+  try { const snap = await getDoc(gdoc("profiles", S.user.uid)); S.profile = snap.exists() ? snap.data() : null; } catch (e) { S.profile = null; }
+  if (!S.profile) {
+    for (const g of S.groups) {
+      if (g.id === S.gid) continue;
+      try {
+        const o = await getDoc(doc(db, "groups", g.id, "profiles", S.user.uid));
+        if (o.exists()) {
+          const { name, bio = "", photo = null } = o.data();
+          const data = { name, bio, photo, joinedAt: serverTimestamp(), updatedAt: serverTimestamp() };
+          await setDoc(gdoc("profiles", S.user.uid), data);
+          S.profile = data; break;
+        }
+      } catch (e) {}
+    }
+  }
   if (!S.profile) { gate(true); put(root, h("div", { class: "cm-gate-mark", "aria-hidden": "true" }, h("img", { src: HOME + "img/cairn-men-logo-cream.svg", alt: "" })), renderProfileForm(true)); return; }
   startApp();
   if (location.hash.startsWith("#invite=") || location.hash === "#welcome") history.replaceState(null, "", location.pathname + "#s=general");
   render();
+}
+
+async function switchGroup(id) {
+  if (id === S.gid) return;
+  stopAll();
+  S.gid = id; S.group = S.groups.find(g => g.id === id) || {}; S.openThrough = 1; S.surveyOpen = false; S.nudgeAt = 0;
+  gate(true); put(root, h("div", { class: "cm-loading" }, "Opening the door…"));
+  history.replaceState(null, "", location.pathname + (location.hash === "#host" ? "#host" : "#s=general"));
+  await enterGroup();
+}
+
+// One time only: everything from before groups existed becomes the Founding group, as is.
+// Copies keep the same ids, so if it's interrupted it just finishes next time.
+async function moveIntoFounding() {
+  const fRef = doc(db, "groups", "founding");
+  const f = await getDoc(fRef);
+  if (f.exists() && f.data().movedAt) return;
+  const old = await getDoc(doc(db, "settings", "group")).catch(() => null);
+  const o = old && old.exists() ? old.data() : {};
+  const head = { name: "Founding group", createdAt: (f.exists() && f.data().createdAt) || serverTimestamp(), openThrough: Number.isInteger(o.openThrough) ? o.openThrough : 1, surveyOpen: o.surveyOpen === true };
+  if (o.nudgeAt) head.nudgeAt = o.nudgeAt;
+  await setDoc(fRef, head, { merge: true });
+  let b = writeBatch(db), n = 0;
+  const put1 = async (ref, data) => { b.set(ref, data); if (++n >= 400) { await b.commit(); b = writeBatch(db); n = 0; } };
+  const copy = async (from, to) => { for (const d of (await getDocs(collection(db, ...from))).docs) await put1(doc(db, ...to, d.id), d.data()); };
+  await copy(["profiles"], ["groups", "founding", "profiles"]);
+  for (const d of (await getDocs(collection(db, "posts"))).docs) {
+    await put1(doc(db, "groups", "founding", "posts", d.id), d.data());
+    await copy(["posts", d.id, "comments"], ["groups", "founding", "posts", d.id, "comments"]);
+  }
+  // Direct messages stay private to the men in them, so they aren't read or copied here.
+  await copy(["surveyDone"], ["groups", "founding", "surveyDone"]);
+  await copy(["feedback"], ["groups", "founding", "feedback"]);
+  for (const d of (await getDocs(collection(db, "members"))).docs)
+    if (!Array.isArray(d.data().groups)) await put1(d.ref, { ...d.data(), groups: ["founding"] });
+  if (n) await b.commit();
+  await setDoc(fRef, { movedAt: serverTimestamp() }, { merge: true });
 }
 
 function startApp() {
@@ -348,26 +435,29 @@ function startApp() {
     a.textContent = "Sign out"; a.href = "#";
     a.addEventListener("click", ev => { ev.preventDefault(); signOut(auth).then(() => location.reload()); });
   });
-  S.unsubs.push(onSnapshot(doc(db, "settings", "group"), d => {
+  S.unsubs.push(onSnapshot(gdoc(), d => {
     const data = d.exists() ? d.data() : {};
+    const wasDone = !!S.group.finishedAt;
+    S.group = { id: S.gid, ...data };
+    const gi = S.groups.findIndex(g => g.id === S.gid); if (gi >= 0) S.groups[gi] = S.group;
     const n = Number.isInteger(data.openThrough) ? data.openThrough : 1;
-    const sv = data.surveyOpen === true;
-    const changedNow = n !== S.openThrough || sv !== S.surveyOpen;
+    const sv = data.surveyOpen === true && !data.finishedAt;
+    const changedNow = n !== S.openThrough || sv !== S.surveyOpen || wasDone !== !!data.finishedAt;
     S.openThrough = n; S.surveyOpen = sv; S.nudgeAt = data.nudgeAt && data.nudgeAt.toMillis ? data.nudgeAt.toMillis() : 0;
     maybeNudge();
     if (changedNow && S.profile && (location.hash.startsWith("#s=") || location.hash === "#host" || !location.hash)) render();
   }, () => {}));
   // Whether he's already laid his stone. Only he can read this, and it isn't linked to his answers.
-  S.unsubs.push(onSnapshot(doc(db, "surveyDone", S.user.uid), d => {
+  S.unsubs.push(onSnapshot(gdoc("surveyDone", S.user.uid), d => {
     S.surveyDone = d.exists(); S.doneLoaded = true;
     paintSurveyBanner();
     maybeNudge();
   }, () => { S.doneLoaded = true; }));
-  S.unsubs.push(onSnapshot(collection(db, "profiles"), snap => {
+  S.unsubs.push(onSnapshot(gcol("profiles"), snap => {
     snap.docChanges().forEach(ch => { if (ch.type === "removed") delete S.profiles[ch.doc.id]; else S.profiles[ch.doc.id] = ch.doc.data(); });
     document.querySelectorAll("[data-needs-profiles]").forEach(el => el.dispatchEvent(new Event("profiles")));
   }));
-  S.unsubs.push(onSnapshot(query(collection(db, "chats"), where("members", "array-contains", S.user.uid)), snap => {
+  S.unsubs.push(onSnapshot(query(gcol("chats"), where("members", "array-contains", S.user.uid)), snap => {
     S.chats = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.lastAt) - tsMs(a.lastAt));
     paintBadge();
     document.querySelectorAll("[data-needs-chats]").forEach(el => el.dispatchEvent(new Event("chats")));
@@ -404,10 +494,28 @@ function shell(active, body) {
       tab("members", "Members", "#members"),
       tab("you", "You", "#you"),
       S.admin ? tab("host", "Host", "#host") : null),
+    groupBar(),
     h("div", { id: "cm-svbanner" }),
     body);
   paintBadge();
   paintSurveyBanner();
+}
+
+// Shown only when it matters: a switcher if he's in more than one group,
+// and a quiet line once his group has finished the twelve weeks.
+const groupName = g => (g && g.name) || "Your group";
+function groupBar() {
+  const many = S.groups.length > 1;
+  const done = !!S.group.finishedAt;
+  if (!many && !done) return null;
+  const bar = h("div", { class: "cm-groupbar" });
+  if (many) {
+    const sel = h("select", { class: "cm-groupsel", "aria-label": "Switch group", onchange: e => switchGroup(e.target.value) },
+      S.groups.map(g => h("option", { value: g.id, selected: g.id === S.gid }, groupName(g) + (g.finishedAt && g.id !== S.gid ? " · finished" : ""))));
+    bar.append(h("label", { class: "cm-groupsel-wrap" }, h("small", {}, "Group"), sel));
+  }
+  if (done) bar.append(h("span", { class: "cm-finished" }, "✓ Finished the trail", many ? null : ` · ${groupName(S.group)}`));
+  return bar;
 }
 
 function render() {
@@ -541,7 +649,7 @@ function renderSpaces(id) {
 
   const nodes = new Map();
   feed.append(h("p", { class: "cm-empty" }, "Loading…"));
-  S.viewUnsubs.push(onSnapshot(query(collection(db, "posts"), where("space", "==", space.id)), snap => {
+  S.viewUnsubs.push(onSnapshot(query(gcol("posts"), where("space", "==", space.id)), snap => {
     const posts = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt));
     if (!posts.length) { put(feed, h("p", { class: "cm-empty" }, "Nothing here yet. Start the conversation.")); nodes.clear(); return; }
     const seen = new Set();
@@ -567,9 +675,9 @@ function paintSurveyBanner() {
 }
 function maybeNudge() {
   if (S.admin || !S.surveyOpen || !S.doneLoaded || S.surveyDone || !S.nudgeAt) return;
-  let seen = 0; try { seen = +localStorage.getItem("cairnNudge") || 0; } catch (e) {}
+  let seen = 0; try { seen = +localStorage.getItem("cairnNudge:" + S.gid) || 0; } catch (e) {}
   if (S.nudgeAt <= seen || document.querySelector(".cm-nudge")) return;
-  const close = () => { try { localStorage.setItem("cairnNudge", String(S.nudgeAt)); } catch (e) {} box.remove(); };
+  const close = () => { try { localStorage.setItem("cairnNudge:" + S.gid, String(S.nudgeAt)); } catch (e) {} box.remove(); };
   const box = h("div", { class: "cm-nudge", role: "dialog", "aria-label": "A note from Jason" },
     h("div", { class: "cm-nudge-card" },
       h("p", { class: "eyebrow" }, "A note from Jason"),
@@ -679,8 +787,8 @@ function renderSurvey() {
     btn.disabled = true; btn.textContent = "Laying it…"; err.textContent = "";
     try {
       const b = writeBatch(db);
-      b.set(doc(collection(db, "feedback")), data);
-      b.set(doc(db, "surveyDone", S.user.uid), { done: true });
+      b.set(doc(gcol("feedback")), data);
+      b.set(gdoc("surveyDone", S.user.uid), { done: true });
       await b.commit();
       S.surveyDone = true; celebrate();
     } catch (x) {
@@ -702,7 +810,7 @@ function composer(spaceId) {
       if (!text && !image) return;
       btn.disabled = true; msg.textContent = "";
       try {
-        await addDoc(collection(db, "posts"), { space: spaceId, uid: S.user.uid, text, image: image || null, createdAt: serverTimestamp(), reactions: {} });
+        await addDoc(gcol("posts"), { space: spaceId, uid: S.user.uid, text, image: image || null, createdAt: serverTimestamp(), reactions: {} });
         ta.value = ""; image = null; showPrev();
       } catch (x) { msg.textContent = niceError(x); }
       btn.disabled = false;
@@ -718,7 +826,7 @@ function composer(spaceId) {
 }
 
 function postNode(p) {
-  const ref = doc(db, "posts", p.id);
+  const ref = gdoc("posts", p.id);
   const el = h("article", { class: "cm-post" });
   const head = h("header", { class: "cm-post-head", "data-needs-profiles": true });
   const body = h("div", { class: "cm-post-body" });
@@ -736,7 +844,7 @@ function postNode(p) {
           type: "button", class: "cm-link", onclick: async () => {
             if (!confirm("Delete this post and its comments?")) return;
             try {
-              const cs = await getDocs(collection(db, "posts", cur.id, "comments"));
+              const cs = await getDocs(gcol("posts", cur.id, "comments"));
               await Promise.all(cs.docs.map(d => deleteDoc(d.ref)));
               await deleteDoc(ref);
             } catch (x) { toast(niceError(x)); }
@@ -766,7 +874,7 @@ function postNode(p) {
     class: "cm-btn sm", type: "button", onclick: async () => {
       const t = cinput.value.trim(); if (!t) return;
       csend.disabled = true;
-      try { await addDoc(collection(db, "posts", cur.id, "comments"), { uid: S.user.uid, text: t, createdAt: serverTimestamp(), reactions: {} }); cinput.value = ""; }
+      try { await addDoc(gcol("posts", cur.id, "comments"), { uid: S.user.uid, text: t, createdAt: serverTimestamp(), reactions: {} }); cinput.value = ""; }
       catch (x) { toast(niceError(x)); }
       csend.disabled = false;
     }
@@ -774,7 +882,7 @@ function postNode(p) {
   cwrap.append(clist, h("div", { class: "cm-cbox" }, avatar(S.user.uid, 30), cinput, emojiBtn(cinput), csend));
 
   const cmap = new Map();
-  const unsub = onSnapshot(query(collection(db, "posts", p.id, "comments"), orderBy("createdAt")), snap => {
+  const unsub = onSnapshot(query(gcol("posts", p.id, "comments"), orderBy("createdAt")), snap => {
     count = snap.size; paintToggle();
     const seen = new Set();
     snap.docs.forEach((d, i) => {
@@ -793,7 +901,7 @@ function postNode(p) {
 }
 
 function commentNode(postId, c) {
-  const ref = doc(db, "posts", postId, "comments", c.id);
+  const ref = gdoc("posts", postId, "comments", c.id);
   const el = h("div", { class: "cm-comment", "data-needs-profiles": true });
   let cur = c, editing = false;
   const paint = () => {
@@ -841,7 +949,7 @@ async function openDM(uid) {
   if (existing) return go("#c=" + encodeURIComponent(existing.id));
   const id = "dm_" + pair.join("_");
   try {
-    await setDoc(doc(db, "chats", id), { members: pair, name: "", createdBy: S.user.uid, createdAt: serverTimestamp(), lastAt: serverTimestamp(), lastText: "", lastUid: "", seen: {} });
+    await setDoc(gdoc("chats", id), { members: pair, name: "", createdBy: S.user.uid, createdAt: serverTimestamp(), lastAt: serverTimestamp(), lastText: "", lastUid: "", seen: {} });
   } catch (x) { /* already exists and we can open it */ }
   go("#c=" + encodeURIComponent(id));
 }
@@ -877,7 +985,7 @@ function renderNewChat() {
       if (picked.size === 1 && !name.value.trim()) return openDM([...picked][0]);
       btn.disabled = true;
       try {
-        const ref = await addDoc(collection(db, "chats"), { members: [S.user.uid, ...picked], name: name.value.trim() || "", createdBy: S.user.uid, createdAt: serverTimestamp(), lastAt: serverTimestamp(), lastText: "", lastUid: "", seen: {} });
+        const ref = await addDoc(gcol("chats"), { members: [S.user.uid, ...picked], name: name.value.trim() || "", createdBy: S.user.uid, createdAt: serverTimestamp(), lastAt: serverTimestamp(), lastText: "", lastUid: "", seen: {} });
         go("#c=" + encodeURIComponent(ref.id));
       } catch (x) { msg.textContent = niceError(x); btn.disabled = false; }
     }
@@ -909,13 +1017,13 @@ function renderChat(id) {
       group ? h("button", {
         class: "cm-link", onclick: async () => {
           if (!confirm("Leave this group chat?")) return;
-          try { await updateDoc(doc(db, "chats", id), { members: arrayRemove(S.user.uid) }); go("#messages"); } catch (x) { toast(niceError(x)); }
+          try { await updateDoc(gdoc("chats", id), { members: arrayRemove(S.user.uid) }); go("#messages"); } catch (x) { toast(niceError(x)); }
         }
       }, "Leave") : null);
   };
   head.addEventListener("chats", paintHead); head.addEventListener("profiles", paintHead); paintHead();
 
-  const markSeen = () => { updateDoc(doc(db, "chats", id), { [`seen.${S.user.uid}`]: serverTimestamp() }).catch(() => {}); };
+  const markSeen = () => { updateDoc(gdoc("chats", id), { [`seen.${S.user.uid}`]: serverTimestamp() }).catch(() => {}); };
   const showReply = () => {
     clear(replyBar); replyBar.hidden = !replyTo;
     if (replyTo) replyBar.append(h("div", {}, h("small", {}, "Replying to ", nameOf(replyTo.uid)), h("p", {}, replyTo.text)), h("button", { class: "cm-x", "aria-label": "Cancel reply", onclick: () => { replyTo = null; showReply(); } }, "×"));
@@ -928,11 +1036,11 @@ function renderChat(id) {
       if (!text && !image) return;
       send.disabled = true; msg.textContent = "";
       try {
-        await addDoc(collection(db, "chats", id, "messages"), {
+        await addDoc(gcol("chats", id, "messages"), {
           uid: S.user.uid, text, image: image || null, createdAt: serverTimestamp(), reactions: {},
           replyTo: replyTo ? { id: replyTo.id, uid: replyTo.uid, text: (replyTo.text || "Photo").slice(0, 140) } : null
         });
-        await updateDoc(doc(db, "chats", id), { lastAt: serverTimestamp(), lastText: (text || "📷 Photo").slice(0, 120), lastUid: S.user.uid, [`seen.${S.user.uid}`]: serverTimestamp() });
+        await updateDoc(gdoc("chats", id), { lastAt: serverTimestamp(), lastText: (text || "📷 Photo").slice(0, 120), lastUid: S.user.uid, [`seen.${S.user.uid}`]: serverTimestamp() });
         ta.value = ""; image = null; replyTo = null; showImg(); showReply(); ta.style.height = "";
       } catch (x) { msg.textContent = niceError(x); }
       send.disabled = false; ta.focus({ preventScroll: true });
@@ -945,7 +1053,7 @@ function renderChat(id) {
       h("div", { class: "cm-chat-row" }, photoPicker(async f => { try { image = await compress(f, 1400); showImg(); } catch (x) { msg.textContent = x.message; } }), emojiBtn(ta), ta, send), msg)));
 
   let first = true;
-  S.viewUnsubs.push(onSnapshot(query(collection(db, "chats", id, "messages"), orderBy("createdAt", "desc"), limit(200)), snap => {
+  S.viewUnsubs.push(onSnapshot(query(gcol("chats", id, "messages"), orderBy("createdAt", "desc"), limit(200)), snap => {
     const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 120;
     const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() })).reverse();
     clear(list);
@@ -960,7 +1068,7 @@ function renderChat(id) {
 
 function messageNode(chatId, m, showName, onReply) {
   const mine = m.uid === S.user.uid;
-  const ref = doc(db, "chats", chatId, "messages", m.id);
+  const ref = gdoc("chats", chatId, "messages", m.id);
   const tools = h("div", { class: "cm-mtools", hidden: true },
     h("button", { class: "cm-link", onclick: () => onReply(m) }, "Reply"),
     mine ? h("button", {
@@ -1056,38 +1164,54 @@ function renderHost() {
       const first = fname.value.trim().split(/\s+/)[0] || "";
       const existing = current[e];
       try {
+        if (!existing) {
+          // Already a member of another group? Add this group to his list.
+          const other = await getDoc(doc(db, "members", e));
+          if (other.exists()) {
+            await setDoc(doc(db, "members", e), { groups: arrayUnion(S.gid), ...(first ? { name: first } : {}) }, { merge: true });
+            put(msg, `Added ${first || other.data().name || e} to ${groupName(S.group)}. He's also in another group. `, h("br"), inviteBtn(e, first || other.data().name || "", "Send the invite email"));
+            email.value = ""; fname.value = ""; return;
+          }
+        }
         if (existing) {
           const n = first || existing.name || "";
           if (first && first !== existing.name) await setDoc(doc(db, "members", e), { name: first }, { merge: true });
           const when = existing.invitedAt ? `You last sent an invite ${when_(existing.invitedAt)}.` : "You haven't sent an invite yet.";
-          put(msg, h("b", {}, `${n || e} is already in the group. `), when + " ", h("br"), inviteBtn(e, n, existing.invitedAt ? "Send it again" : "Send the invite email"));
+          put(msg, h("b", {}, `${n || e} is already in ${groupName(S.group)}. `), when + " ", h("br"), inviteBtn(e, n, existing.invitedAt ? "Send it again" : "Send the invite email"));
         } else {
-          await setDoc(doc(db, "members", e), { addedAt: serverTimestamp(), name: first });
+          await setDoc(doc(db, "members", e), { addedAt: serverTimestamp(), name: first, groups: [S.gid] });
           put(msg, `Added ${first || e}. `, h("br"), inviteBtn(e, first, "Send the invite email"));
         }
         email.value = ""; fname.value = "";
       } catch (x) { msg.textContent = niceError(x); }
     }
   }, "Add to the group");
-  S.viewUnsubs.push(onSnapshot(collection(db, "members"), snap => {
+  S.viewUnsubs.push(onSnapshot(query(collection(db, "members"), where("groups", "array-contains", S.gid)), snap => {
     current = {}; snap.docs.forEach(d => { current[d.id] = d.data(); });
     const rows = snap.docs.map(d => ({ e: d.id, n: d.data().name || "", inv: d.data().invitedAt })).sort((a, b) => (a.n || a.e).localeCompare(b.n || b.e));
     put(list, ...(rows.length ? rows.map(({ e, n, inv }) => h("div", { class: "cm-memrow" }, h("span", {}, n ? h("b", {}, n + " ") : null, h("small", {}, e), h("small", { class: inv ? "cm-invited" : "cm-notinvited" }, inv ? `Invited ${when_(inv)}` : "Not invited yet")), inviteBtn(e, n, inv ? "Resend" : "Invite", "cm-link"),
-      h("button", { class: "cm-link", onclick: async () => { if (confirm(`Remove ${e}? They won't be able to get in anymore.`)) { try { await deleteDoc(doc(db, "members", e)); } catch (x) { toast(niceError(x)); } } } }, "Remove"))) : [h("p", { class: "cm-empty" }, "No members added yet.")]));
+      h("button", { class: "cm-link", onclick: async () => {
+        if (!confirm(`Remove ${n || e} from ${groupName(S.group)}? He won't be able to get into this group anymore.`)) return;
+        try {
+          const ref = doc(db, "members", e), d = await getDoc(ref);
+          const left = ((d.exists() && d.data().groups) || []).filter(g => g !== S.gid);
+          if (left.length) await updateDoc(ref, { groups: arrayRemove(S.gid) }); else await deleteDoc(ref);
+        } catch (x) { toast(niceError(x)); }
+      } }, "Remove"))) : [h("p", { class: "cm-empty" }, "No one added to this group yet.")]));
   }));
   const backup = h("button", {
     class: "cm-ghost", onclick: async () => {
       backup.disabled = true; backup.textContent = "Gathering…";
       try {
-        const out = { exportedAt: new Date().toISOString(), profiles: {}, posts: [] };
-        (await getDocs(collection(db, "profiles"))).forEach(d => { const { photo, ...rest } = d.data(); out.profiles[d.id] = rest; });
-        for (const d of (await getDocs(collection(db, "posts"))).docs) {
+        const out = { exportedAt: new Date().toISOString(), group: groupName(S.group), profiles: {}, posts: [] };
+        (await getDocs(gcol("profiles"))).forEach(d => { const { photo, ...rest } = d.data(); out.profiles[d.id] = rest; });
+        for (const d of (await getDocs(gcol("posts"))).docs) {
           const p = { id: d.id, ...d.data(), comments: [] };
-          (await getDocs(collection(db, "posts", d.id, "comments"))).forEach(c => p.comments.push({ id: c.id, ...c.data() }));
+          (await getDocs(gcol("posts", d.id, "comments"))).forEach(c => p.comments.push({ id: c.id, ...c.data() }));
           out.posts.push(p);
         }
         const blob = new Blob([JSON.stringify(out, (k, v) => (v && v.toDate ? v.toDate().toISOString() : v), 2)], { type: "application/json" });
-        const a = h("a", { href: URL.createObjectURL(blob), download: `cairn-backup-${new Date().toISOString().slice(0, 10)}.json` });
+        const a = h("a", { href: URL.createObjectURL(blob), download: `cairn-${S.gid}-backup-${new Date().toISOString().slice(0, 10)}.json` });
         document.body.append(a); a.click(); a.remove();
       } catch (x) { toast(niceError(x)); }
       backup.disabled = false; backup.textContent = "Download a backup";
@@ -1095,7 +1219,7 @@ function renderHost() {
   }, "Download a backup");
   const weeks = SPACES.filter(s => s.week);
   const setSurvey = async on => {
-    try { await setDoc(doc(db, "settings", "group"), { surveyOpen: on, updatedAt: serverTimestamp() }, { merge: true }); toast(on ? "Survey open ✓" : "Survey closed"); }
+    try { await setDoc(gdoc(), { surveyOpen: on, updatedAt: serverTimestamp() }, { merge: true }); toast(on ? "Survey open ✓" : "Survey closed"); }
     catch (x) { toast(niceError(x)); }
   };
   const n = weekNow();
@@ -1118,7 +1242,7 @@ function renderHost() {
   // Who's laid a stone. Names only, never linked to what anyone wrote.
   const loadWho = async () => {
     try {
-      const done = new Set((await getDocs(collection(db, "surveyDone"))).docs.map(d => d.id));
+      const done = new Set((await getDocs(gcol("surveyDone"))).docs.map(d => d.id));
       const men = Object.entries(S.profiles).filter(([u, p]) => u !== S.user.uid && !ADMINS.includes((p.email || "").toLowerCase()))
         .sort((a, b) => (a[1].name || "").localeCompare(b[1].name || ""));
       if (!men.length) { put(whoBox); return; }
@@ -1138,8 +1262,8 @@ function renderHost() {
   const weekName = n => (SPACES.find(s => s.week === n) || {}).name || `Week ${n}`;
   const loadSurvey = async () => {
     try {
-      const rows = (await getDocs(collection(db, "feedback"))).docs.map(d => ({ id: d.id, ...d.data() }));
-      const men = (await getDocs(collection(db, "members"))).docs.filter(d => !ADMINS.includes(d.id)).length;
+      const rows = (await getDocs(gcol("feedback"))).docs.map(d => ({ id: d.id, ...d.data() }));
+      const men = (await getDocs(query(collection(db, "members"), where("groups", "array-contains", S.gid)))).docs.filter(d => !ADMINS.includes(d.id)).length;
       if (!rows.length) { put(svBox, h("p", { class: "cm-sv-big" }, h("b", {}, "0"), men ? ` of ${men} back` : " back", h("span", {}, "No stones laid yet."))); return; }
       const wk = k => { const m = {}; rows.forEach(r => (r[k] || []).forEach(n => { m[n] = (m[n] || 0) + 1; })); return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([n, c]) => `${weekName(+n)} (${c})`).join(", ") || "–"; };
       const nx = {}; rows.forEach(r => (r.next || []).forEach(k => { nx[k] = (nx[k] || 0) + 1; }));
@@ -1163,7 +1287,7 @@ function renderHost() {
   loadWho();
   const nudge = async () => {
     if (!confirm("Send a reminder? Anyone who hasn't added his stone yet will see a note from you next time he opens Cairn.")) return;
-    try { await setDoc(doc(db, "settings", "group"), { nudgeAt: serverTimestamp() }, { merge: true }); toast("Reminder sent ✓"); }
+    try { await setDoc(gdoc(), { nudgeAt: serverTimestamp() }, { merge: true }); toast("Reminder sent ✓"); }
     catch (x) { toast(niceError(x)); }
   };
   const REMIND = "Hey brother, if you haven't yet, take five minutes and add your stone. It's the survey in Cairn, under Spaces, and it's anonymous. It'll help the next group of men!! https://cairnmen.com/community/#s=survey";
@@ -1178,18 +1302,59 @@ function renderHost() {
     h("a", { class: "cm-small-link", href: "#s=survey" }, "Preview the survey →"),
     whoBox,
     svBox);
+  // Groups: each one private. Start a new one, switch between them, mark one finished.
+  const gname = h("input", { type: "text", maxlength: 40, placeholder: "Name it, like Spring 2027", autocomplete: "off" });
+  const gmsg = h("p", { class: "cm-err", role: "status" });
+  const startGroup = h("button", { class: "cm-btn sm", onclick: async () => {
+    const name = gname.value.trim();
+    if (!name) { gmsg.textContent = "Give the new group a name first."; return; }
+    let id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "group";
+    if (S.groups.some(g => g.id === id)) id += "-" + Date.now().toString(36).slice(-4);
+    if (!confirm(`Start a new group called "${name}"? It begins as a blank slate, private to the men you add to it.`)) return;
+    startGroup.disabled = true;
+    try {
+      await setDoc(doc(db, "groups", id), { name, createdAt: serverTimestamp(), openThrough: 1, surveyOpen: false });
+      const g = { id, name, createdAt: { toMillis: () => Date.now() }, openThrough: 1 };
+      S.groups.unshift(g);
+      toast(`${name} is ready ✓`);
+      await switchGroup(id);
+    } catch (x) { gmsg.textContent = niceError(x); startGroup.disabled = false; }
+  } }, "Start a new group");
+  const groupStatus = g => g.finishedAt ? "Finished" : g.surveyOpen ? "At the finish" : `Open through Week ${String(g.openThrough || 1).padStart(2, "0")}`;
+  const groupsCard = h("div", { class: "cm-card flat" },
+    h("h2", {}, "Your groups"),
+    h("p", { class: "cm-small" }, "Each group is completely private, with its own Base Camp, weeks, messages and survey. Men only ever see their own group. You can step into any of them."),
+    h("div", { class: "cm-grouplist" }, S.groups.map(g => h("div", { class: "cm-grouprow" + (g.id === S.gid ? " on" : "") },
+      h("span", {}, h("b", {}, groupName(g)), h("small", {}, groupStatus(g))),
+      g.id === S.gid ? h("small", { class: "cm-here" }, "You're here") : h("button", { class: "cm-link", onclick: () => switchGroup(g.id) }, "Open")))),
+    h("div", { class: "cm-addform" }, gname, startGroup), gmsg);
+  const finish = async on => {
+    if (on && !confirm(`Mark ${groupName(S.group)} as finished? Every week opens for good and the survey closes. Nobody loses access, ever. The men can keep posting, reading and messaging.`)) return;
+    if (!on && !confirm(`Reopen ${groupName(S.group)}? Weeks go back to what you'd opened before.`)) return;
+    try { await setDoc(gdoc(), { finishedAt: on ? serverTimestamp() : null, surveyOpen: false, updatedAt: serverTimestamp() }, { merge: true }); toast(on ? "Marked finished ✓" : "Reopened"); }
+    catch (x) { toast(niceError(x)); }
+  };
+  const finishCard = h("div", { class: "cm-card flat" },
+    h("h2", {}, S.group.finishedAt ? "This group has finished" : "When the twelve weeks wrap"),
+    h("p", { class: "cm-small" }, S.group.finishedAt
+      ? "Every week stays open and the men keep their access for life. They can sign in, read back through everything, post in Base Camp and message each other anytime."
+      : "Mark the group finished once you're done. Every week opens for good and the survey closes, but nobody loses access. The men keep everything for life."),
+    S.group.finishedAt ? h("button", { class: "cm-ghost", onclick: () => finish(false) }, "Reopen the group") : h("button", { class: "cm-ghost", onclick: () => finish(true) }, "Mark finished"));
   shell("host", h("div", { class: "cm-main" },
-    h("header", { class: "cm-space-head" }, h("p", { class: "eyebrow" }, "Only you see this"), h("h1", {}, "Host ", h("em", {}, "tools"))),
-    weekCard,
+    h("header", { class: "cm-space-head" }, h("p", { class: "eyebrow" }, "Only you see this"), h("h1", {}, "Host ", h("em", {}, "tools")),
+      h("p", { class: "cm-lead" }, "You're looking at ", h("b", {}, groupName(S.group)), ". Everything below is for this group only.")),
+    groupsCard,
+    S.group.finishedAt ? null : weekCard,
     h("div", { class: "cm-card flat" },
-      h("h2", {}, "Who can get in"),
+      h("h2", {}, "Who's in ", groupName(S.group)),
       h("p", { class: "cm-small" }, "Add his first name and the email he'll sign in with, then send the invite. It opens your email app with a welcome note to him, ready to send."),
       h("div", { class: "cm-addform" }, fname, email, add), msg, list),
     surveyCard,
     h("div", { class: "cm-card flat" },
       h("h2", {}, "Backup"),
       h("p", { class: "cm-small" }, "Saves every post, comment and profile to a file on your device. Direct messages stay private and aren't included."),
-      backup)));
+      backup),
+    finishCard));
 }
 
 // Give the tab row a solid full-width background only once it's pinned to the top
