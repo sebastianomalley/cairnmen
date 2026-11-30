@@ -513,7 +513,7 @@ _JS = ver("js/community.js", "js/firebase-config.js")
 _cm = head("../", "Community | Cairn", "The private space for Cairn members.", " cm-body") + header("../", None) + f'''
 <section class="cm-wrap">
   <div id="cm-app" class="cm-app" data-spaces='{_json.dumps(_spaces).replace("'", "&#39;")}' data-start="{START}" data-home="../" data-edition="{EDITION}">
-    <div class="cm-loading">Opening the door…</div>
+    <div class="cm-loading" role="status"><div class="cm-load-stones" aria-hidden="true"><span></span><span></span><span></span></div><p>Opening the door</p></div>
   </div>
   <noscript><p class="cm-loading">The community needs JavaScript turned on.</p></noscript>
 </section>

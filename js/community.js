@@ -350,8 +350,13 @@ onAuthStateChanged(auth, user => {
   boot(user);
 });
 
+// Three stones settle into a stack while the door opens
+const loader = () => h("div", { class: "cm-loading", role: "status" },
+  h("div", { class: "cm-load-stones", "aria-hidden": "true" }, h("span"), h("span"), h("span")),
+  h("p", {}, "Opening the door"));
+
 async function boot(user) {
-  gate(true); put(root, h("div", { class: "cm-loading" }, "Opening the door…"));
+  gate(true); put(root, loader());
   const email = (user.email || "").toLowerCase();
   S.admin = ADMINS.includes(email);
   if (!user.emailVerified) return renderVerify(user);
@@ -415,7 +420,7 @@ async function switchGroup(id) {
   stopAll();
   S.gid = id; S.group = S.groups.find(g => g.id === id) || {}; S.openThrough = 1; S.surveyOpen = false; S.nudgeAt = 0;
   await loadEdition();
-  gate(true); put(root, h("div", { class: "cm-loading" }, "Opening the door…"));
+  gate(true); put(root, loader());
   history.replaceState(null, "", location.pathname + (location.hash === "#host" ? "#host" : "#s=general"));
   await enterGroup();
 }
