@@ -111,3 +111,10 @@ if (memberBar) {
   try { member = localStorage.getItem('cairnMember') === '1'; } catch (e) {}
   if (member) memberBar.hidden = false;
 }
+
+// Members who've signed in before see "Your group" up top instead of "Sign in"
+(function () {
+  var m = false; try { m = localStorage.getItem('cairnMember') === '1'; } catch (e) {}
+  if (!m) return;
+  document.querySelectorAll('[data-member-link] span').forEach(function (s) { s.textContent = 'Your group'; });
+})();

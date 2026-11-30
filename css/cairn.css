@@ -1147,3 +1147,20 @@ html.sv-hold, html.sv-hold body { overflow: hidden; }
 .cm-grouprow small { opacity: .75; }
 .cm-grouprow.on b { color: #B0713E; }
 .cm-here { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: #B0713E; opacity: 1 !important; }
+/* Sign in, quiet, right beside Join */
+.cairn .nav .nav-signin { display: inline-flex; align-items: center; gap: 7px; padding-left: 22px; margin-left: 4px; border-left: 1px solid rgba(30,43,36,.18); }
+.cairn .nav .nav-signin::after { display: none; }
+.cairn .nav .nav-signin svg { opacity: .8; }
+.cairn .nav .nav-signin:hover { color: #B0713E; }
+@media (max-width: 960px) {
+  .cairn .nav .nav-signin { border-left: 0; padding-left: 0; margin-left: 0; }
+}
+/* Footer: a quiet, centered sign-off */
+.cairn .c-foot-min { text-align: center; padding: 86px 0 38px; background: linear-gradient(180deg, #16201B, #111814); }
+.cairn .c-foot-min .brand { display: block; width: max-content; margin: 0 auto; }
+.cairn .c-foot-min .brand img { height: 62px; display: block; }
+.cairn .c-foot-tag { font-family: var(--serif); font-style: italic; font-size: 1.25rem; color: #E2DBCC; margin: 18px 0 0; }
+.cairn .c-foot-rule { width: 220px; height: 2px; margin: 34px auto 30px; background: linear-gradient(90deg, rgba(201,137,90,0), #C9895A 50%, rgba(201,137,90,0)); }
+.cairn .c-foot-min .fine { border: 0; margin: 0; padding: 0; justify-content: center; gap: 0; color: #8F968A; letter-spacing: .04em; }
+.cairn .c-foot-min .fine b { font-weight: 400; margin: 0 12px; }
+@media (max-width: 600px) { .cairn .c-foot-min .fine { flex-direction: column; gap: 6px; } .cairn .c-foot-min .fine b { display: none; } }

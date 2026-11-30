@@ -65,6 +65,7 @@ def header(r, active):
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="nav" id="site-nav" aria-label="Main">
       {links}
+      <a class="nav-signin" href="{r}community/" data-member-link><span>Sign in</span></a>
       <a class="btn{" is-here" if active == "join/" else ""}" href="{r}join/">Join</a>
     </nav>
   </div>
@@ -73,18 +74,13 @@ def header(r, active):
 '''
 
 def footer(r):
-    links = "".join(f'<a href="{r}{h or "./"}">{t}</a>' for h, t in NAV) + f'<a href="{r}join/">Join the list</a><a href="{r}community/">Member sign in</a>'
     return f'''</main>
-<footer class="foot c-foot">
+<footer class="foot c-foot c-foot-min">
   <div class="wrap">
-    <div class="row">
-      <div>
-        <a class="brand" href="{r or "./"}" aria-label="Cairn home"><img src="{r}img/cairn-men-horizontal-cream.svg" alt="Cairn, a gathering of men" width="200" height="54"></a>
-        <p style="margin-top:20px;max-width:38ch">A gathering of men, wherever you are.</p>
-      </div>
-      <div class="c-foot-links">{links}</div>
-    </div>
-    <div class="fine"><span>&copy; <span id="year">2026</span> Cairn</span><span>A peer group, not therapy or counseling.</span></div>
+    <a class="brand" href="{r or "./"}" aria-label="Cairn home"><img src="{r}img/cairn-men-horizontal-cream.svg" alt="Cairn, a gathering of men" width="200" height="54"></a>
+    <p class="c-foot-tag">A gathering of men, wherever you are.</p>
+    <div class="c-foot-rule" aria-hidden="true"></div>
+    <p class="fine"><span>&copy; <span id="year">2026</span> Cairn</span><b aria-hidden="true">&middot;</b><span>A peer group, not therapy or counseling.</span></p>
   </div>
 </footer>
 <script src="{r}js/main.js?v={J}"></script>
