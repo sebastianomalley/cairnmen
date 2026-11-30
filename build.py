@@ -304,13 +304,9 @@ PAGES["resources/index.html"] = ("resources/", "Resources | Cairn",
 
 # ---------------------------------------------------------------- ABOUT
 PAGES["about/index.html"] = ("about/", "About | Cairn",
-"Jason O'Malley on who he is and why he started Cairn, a gathering of men.", "", '''<section class="hero small c-hero c-about-hero">
-  <div class="orbs c-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
-  <div class="inner">
-    <img class="c-about-photo" src="../img/jason.jpg" alt="Jason O'Malley, smiling, with a grey beard" width="300" height="375">
-    <p class="eyebrow">About</p>
-    <h1>Who <em>am I?</em></h1>
-  </div>
+"Jason O'Malley on who he is and why he started Cairn, a gathering of men.", "", '''<section class="c-who">
+  <div class="c-who-photo"><img src="../img/jason.jpg" alt="Jason O'Malley, smiling, with a grey beard" width="900" height="900"></div>
+  <div class="c-who-title"><h1>Who <em>am I?</em></h1></div>
 </section>
 <section class="sec c-sand c-about-sec">
   <div class="wrap c-about-one">
