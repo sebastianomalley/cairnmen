@@ -324,7 +324,7 @@ PAGES["about/index.html"] = ("about/", "About | Cairn",
       // Sign "Jason" once, the first time someone scrolls to it. After that it's just there.
       (function () {
         var el = document.querySelector(".c-sig svg"); if (!el) return;
-        var seen = false; try { seen = localStorage.getItem("cairnSigned") === "1"; } catch (e) {}
+        var seen = false; try { seen = localStorage.getItem("cairnSignedPen") === "1"; } catch (e) {}
         var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (seen || still || !("IntersectionObserver" in window)) return;
         el.classList.add("sig-wait");
@@ -332,7 +332,7 @@ PAGES["about/index.html"] = ("about/", "About | Cairn",
           if (!es[0].isIntersecting) return;
           io.disconnect();
           setTimeout(function () { el.classList.add("sig-go"); }, 350);
-          try { localStorage.setItem("cairnSigned", "1"); } catch (e) {}
+          try { localStorage.setItem("cairnSignedPen", "1"); } catch (e) {}
         }, { threshold: 0, rootMargin: "0px 0px -15% 0px" });
         io.observe(el.parentNode);
       })();
