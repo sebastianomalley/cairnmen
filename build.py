@@ -82,7 +82,7 @@ def footer(r):
         <a class="brand" href="{r or "./"}" aria-label="Cairn home"><img src="{r}img/cairn-men-horizontal-cream.svg" alt="Cairn, a gathering of men" width="200" height="54"></a>
         <p style="margin-top:20px;max-width:38ch">A gathering of men, wherever you are.</p>
       </div>
-      <div><h4>Cairn</h4>{links}</div>
+      <div class="c-foot-links">{links}</div>
     </div>
     <div class="fine"><span>&copy; <span id="year">2026</span> Cairn</span><span>A peer group, not therapy or counseling.</span></div>
   </div>
@@ -304,20 +304,21 @@ PAGES["resources/index.html"] = ("resources/", "Resources | Cairn",
 
 # ---------------------------------------------------------------- ABOUT
 PAGES["about/index.html"] = ("about/", "About | Cairn",
-"Jason O'Malley on why he started Cairn, a gathering of men.", "", page_hero(
-"About", "Why I started <em>Cairn.</em>",
-"Not a leader. Someone who holds the door open and sits alongside you.") + '''
+"Jason O'Malley on who he is and why he started Cairn, a gathering of men.", "", page_hero(
+"About", "Who <em>am I?</em>",
+"Honestly, it depends on the day.") + '''
 <section class="sec c-sand">
   <div class="wrap c-about">
     <img class="c-photo reveal" src="../img/jason.jpg" alt="Jason O'Malley, smiling, with a grey beard">
     <div class="reveal">
-      <p>I grew up in a small town in Connecticut, one of three boys. When I was 12 we moved to Wilmington, North Carolina. From the outside we probably looked like a normal, busy family. We played tennis, soccer, we swam. Inside the house it was a different story. My parents' marriage was toxic. My dad was a dark cloud who mostly showed up to yell. One of my brothers beat me up, and when I told my mom, she said that's just how brothers love each other. Everybody criticized everybody. Nobody said good job. I spent my whole childhood chasing approval that was never going to come.</p>
-      <p>That kind of house makes a kid easy to take advantage of. As a teenager I was sexually assaulted, more than once, by people I knew and trusted. A teacher saw I wasn't getting what I needed at home and used that too. When I tried to tell my mom, it didn't land. So I stopped talking about it. I went from straight A's to barely getting by. I fell in with the wrong crowd. I was silent on the outside and screaming on the inside.</p>
-      <p>My parents split up my senior year, and my dad moved across the country. I got my act together, finished college, and found my way to New York and then LA, working in film and acting. I'd found something I loved.</p>
-      <p>Then, when I was 29, my younger brother Scott died. He was 25. He'd just gotten clean and was crushing it in school. After he died, we found out he'd graduated with honors. Losing him knocked all the light out of me. I left LA, moved back to New York, and went from never smoking to three packs a day. I drank, and leaned on medication to numb the pain. My family didn't talk about it. Everyone grieved alone.</p>
-      <p>Getting out of that took a long time, and it didn't happen all at once. I started laying stones. Therapy. Stacks of workbooks. Learning how to have conflict without it turning into a war. Eventually a men's group, where for the first time I could just be where I was and other men met me there. And then training as an end-of-life doula, sitting with people at the end and hearing, again and again, that everyone's a work in progress.</p>
-      <p>At some point it was like a switch flipped. I can't tell you exactly when. Maybe one more stone just settled into place. I stopped compromising who I was. I started speaking up, standing in what I value, and letting people choose whether to meet me there.</p>
-      <p>None of what happened to me defines me, and none of what happened to you has to define you. I started Cairn because I know what it's like to carry it alone, and what changed when I didn't have to. I'm not here to lead anyone anywhere. I'm here to open the door, hold the space, and sit alongside you.</p>
+      <p>That's a good question. Some days I feel like I've got a pretty good sense of who I am. Other days I feel like I know absolutely nothing about myself. That cycle keeps repeating, and I've made my peace with it. The more I learn, the less I feel like I know, and I'm okay with that.</p>
+      <p>I grew up in Connecticut and North Carolina, and I've lived in New York, Los Angeles, Boston and now the DC area. I've worked in film, acting, events and teaching. Like a lot of people, I've been through some rough stretches. Hard things in my family, big changes, and loss that knocked the light out of me for a while.</p>
+      <p>For a long time I carried all of that around like a verdict. It wasn't until I started going inward, intentionally and consistently, that I began to see it differently. Most people are doing the best they can with the tools they were given, and a lot of the people I love were never handed the tools. Seeing that didn't erase anything. It softened something in me. Doing my own work taught me to love people with more compassion, and to actually see them.</p>
+      <p>That work has taken a lot of forms. Therapy. Stacks of workbooks. A men's group where I could just be where I was and other men met me there. Training as an end-of-life doula, sitting with people near the end and hearing again and again that everyone's a work in progress.</p>
+      <p>Here's what I keep coming back to. Nothing matters more to me than love. Learning how to love myself and the people around me is the lens I try to see everything through, and what I think that should look like gets challenged just about every day. Just when I think I've got something figured out, life knocks me down a step and reminds me there's an endless amount to learn. I'm grateful for that and humbled by it. Some days I'm in awe of it, and if I'm honest, a little afraid of it too.</p>
+      <p>Not long ago I had an Uber driver, an older guy who'd clearly lived some life. I asked if he had any wisdom for me. He said, &ldquo;Life is all an illusion, but it's an illusion you have to take seriously.&rdquo; That stuck with me. There are days I wonder what all of this is for, and I don't have an answer. Maybe that's not the thing to chase. Maybe what makes us feel alive is in the pursuit, in showing up for it anyway.</p>
+      <p>Mostly I think of myself as a student. An observer of what it is to be human... the feelings, the loss, the joy, the ebbs and flows. Riding the wave, as they say. And one thing I know for sure is you can only get so far on your own thinking. White knuckling it alone only takes you so far. Life just feels better done with other people.</p>
+      <p>That's why I started Cairn. Not because I've got it all figured out. I don't. I'm not here to lead anyone anywhere. I just want to open the door, hold the space, and sit alongside you while we figure out what matters most, together.</p>
       <p class="c-sign">With love,<br>Jason</p>
     </div>
   </div>

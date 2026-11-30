@@ -1075,3 +1075,5 @@ html.sv-hold, html.sv-hold body { overflow: hidden; }
 @keyframes svVeil { from { opacity: 0; } to { opacity: 1; } }
 @keyframes svVeilOut { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sv-moment-close { animation-delay: .4s; } }
+/* On phones the side headings stack above the text, so they shouldn't stick */
+@media (max-width: 960px) { .split > .side .stick { position: static; } }
