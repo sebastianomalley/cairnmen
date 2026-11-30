@@ -1068,7 +1068,9 @@ html.sv-hold, html.sv-hold body { overflow: hidden; }
 .sv-moment .sv-done { padding: 0; max-width: 520px; }
 .sv-moment .sv-done h2 { color: #EFE8DA; }
 .sv-moment .sv-done p { color: #D8D2C4; }
-.sv-moment .sv-done .sv-sign { color: #C9B48E; }
+.sv-moment .sv-done .sv-sign { color: #C9B48E !important; }
+.sv-moment .sv-moment-close { color: #EFE8DA; border-color: #C08A5C; padding: 13px 24px; font-size: .8rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.sv-moment .sv-moment-close:hover, .sv-moment .sv-moment-close:focus-visible { background: #B0713E; border-color: #B0713E; color: #fff; }
 .sv-moment-close { margin-top: 26px; animation: svFade 1s ease 3.8s both; }
 @keyframes svVeil { from { opacity: 0; } to { opacity: 1; } }
 @keyframes svVeilOut { from { opacity: 1; } to { opacity: 0; } }
