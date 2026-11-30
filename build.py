@@ -319,7 +319,24 @@ PAGES["about/index.html"] = ("about/", "About | Cairn",
       <p>When the group ended, I knew I wanted that kind of connection to be a regular part of my life, and I figured other men probably did too. That's why I started Cairn. Not because I've got it all figured out, but because I don't, and I'd rather do life with other people. The everyday stuff is great. I love it. But we've all got a lot going on, and we need each other on a deeper level too. There's something kind of magical that happens when a few of us sit down and get real.</p>
       <p>Here's where I'm at. I've lived a pretty full life, and the only thing that really seems to matter is love. I don't know what else there is, and honestly, I don't feel like I need anything else. That's what I bring into every gathering, and I hope to see you inside.</p>
       <p class="c-with">With love,</p>
-      <p class="c-sig">Jason</p>
+      <p class="c-sig"><span>Jason</span></p>
+      <script>
+      // Sign "Jason" once, the first time someone scrolls to it. After that it's just there.
+      (function () {
+        var el = document.querySelector(".c-sig span"); if (!el) return;
+        var seen = false; try { seen = localStorage.getItem("cairnSigned") === "1"; } catch (e) {}
+        var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (seen || still || !("IntersectionObserver" in window)) return;
+        el.classList.add("sig-wait");
+        var io = new IntersectionObserver(function (es) {
+          if (!es[0].isIntersecting) return;
+          io.disconnect();
+          setTimeout(function () { el.classList.add("sig-go"); }, 350);
+          try { localStorage.setItem("cairnSigned", "1"); } catch (e) {}
+        }, { threshold: 0, rootMargin: "0px 0px -15% 0px" });
+        io.observe(el.parentNode);
+      })();
+      </script>
     </div>
   </div>
 </section>

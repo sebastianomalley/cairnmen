@@ -1127,3 +1127,18 @@ html.sv-hold, html.sv-hold body { overflow: hidden; }
 .c-about-sec .c-sig { font-family: "Yellowtail", cursive; font-size: 3.6rem; }
 .cairn .c-about-sec { border-top: 0; }
 .c-about-sec { padding-top: clamp(20px, 4vw, 60px); } @media (max-width: 899px) { .c-who-title { padding-bottom: 28px; } }
+/* Signature writes itself in, left to right, the first time */
+.c-about-sec .c-sig span { display: inline-block; padding: 0 .35em .12em .2em; margin-left: -.2em; }
+.c-sig span.sig-wait, .c-sig span.sig-go {
+  -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 52%); mask-image: linear-gradient(90deg, #000 45%, transparent 52%);
+  -webkit-mask-size: 220% 100%; mask-size: 220% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+.c-sig span.sig-go { animation: sigWrite 2.4s forwards; }
+/* Uneven like a real hand: slow on the J, a small pen lift, then it flows */
+@keyframes sigWrite {
+  0%   { -webkit-mask-position: 100% 0; mask-position: 100% 0; animation-timing-function: cubic-bezier(.3,.1,.6,1); }
+  34%  { -webkit-mask-position: 80% 0; mask-position: 80% 0; animation-timing-function: linear; }
+  44%  { -webkit-mask-position: 78% 0; mask-position: 78% 0; animation-timing-function: cubic-bezier(.4,0,.6,1); }
+  80%  { -webkit-mask-position: 22% 0; mask-position: 22% 0; animation-timing-function: cubic-bezier(.2,.4,.4,1); }
+  100% { -webkit-mask-position: 0% 0; mask-position: 0% 0; }
+}
