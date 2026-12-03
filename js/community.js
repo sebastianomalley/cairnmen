@@ -26,7 +26,7 @@ const EDITION = root.dataset.edition || "";
 let SPACES = CURRENT_SPACES;
 const START = root.dataset.start || "";
 const HOME = root.dataset.home || "../";
-const EMOJI = ["👍", "❤️", "🙏", "🔥", "💪", "😂"];
+const EMOJI = ["🙏", "❤️", "👍", "🔥", "😂", "😢"];
 
 // ---------------------------------------------------------------- state
 const S = {
@@ -36,7 +36,8 @@ const S = {
   openThrough: 1,
   surveyOpen: false, nudgeAt: 0, surveyDone: false, doneLoaded: false,
   // Groups: each one is private. gid is the one he's looking at; groups are the ones he can open.
-  gid: null, groups: [], group: {}
+  gid: null, groups: [], group: {},
+  saved: {}, reports: []
 };
 
 // ---------------------------------------------------------------- tiny DOM helper (text only, never innerHTML)
@@ -492,6 +493,19 @@ function startApp() {
     snap.docChanges().forEach(ch => { if (ch.type === "removed") delete S.profiles[ch.doc.id]; else S.profiles[ch.doc.id] = ch.doc.data(); });
     document.querySelectorAll("[data-needs-profiles]").forEach(el => el.dispatchEvent(new Event("profiles")));
   }));
+  // Things he's saved for later. Only he can see these.
+  S.saved = {};
+  S.unsubs.push(onSnapshot(gdoc("saved", S.user.uid), d => {
+    S.saved = (d.exists() && d.data().items) || {};
+    document.querySelectorAll("[data-needs-saved]").forEach(el => el.dispatchEvent(new Event("saved")));
+  }, () => {}));
+  // Reports come only to Jason
+  S.reports = [];
+  if (S.admin) S.unsubs.push(onSnapshot(gcol("reports"), snap => {
+    S.reports = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt));
+    paintHostBadge();
+    document.querySelectorAll("[data-needs-reports]").forEach(el => el.dispatchEvent(new Event("reports")));
+  }, () => {}));
   S.unsubs.push(onSnapshot(query(gcol("chats"), where("members", "array-contains", S.user.uid)), snap => {
     S.chats = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.lastAt) - tsMs(a.lastAt));
     paintBadge();
@@ -528,12 +542,18 @@ function shell(active, body) {
       tab("messages", "Messages", "#messages", badge),
       tab("members", "Members", "#members"),
       tab("you", "You", "#you"),
-      S.admin ? tab("host", "Host", "#host") : null),
+      S.admin ? tab("host", "Host", "#host", h("span", { id: "cm-hbadge", class: "cm-badge", hidden: true })) : null),
     groupBar(),
     h("div", { id: "cm-svbanner" }),
     body);
   paintBadge();
+  paintHostBadge();
   paintSurveyBanner();
+}
+function paintHostBadge() {
+  const b = document.getElementById("cm-hbadge"); if (!b) return;
+  const n = S.reports.filter(r => !r.handled).length;
+  b.textContent = n; b.hidden = !n;
 }
 
 // Shown only when it matters: a switcher if he's in more than one group,
@@ -563,33 +583,152 @@ function render() {
   if (v.tab === "messages") return v.chat ? renderChat(v.chat) : renderInbox();
   if (v.tab === "new") return renderNewChat();
   if (v.tab === "members") return renderMembers();
-  if (v.tab === "you") return shell("you", renderProfileForm(false));
+  if (v.tab === "you") return shell("you", h("div", {}, renderProfileForm(false), savedList()));
   if (v.tab === "host" && S.admin) return renderHost();
   go("#s=general");
 }
 
 // ---------------------------------------------------------------- REACTIONS (shared)
-function reactionBar(ref, reactions, rorder) {
-  const mine = (reactions || {})[S.user.uid];
-  const counts = {};
-  Object.values(reactions || {}).forEach(e => { counts[e] = (counts[e] || 0) + 1; });
-  // Order reactions by when they first showed up. Older posts without an order fall back to the standard list.
-  const order = (Array.isArray(rorder) ? rorder : []).filter(e => counts[e]);
-  EMOJI.forEach(e => { if (counts[e] && !order.includes(e)) order.unshift(e); });
-  const set = async emoji => {
-    const others = Object.entries(reactions || {}).filter(([u]) => u !== S.user.uid).map(([, e]) => e);
+// Tap a reaction to add yours or take it back. Any emoji works.
+function reactor(ref, getCur) {
+  return async emoji => {
+    const cur = getCur(), reactions = cur.reactions || {}, mine = reactions[S.user.uid];
+    const counts = {}; Object.values(reactions).forEach(e => { counts[e] = (counts[e] || 0) + 1; });
+    const order = (Array.isArray(cur.rorder) ? cur.rorder : []).filter(e => counts[e]);
+    Object.keys(counts).forEach(e => { if (!order.includes(e)) order.unshift(e); });
+    const others = Object.entries(reactions).filter(([u]) => u !== S.user.uid).map(([, e]) => e);
     const next = order.filter(e => e !== mine || others.includes(e));
-    const turningOff = mine === emoji;
-    if (!turningOff && !next.includes(emoji)) next.push(emoji);
-    try { await updateDoc(ref, { [`reactions.${S.user.uid}`]: turningOff ? deleteField() : emoji, rorder: next }); }
+    const off = mine === emoji;
+    if (!off && !next.includes(emoji)) next.push(emoji);
+    try { await updateDoc(ref, { [`reactions.${S.user.uid}`]: off ? deleteField() : emoji, rorder: next.slice(-20) }); }
     catch (x) { toast(niceError(x)); }
   };
-  const picker = h("div", { class: "cm-pick", hidden: true }, EMOJI.map(e => h("button", { type: "button", "aria-label": "React " + e, onclick: () => { picker.hidden = true; set(e); } }, e)));
-  const add = h("button", { type: "button", class: "cm-chip cm-add", "aria-label": "Add a reaction", title: "React", onclick: () => { picker.hidden = !picker.hidden; } });
+}
+function reactionBar(cur, react, openSheet) {
+  const reactions = cur.reactions || {}, mine = reactions[S.user.uid];
+  const counts = {}; Object.values(reactions).forEach(e => { counts[e] = (counts[e] || 0) + 1; });
+  const order = (Array.isArray(cur.rorder) ? cur.rorder : []).filter(e => counts[e]);
+  Object.keys(counts).forEach(e => { if (!order.includes(e)) order.unshift(e); });
+  const add = h("button", { type: "button", class: "cm-chip cm-add", "aria-label": "React or more options", title: "React", onclick: openSheet });
   add.append(svgIcon(ICON_SMILE), h("span", {}, "+"));
   return h("div", { class: "cm-react" },
-    h("span", { class: "cm-pickwrap" }, add, picker),
-    h("span", { class: "cm-reacted" }, order.slice().reverse().map(e => h("button", { type: "button", class: "cm-chip" + (mine === e ? " mine" : ""), onclick: () => set(e), "aria-label": `${e} ${counts[e]}` }, e, " ", h("b", {}, counts[e])))));
+    add,
+    h("span", { class: "cm-reacted" }, order.slice().reverse().map(e => h("button", { type: "button", class: "cm-chip" + (mine === e ? " mine" : ""), onclick: () => react(e), "aria-label": `${e} ${counts[e]}` }, e, " ", h("b", {}, counts[e])))));
+}
+// Press and hold anything to open its options, like a text message
+function longPress(el, fn) {
+  let t = null, x0 = 0, y0 = 0;
+  const stop = () => { clearTimeout(t); t = null; };
+  el.addEventListener("pointerdown", e => { if (e.target.closest("a,button,textarea,input")) return; x0 = e.clientX; y0 = e.clientY; t = setTimeout(() => { t = null; el.dataset.held = "1"; fn(); }, 480); });
+  el.addEventListener("pointermove", e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(ev => el.addEventListener(ev, stop));
+  el.addEventListener("contextmenu", e => { if (!e.target.closest("a,img")) e.preventDefault(); });
+}
+
+// ---------------------------------------------------------------- THE OPTIONS SHEET
+// One sheet for posts, comments and messages: quick reactions, the full emoji list,
+// then Reply, Copy, Save, Edit and Delete (his own), Pin (Jason), Report (someone else's).
+let pickerLib = null;
+const loadPicker = () => pickerLib || (pickerLib = import("https://cdn.jsdelivr.net/npm/emoji-picker-element@1/index.js"));
+function closeSheet() {
+  const b = document.querySelector(".cm-sheet-back"); if (!b) return;
+  b.classList.add("out"); document.body.classList.remove("cm-sheet-open");
+  setTimeout(() => b.remove(), 220);
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+function openSheet(o) {
+  document.querySelectorAll(".cm-sheet-back").forEach(b => b.remove());
+  const sheet = h("div", { class: "cm-sheet", role: "dialog", "aria-modal": "true", "aria-label": "Options" });
+  const back = h("div", { class: "cm-sheet-back", onclick: e => { if (e.target === back) closeSheet(); } }, sheet);
+  const mine = o.owner === S.user.uid;
+  const item = (label, fn, cls) => h("button", { type: "button", class: "cm-si" + (cls ? " " + cls : ""), onclick: fn }, label);
+  const saved = o.save && S.saved[o.save.key];
+
+  const main = () => put(sheet,
+    h("div", { class: "cm-sheet-grab", "aria-hidden": "true" }),
+    o.react ? h("div", { class: "cm-sheet-quick" },
+      EMOJI.map(e => h("button", { type: "button", "aria-label": "React " + e, onclick: () => { closeSheet(); o.react(e); } }, e)),
+      h("button", { type: "button", class: "cm-sheet-more", "aria-label": "All emojis", onclick: all }, "+")) : null,
+    h("div", { class: "cm-sheet-list" },
+      o.reply ? item("Reply", () => { closeSheet(); o.reply(); }) : null,
+      o.text ? item("Copy text", () => {
+        closeSheet();
+        (navigator.clipboard ? navigator.clipboard.writeText(o.text) : Promise.reject()).then(() => toast("Copied"), () => prompt("Copy this", o.text));
+      }) : null,
+      o.save ? item(saved ? "Remove from saved" : "Save for later", async () => {
+        closeSheet();
+        const ref = gdoc("saved", S.user.uid);
+        try {
+          if (saved) { await updateDoc(ref, { [`items.${o.save.key}`]: deleteField() }); toast("Removed from saved"); }
+          else { await setDoc(ref, { items: { [o.save.key]: { ...o.save.item, at: Date.now() } } }, { merge: true }); toast("Saved. Find it under You."); }
+        } catch (x) { toast(niceError(x)); }
+      }) : null,
+      mine && o.edit ? item("Edit", () => { closeSheet(); o.edit(); }) : null,
+      o.pin && S.admin ? item(o.pin.on ? "Unpin" : "Pin to the top", () => { closeSheet(); o.pin.toggle(); }) : null,
+      !mine && !S.admin && o.report ? item("Report to Jason", report, "cm-si-quiet") : null,
+      (mine || (S.admin && o.hostCanDelete)) && o.del ? item("Delete", () => { closeSheet(); o.del(); }, "cm-si-danger") : null),
+    h("button", { type: "button", class: "cm-sheet-cancel", onclick: closeSheet }, "Cancel"));
+
+  function all() {
+    const holder = h("div", { class: "cm-sheet-picker" }, h("p", { class: "cm-empty" }, "Loading emojis…"));
+    put(sheet, h("div", { class: "cm-sheet-grab", "aria-hidden": "true" }),
+      h("div", { class: "cm-sheet-top" }, h("button", { type: "button", class: "cm-link", onclick: main }, "← Back"), h("b", {}, "All emojis")),
+      holder);
+    loadPicker().then(() => {
+      const p = document.createElement("emoji-picker");
+      p.className = "dark";
+      p.addEventListener("emoji-click", ev => { closeSheet(); o.react(ev.detail.unicode); });
+      put(holder, p);
+    }, () => put(holder, h("p", { class: "cm-err" }, "Couldn't load the full list. Check your connection and try again.")));
+  }
+
+  function report() {
+    const note = h("textarea", { rows: 3, maxlength: 1000, placeholder: "What's going on? Optional." });
+    const msg = h("p", { class: "cm-err", role: "status" });
+    const send = h("button", { type: "button", class: "cm-btn sm", onclick: async () => {
+      send.disabled = true;
+      try {
+        await addDoc(gcol("reports"), {
+          by: S.user.uid, about: o.owner || "", kind: o.report.kind, where: o.report.where || "",
+          text: (o.text || "(a photo)").slice(0, 1200), note: note.value.trim(), createdAt: serverTimestamp()
+        });
+        put(sheet, h("div", { class: "cm-sheet-grab", "aria-hidden": "true" }),
+          h("div", { class: "cm-sheet-done" }, h("b", {}, "Sent. Thanks for saying something."),
+            h("p", {}, "Jason will see it and may reach out to you.")),
+          h("button", { type: "button", class: "cm-sheet-cancel", onclick: closeSheet }, "Done"));
+      } catch (x) { msg.textContent = niceError(x); send.disabled = false; }
+    } }, "Send to Jason");
+    put(sheet, h("div", { class: "cm-sheet-grab", "aria-hidden": "true" }),
+      h("div", { class: "cm-sheet-report" },
+        h("b", { class: "cm-sheet-h" }, "Report to Jason"),
+        h("p", { class: "cm-sheet-sub" }, "Only Jason sees this. He won't share who sent it without asking you first. Nothing changes in the group."),
+        h("blockquote", { class: "cm-sheet-quote" }, h("small", {}, nameOf(o.owner)), h("span", {}, (o.text || "(a photo)").slice(0, 280))),
+        note, msg,
+        h("div", { class: "cm-row" }, send, h("button", { type: "button", class: "cm-ghost", onclick: main }, "Back"))));
+    note.focus();
+  }
+
+  main();
+  document.body.append(back);
+  document.body.classList.add("cm-sheet-open");
+  requestAnimationFrame(() => back.classList.add("in"));
+}
+
+// ---------------------------------------------------------------- SAVED (under You)
+function savedList() {
+  const box = h("section", { class: "cm-saved", "data-needs-saved": true, "data-needs-profiles": true });
+  const paint = () => {
+    const items = Object.entries(S.saved || {}).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+    put(box, h("h2", { class: "cm-saved-h" }, "Saved"),
+      items.length ? items.map(([key, it]) => h("div", { class: "cm-saved-row" },
+        h("div", { class: "cm-saved-txt" }, h("small", {}, nameOf(it.uid), it.label ? " · " + it.label : ""), h("p", {}, it.text || "(a photo)")),
+        h("div", { class: "cm-saved-btns" },
+          it.href ? h("a", { class: "cm-link", href: it.href }, "Open") : null,
+          h("button", { class: "cm-link", onclick: () => updateDoc(gdoc("saved", S.user.uid), { [`items.${key}`]: deleteField() }).catch(x => toast(niceError(x))) }, "Remove"))))
+        : h("p", { class: "cm-empty" }, "Nothing saved yet. Press and hold a post, comment or message, then tap Save for later."));
+  };
+  box.addEventListener("saved", paint); box.addEventListener("profiles", paint); paint();
+  return box;
 }
 
 // ---------------------------------------------------------------- SPACES
@@ -685,7 +824,7 @@ function renderSpaces(id) {
   const nodes = new Map();
   feed.append(h("p", { class: "cm-empty" }, "Loading…"));
   S.viewUnsubs.push(onSnapshot(query(gcol("posts"), where("space", "==", space.id)), snap => {
-    const posts = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt));
+    const posts = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (!!b.pinned - !!a.pinned) || (tsMs(b.createdAt) - tsMs(a.createdAt)));
     if (!posts.length) { put(feed, h("p", { class: "cm-empty" }, "Nothing here yet. Start the conversation.")); nodes.clear(); return; }
     const seen = new Set();
     const empty = feed.querySelector(".cm-empty"); if (empty) empty.remove();
@@ -865,27 +1004,37 @@ function postNode(p) {
   const el = h("article", { class: "cm-post" });
   const head = h("header", { class: "cm-post-head", "data-needs-profiles": true });
   const body = h("div", { class: "cm-post-body" });
-  const react = h("div");
+  const reactBox = h("div");
   const toggle = h("button", { type: "button", class: "cm-link cm-ctoggle" });
   const cwrap = h("div", { class: "cm-comments", hidden: !S.openComments.has(p.id) });
   const clist = h("div", { class: "cm-clist" });
   let cur = p, count = 0, editing = false;
 
+  const react = reactor(ref, () => cur);
+  const spaceName = () => (SPACES.find(x => x.id === cur.space) || {}).name || "";
+  const sheet = () => openSheet({
+    react, owner: cur.uid, text: cur.text || "",
+    reply: () => { if (cwrap.hidden) toggle.click(); else cinput.focus(); },
+    save: { key: "p_" + cur.id, item: { uid: cur.uid, text: (cur.text || "").slice(0, 400), href: "#s=" + encodeURIComponent(cur.space), label: spaceName() } },
+    edit: () => { editing = true; paintBody(); },
+    del: async () => {
+      if (!confirm("Delete this post and its comments?")) return;
+      try {
+        const cs = await getDocs(gcol("posts", cur.id, "comments"));
+        await Promise.all(cs.docs.map(d => deleteDoc(d.ref)));
+        await deleteDoc(ref);
+      } catch (x) { toast(niceError(x)); }
+    },
+    hostCanDelete: true,
+    pin: { on: !!cur.pinned, toggle: () => updateDoc(ref, { pinned: !cur.pinned }).catch(x => toast(niceError(x))) },
+    report: { kind: "post", where: "#s=" + encodeURIComponent(cur.space) }
+  });
   const paintHead = () => {
     put(head, avatar(cur.uid, 40), h("div", {}, h("b", {}, nameOf(cur.uid)), h("small", {}, when(cur.createdAt), cur.editedAt ? " · edited" : "")),
-      (cur.uid === S.user.uid || S.admin) ? h("div", { class: "cm-menu" },
-        cur.uid === S.user.uid ? h("button", { type: "button", class: "cm-link", onclick: () => { editing = true; paintBody(); } }, "Edit") : null,
-        h("button", {
-          type: "button", class: "cm-link", onclick: async () => {
-            if (!confirm("Delete this post and its comments?")) return;
-            try {
-              const cs = await getDocs(gcol("posts", cur.id, "comments"));
-              await Promise.all(cs.docs.map(d => deleteDoc(d.ref)));
-              await deleteDoc(ref);
-            } catch (x) { toast(niceError(x)); }
-          }
-        }, "Delete")) : null);
+      cur.pinned ? h("span", { class: "cm-pin-tag" }, "Pinned") : null,
+      h("button", { type: "button", class: "cm-more", "aria-label": "Post options", onclick: sheet }, "•••"));
   };
+  longPress(el, sheet);
   head.addEventListener("profiles", paintHead);
   const paintBody = () => {
     clear(body);
@@ -899,7 +1048,7 @@ function postNode(p) {
     if (cur.text) body.append(h("p", { class: "cm-text" }, linkify(cur.text)));
     if (cur.image && /^data:image\//.test(cur.image)) body.append(h("img", { class: "cm-img", src: cur.image, alt: "Photo shared by " + nameOf(cur.uid), loading: "lazy" }));
   };
-  const paintReact = () => { put(react, reactionBar(ref, cur.reactions, cur.rorder)); };
+  const paintReact = () => { put(reactBox, reactionBar(cur, react, sheet)); };
   const paintToggle = () => { toggle.textContent = cwrap.hidden ? (count ? `${count} comment${count > 1 ? "s" : ""}` : "Comment") : "Hide comments"; };
   toggle.addEventListener("click", () => { cwrap.hidden = !cwrap.hidden; cwrap.hidden ? S.openComments.delete(cur.id) : S.openComments.add(cur.id); paintToggle(); if (!cwrap.hidden) cinput.focus(); });
 
@@ -924,21 +1073,31 @@ function postNode(p) {
       seen.add(d.id);
       const c = { id: d.id, ...d.data() };
       let n = cmap.get(d.id);
-      if (!n) { n = commentNode(p.id, c); cmap.set(d.id, n); } else n.update(c);
+      if (!n) { n = commentNode(p.id, c, () => cur.space, () => cinput.focus()); cmap.set(d.id, n); } else n.update(c);
       if (clist.children[i] !== n.el) clist.insertBefore(n.el, clist.children[i] || null);
     });
     for (const [cid, n] of cmap) if (!seen.has(cid)) { n.el.remove(); cmap.delete(cid); }
   });
 
-  el.append(head, body, react, h("div", { class: "cm-post-foot" }, toggle), cwrap);
+  el.append(head, body, reactBox, h("div", { class: "cm-post-foot" }, toggle), cwrap);
   paintHead(); paintBody(); paintReact(); paintToggle();
   return { el, stop: unsub, update(np) { cur = np; paintHead(); if (!editing) paintBody(); paintReact(); } };
 }
 
-function commentNode(postId, c) {
+function commentNode(postId, c, spaceOf, focusReply) {
   const ref = gdoc("posts", postId, "comments", c.id);
   const el = h("div", { class: "cm-comment", "data-needs-profiles": true });
   let cur = c, editing = false;
+  const react = reactor(ref, () => cur);
+  const sheet = () => openSheet({
+    react, owner: cur.uid, text: cur.text || "",
+    reply: focusReply,
+    save: { key: "c_" + postId + "_" + cur.id, item: { uid: cur.uid, text: (cur.text || "").slice(0, 400), href: "#s=" + encodeURIComponent(spaceOf()), label: "comment" } },
+    edit: () => { editing = true; paint(); },
+    del: async () => { if (confirm("Delete this comment?")) { try { await deleteDoc(ref); } catch (x) { toast(niceError(x)); } } },
+    hostCanDelete: true,
+    report: { kind: "comment", where: "#s=" + encodeURIComponent(spaceOf()) }
+  });
   const paint = () => {
     clear(el);
     const bubble = h("div", { class: "cm-cbub" },
@@ -949,9 +1108,9 @@ function commentNode(postId, c) {
         h("button", { class: "cm-btn sm", onclick: async () => { try { await updateDoc(ref, { text: ta.value.trim(), editedAt: serverTimestamp() }); editing = false; paint(); } catch (x) { toast(niceError(x)); } } }, "Save"),
         h("button", { class: "cm-ghost", onclick: () => { editing = false; paint(); } }, "Cancel")));
     } else bubble.append(h("p", { class: "cm-text" }, linkify(cur.text || "")));
-    const tools = h("div", { class: "cm-ctools" }, reactionBar(ref, cur.reactions, cur.rorder),
-      cur.uid === S.user.uid ? h("button", { class: "cm-link", onclick: () => { editing = true; paint(); } }, "Edit") : null,
-      (cur.uid === S.user.uid || S.admin) ? h("button", { class: "cm-link", onclick: async () => { if (confirm("Delete this comment?")) { try { await deleteDoc(ref); } catch (x) { toast(niceError(x)); } } } }, "Delete") : null);
+    if (!editing) longPress(bubble, sheet);
+    const tools = h("div", { class: "cm-ctools" }, reactionBar(cur, react, sheet),
+      h("button", { type: "button", class: "cm-more sm", "aria-label": "Comment options", onclick: sheet }, "•••"));
     el.append(avatar(cur.uid, 30), h("div", { class: "cm-cwrap" }, bubble, tools));
   };
   el.addEventListener("profiles", paint);
@@ -1104,24 +1263,28 @@ function renderChat(id) {
 function messageNode(chatId, m, showName, onReply) {
   const mine = m.uid === S.user.uid;
   const ref = gdoc("chats", chatId, "messages", m.id);
-  const tools = h("div", { class: "cm-mtools", hidden: true },
-    h("button", { class: "cm-link", onclick: () => onReply(m) }, "Reply"),
-    mine ? h("button", {
-      class: "cm-link", onclick: async () => {
-        const t = prompt("Edit your message", m.text || "");
-        if (t == null) return;
-        try { await updateDoc(ref, { text: t.trim(), editedAt: serverTimestamp() }); } catch (x) { toast(niceError(x)); }
-      }
-    }, "Edit") : null,
-    mine ? h("button", { class: "cm-link", onclick: async () => { if (confirm("Delete this message?")) { try { await deleteDoc(ref); } catch (x) { toast(niceError(x)); } } } }, "Delete") : null);
-  const bubble = h("div", { class: "cm-bub", tabindex: 0, onclick: e => { if (e.target.closest("a,button")) return; tools.hidden = !tools.hidden; } },
+  const react = reactor(ref, () => m);
+  const sheet = () => openSheet({
+    react, owner: m.uid, text: m.text || "",
+    reply: () => onReply(m),
+    save: { key: "m_" + chatId + "_" + m.id, item: { uid: m.uid, text: (m.text || "").slice(0, 400), href: "#c=" + encodeURIComponent(chatId), label: "message" } },
+    edit: async () => {
+      const t = prompt("Edit your message", m.text || "");
+      if (t == null) return;
+      try { await updateDoc(ref, { text: t.trim(), editedAt: serverTimestamp() }); } catch (x) { toast(niceError(x)); }
+    },
+    del: async () => { if (confirm("Delete this message?")) { try { await deleteDoc(ref); } catch (x) { toast(niceError(x)); } } },
+    report: { kind: "message", where: "" }
+  });
+  const bubble = h("div", { class: "cm-bub", tabindex: 0, onclick: e => { if (e.target.closest("a,button")) return; if (bubble.dataset.held) { delete bubble.dataset.held; return; } sheet(); } },
     m.replyTo ? h("div", { class: "cm-quote" }, h("small", {}, nameOf(m.replyTo.uid)), h("p", {}, m.replyTo.text)) : null,
     m.text ? h("p", { class: "cm-text" }, linkify(m.text)) : null,
     m.image && /^data:image\//.test(m.image) ? h("img", { class: "cm-img", src: m.image, alt: "Photo from " + nameOf(m.uid), loading: "lazy" }) : null,
     h("small", { class: "cm-time" }, when(m.createdAt), m.editedAt ? " · edited" : ""));
+  longPress(bubble, sheet);
   return h("div", { class: "cm-msg" + (mine ? " mine" : "") },
     !mine && showName ? h("div", { class: "cm-msg-name" }, avatar(m.uid, 24), nameOf(m.uid)) : null,
-    bubble, reactionBar(ref, m.reactions, m.rorder), tools);
+    bubble, reactionBar(m, react, sheet));
 }
 
 // ---------------------------------------------------------------- HOST
@@ -1378,6 +1541,7 @@ function renderHost() {
   shell("host", h("div", { class: "cm-main" },
     h("header", { class: "cm-space-head" }, h("p", { class: "eyebrow" }, "Only you see this"), h("h1", {}, "Host ", h("em", {}, "tools")),
       h("p", { class: "cm-lead" }, "You're looking at ", h("b", {}, groupName(S.group)), ". Everything below is for this group only.")),
+    reportsCard(),
     groupsCard,
     S.group.finishedAt ? null : weekCard,
     h("div", { class: "cm-card flat" },
@@ -1390,6 +1554,34 @@ function renderHost() {
       h("p", { class: "cm-small" }, "Saves every post, comment and profile to a file on your device. Direct messages stay private and aren't included."),
       backup),
     finishCard));
+}
+
+// Reports from the men. Only Jason sees these, and only here.
+function reportsCard() {
+  const box = h("div", { class: "cm-card flat cm-reports", "data-needs-reports": true, "data-needs-profiles": true });
+  let showDone = false;
+  const paint = () => {
+    const open = S.reports.filter(r => !r.handled), done = S.reports.filter(r => r.handled);
+    if (!S.reports.length) { box.hidden = true; return; }
+    box.hidden = false;
+    const row = r => h("div", { class: "cm-report" + (r.handled ? " done" : "") },
+      h("small", {}, `${nameOf(r.by)} reported a ${r.kind || "post"} by ${nameOf(r.about)} · ${when_(r.createdAt)}`),
+      h("blockquote", {}, r.text || ""),
+      r.note ? h("p", {}, h("b", {}, "His note: "), r.note) : null,
+      h("div", { class: "cm-row" },
+        r.where ? h("a", { class: "cm-link", href: r.where }, "Go to it") : h("small", { class: "cm-small" }, "From a private message"),
+        r.handled
+          ? h("button", { class: "cm-link", onclick: () => deleteDoc(gdoc("reports", r.id)).catch(x => toast(niceError(x))) }, "Clear")
+          : h("button", { class: "cm-btn sm", onclick: () => updateDoc(gdoc("reports", r.id), { handled: true }).catch(x => toast(niceError(x))) }, "Mark handled")));
+    put(box,
+      h("h2", {}, "Reports", open.length ? h("span", { class: "cm-badge" }, open.length) : null),
+      h("p", { class: "cm-small" }, open.length ? "Only you can see these. Nothing has changed in the group." : "All caught up."),
+      open.map(row),
+      done.length ? h("button", { class: "cm-link", onclick: () => { showDone = !showDone; paint(); } }, showDone ? "Hide handled" : `Show handled (${done.length})`) : null,
+      showDone ? done.map(row) : null);
+  };
+  box.addEventListener("reports", paint); box.addEventListener("profiles", paint); paint();
+  return box;
 }
 
 // Give the tab row a solid full-width background only once it's pinned to the top

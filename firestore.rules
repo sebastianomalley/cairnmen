@@ -24,13 +24,13 @@ service cloud.firestore {
       return newR is map
         && newR.diff(oldR).affectedKeys().hasOnly([request.auth.uid])
         && (!(request.auth.uid in newR)
-            || newR[request.auth.uid] in ['👍', '❤️', '🙏', '🔥', '💪', '😂']);
+            || (newR[request.auth.uid] is string && newR[request.auth.uid].size() > 0
+                && newR[request.auth.uid].size() <= 16));
     }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
     function rorderOk() {
       return !('rorder' in request.resource.data)
-        || (request.resource.data.rorder is list && request.resource.data.rorder.size() <= 6
-            && request.resource.data.rorder.hasOnly(['👍', '❤️', '🙏', '🔥', '💪', '😂']));
+        || (request.resource.data.rorder is list && request.resource.data.rorder.size() <= 20);
     }
     function rateOk(v) { return v is int && v >= -1 && v <= 5; }
     function pickOk(v, opts) { return v == '' || v in opts; }
@@ -150,6 +150,28 @@ service cloud.firestore {
               && reactionsOk(request.resource.data.reactions, resource.data.reactions)));
           allow delete: if inGroup(gid) && inParent() && resource.data.uid == request.auth.uid;
         }
+      }
+
+      // ---------- Saved for later. Each man's list is his alone.
+      match /saved/{uid} {
+        allow read, delete: if inGroup(gid) && request.auth.uid == uid;
+        allow create, update: if inGroup(gid) && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['items'])
+          && request.resource.data.items is map && request.resource.data.items.size() <= 300;
+      }
+
+      // ---------- Reports. A man can send one with his name on it. Only Jason can read them.
+      match /reports/{id} {
+        allow create: if inGroup(gid)
+          && request.resource.data.keys().hasOnly(['by', 'about', 'kind', 'where', 'text', 'note', 'createdAt'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.kind in ['post', 'comment', 'message']
+          && textOk(request.resource.data.about, 128)
+          && textOk(request.resource.data.where, 300)
+          && textOk(request.resource.data.text, 1200)
+          && textOk(request.resource.data.note, 1000)
+          && request.resource.data.createdAt == request.time;
+        allow read, update, delete: if isAdmin();
       }
 
       // ---------- End-of-trail survey. Answers carry nothing about who sent them.
