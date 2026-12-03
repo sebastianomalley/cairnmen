@@ -59,7 +59,7 @@ WORKBOOK = {
   "Play, awe and adventure": ("Now that we know how we want to be together, we get to know each other through what lights us up.",
     "What did you love doing as a kid that you stopped doing?",
     "Where could a little more play or wonder fit into an ordinary week?",
-    "Take a Cairn Walk or Run and bring back one thing that stopped you."),
+    "Do a quick brain dump, then take a Cairn Walk or Run. Bring back one thing that stopped you."),
   "Where I come from": ("What lights us up now often traces back to home, to what we were encouraged to love and what we set aside.",
     "What's something you learned growing up that you still carry today?",
     "What do you want to keep from where you come from, and what do you want to put down?",

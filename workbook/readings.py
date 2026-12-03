@@ -38,7 +38,8 @@ READINGS = {
     ("How to Solve the Education Crisis for Boys and Men", "Richard Reeves, TED", "Watch", "https://www.ted.com/talks/richard_reeves_how_to_solve_the_education_crisis_for_boys_and_men", "The author of Of Boys and Men on why so many men are struggling, and why it doesn't have to be a fight."),
   ]},
 "Play, awe and adventure": {
-  "try": ["Try a Cairn Walk or Run. Walk, hike or run until your body goes quiet and you stop thinking about it. Then look around. Bring back one thing that stopped you, like a stone for the pile.",
+  "try": ["Try a Cairn Walk or Run. The idea is to get out of your head and into your body. Walk, hike or run, whatever fits your day. Ten minutes counts. If you have the time, do a quick brain dump first and get it all out on paper before you go (there are pages at the back of your workbook). Leave the phone and headphones behind if you can. When your mind wanders, notice a few things you can see, hear and feel. Then look around and bring back one thing that stopped you, like a stone for the pile.",
+          "Want to experiment? Take one Cairn Walk with a brain dump first, and one without. See if you notice a difference.",
           "Maybe say yes to something you'd normally skip."],
   "items": [
     ("How to Take an Awe Walk", "Dacher Keltner, Mindful", "Read", "https://www.mindful.org/how-to-take-an-awe-walk/", "The science behind awe, from the researcher who studies it."),
