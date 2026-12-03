@@ -294,7 +294,7 @@ td input { width: 96%; border: 0; height: 18pt; background: transparent; }
 .wtitle h1 { font-size: 40pt; margin: 4pt 0 12pt; }
 .wname { font-size: 7pt; letter-spacing: .22em; text-transform: uppercase; color: #87918B; margin-top: 8pt; }
 .welcome p { margin: 0 0 11pt; font-size: 11.5pt; line-height: 1.6; }
-.wheelbox { text-align: center; margin-top: 10pt; }
+.wheelbox { text-align: center; margin-top: 8pt; padding: 14pt 0; background: #F3ECDF; border-radius: 6pt; }
 .welcome .sign { font-size: 18pt; }
 .welcome .lead { margin-bottom: 12pt; font-size: 17pt; }
 .whead { margin-bottom: 22pt !important; }
