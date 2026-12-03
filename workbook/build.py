@@ -158,9 +158,10 @@ P.append('<section class="page"><div class="eyebrow">Tools &middot; Before a har
   + area("Right after, I'll take care of myself by... (phone on silent, a walk, a run, time alone)", 0.6)
   + area("However it goes, I want to remember...", 0.55) + '</section>')
 P.append('<section class="page"><div class="eyebrow">Tools &middot; Help someone feel seen</div><h2>Let people know <em>they matter.</em></h2>'
-  + '<p>Here&rsquo;s something I do. Feel free to try it on. At the grocery store, Home Depot, in the elevator, wherever, I say hey and use the person&rsquo;s name. If I can see a name tag, I use it. If not, I find a natural way to ask, or ask how to pronounce it. You can watch people come back online. They&rsquo;re not just someone at the register nobody gives a shit about.</p>'
+  + '<p>Here&rsquo;s something I do. Feel free to try it on. Anywhere someone&rsquo;s wearing a name tag, the grocery store, a restaurant, Home Depot, I work their name into the conversation. If I can, I read the tag without them noticing. The end works, like &ldquo;Thanks, Mike, have a great day.&rdquo; Even better is early, like &ldquo;Hey Maria, how&rsquo;s your day going?&rdquo;</p>'
+  + '<p>Then pay attention to what comes after. You can watch people come back online. They&rsquo;re not just someone at the register nobody gives a shit about. Notice how it feels compared to the times you don&rsquo;t use someone&rsquo;s name. Strangers are the point, people who might feel invisible most of their day at work. Nine times out of ten, it has an impact.</p>'
   + '<p>It took me a while to get fluent with it. The first few times will probably feel awkward. Expect that, so it doesn&rsquo;t catch you off guard. Keep it simple, and don&rsquo;t get attached to how it&rsquo;s supposed to look.</p>'
-  + '<p>If using names doesn&rsquo;t feel like you, find something that does. Something small that fits easily into your day. We can come up with ideas together in group.</p>'
+  + '<p>This is just my version. I&rsquo;ve been building on it for years. If you come up with your own, or using names doesn&rsquo;t feel like you, find something small that does. We can come up with ideas together in group.</p>'
   + area("Small ways I could help someone feel seen...", 1.0)
   + area("What I tried, and what happened...", 1.1)
   + area("What it felt like for me...", 0.9) + '</section>')

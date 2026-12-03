@@ -1,7 +1,7 @@
 CONVERSATIONS = [
   ("How we show up", "What brought you here, and what would make this a room you can be honest in?",
    ["What brought each of us here, in a sentence or two", "How we want to be with each other... what stays in the room, asking before advice, and passing whenever you want", "What it's like to sit in a circle of men, if you never have"],
-   ["Notice what made you want to come", "Learn the name of someone you see all the time, and use it", "Write a few lines on what you hope is different in twelve weeks"],
+   ["Notice what made you want to come", "Use a stranger's name from their name tag, and notice what happens", "Write a few lines on what you hope is different in twelve weeks"],
    ["What brought me here...", "What would help me be honest in this room...", "What I hope is different twelve weeks from now..."]),
   ("Play, awe and adventure", "When did you last lose track of time doing something just because it lit you up?",
    ["Getting out of our heads and into our bodies", "Awe, wonder and the stuff we stopped noticing", "Adventure close to home"],
@@ -55,7 +55,7 @@ WORKBOOK = {
   "How we show up": ("Welcome. This first gathering is about getting comfortable and deciding together how we want to be with each other.",
     "What would make it easier for you to say something real in here?",
     "What did you notice about yourself in the room?",
-    "Learn the name of someone you see all the time, and use it."),
+    "Try the name tag experiment. Use a stranger's name, then notice what happens."),
   "Play, awe and adventure": ("Now that we know how we want to be together, we get to know each other through what lights us up.",
     "What did you love doing as a kid that you stopped doing?",
     "Where could a little more play or wonder fit into an ordinary week?",
