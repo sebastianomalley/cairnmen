@@ -8,6 +8,7 @@ from conversations import CONVERSATIONS
 import books
 from readings import READINGS, BOOKS
 from closing import POEMS, QUOTES
+from wheel import wheel_svg, WHEEL_HOW
 
 # Release schedule for the group page. First gathering date, YYYY-MM-DD.
 # Each week unlocks 7 days after the last. Leave blank until the date is set.
@@ -164,6 +165,12 @@ def week_body(i, c, r):
   </div>
 </section>''' if pm else ""
     chat = f'<p class="c-chat"><a class="btn btn-stone" href="{GROUP_CHAT}" target="_blank" rel="noopener">Talk about it in the group chat</a></p>' if GROUP_CHAT else ''
+    wheel = f'''<section class="sec c-wheel">
+  <div class="wrap split">
+    <div class="side"><div class="stick"><p class="eyebrow">A tool for this week</p><h2>The feelings <em>wheel</em></h2><p class="side-note">{WHEEL_HOW}</p></div></div>
+    <div class="main reveal"><div class="c-wheelbox">{wheel_svg()}</div></div>
+  </div>
+</section>''' if title == "What anger tells us" else ""
     return f'''{epi}
 <section class="sec c-sand">
   <div class="wrap split">
@@ -177,6 +184,7 @@ def week_body(i, c, r):
     <ul class="main fit-list one reveal">{tries}</ul>
   </div>
 </section>
+{wheel}
 <section class="sec c-sand">
   <div class="wrap split">
     <div class="side"><div class="stick"><p class="eyebrow">When we gather</p><h2>What we might <em>talk about</em></h2><p class="side-note">Starting points, not answers. Come at it from wherever you are.</p></div></div>
@@ -189,7 +197,7 @@ def week_body(i, c, r):
     <p class="eyebrow">To sit with</p>
     <h2>A few <em>questions</em></h2>
     <div class="steps three reveal">{"".join(f'<div class="step"><p class="c-q">{q}</p></div>' for q in qs)}</div>
-    <p class="c-note">There's space for these on pages {2*i+2} and {2*i+3} of your workbook. <a href="{r}{WORKBOOK}" download style="color:inherit">Download it here</a>.</p>
+    <p class="c-note">There's space for these on pages {6+2*i+(2 if i>6 else 0)} and {7+2*i+(2 if i>6 else 0)} of your workbook. <a href="{r}{WORKBOOK}" download style="color:inherit">Download it here</a>.</p>
     {SHARE(slug(c[0]), r)}
   </div>
 </section>
@@ -270,7 +278,7 @@ PAGES["index.html"] = ("", "Cairn | A gathering of men",
 # ---------------------------------------------------------------- THE PATH
 OVERLOOK = "Halfway through, we stop at the aid station. In an ultra, it's where you refuel, check in with your crew and get your head right before the next stretch. At the end of Week 6 we take a few minutes to talk about the group itself... what's helped you feel at home, what would make it easier to speak or listen, and how we want to show up for each other in the miles ahead."
 COMMIT = "We ask every man to make room for all twelve gatherings and to be there on time. In ultras they say time on feet is what builds you. Same here. That's how trust gets built. Life happens, though. If you have to miss a week, just let me know. We'll be glad to see you when you're back."
-RHYTHM = "About 90 minutes. The room opens ten minutes early to say hi and settle in. We start with a short guided meditation, then open the floor... anything worth sharing with the group this week? From there we get into the week's conversation, and we close with a poem."
+RHYTHM = "About 90 minutes. The room opens ten minutes early to say hi and settle in. We start with a short guided meditation and a one-word check-in, then open the floor... anything worth sharing with the group this week? From there we get into the week's conversation, and we close with a poem."
 OVERLOOK_LI = '<li class="c-overlook"><span class="n"><img src="../img/cairn-men-mark.svg" alt=""></span><div><b>The aid station</b><span>' + OVERLOOK + '</span></div></li>'
 topics = "".join(f'<li><span class="n">{i:02d}</span><div><b>{c[0]}</b><span>{c[1]}</span></div></li>' + (OVERLOOK_LI if i == 6 else "") for i, c in enumerate(CONVERSATIONS, 1))
 PAGES["path/index.html"] = ("path/", "The Path | Cairn",
@@ -507,6 +515,9 @@ group = head("../", "Your group | Cairn", "Weekly topics for Cairn members.") + 
     <div class="side"><div class="stick"><p class="eyebrow">Tips for sharing</p><h2>Try these <em>on.</em></h2><p class="side-note">These aren't rules. They're suggestions, and some of them are muscles to build. For a lot of us this is a new way of doing things, so it's a place to practice laying stones. Use what works for you.</p></div></div>
     <div class="main reveal">
       <ul class="fit-list one">
+        <li><b>What's shared here stays here.</b> No names, no stories, nothing that points back to a man outside this group.</li>
+        <li><b>We're not here to fix each other.</b> We make space and let each man be exactly where he's at.</li>
+        <li><b>We're not here to compete.</b> Nobody here is ahead or behind.</li>
         <li><b>Build on each other.</b> Share your own reflection without putting anyone else's down. Let every man have his take.</li>
         <li><b>Come from curiosity.</b> If you respond to someone, ask before you assume. We're not here to correct anyone or tell them they're wrong.</li>
         <li><b>Hold space.</b> You don't have to fix anything or fill the silence. Sometimes "I hear you, man" is plenty.</li>
@@ -516,7 +527,6 @@ group = head("../", "Your group | Cairn", "Weekly topics for Cairn members.") + 
         <li><b>Respect each man's road.</b> Everyone's somewhere different. Support him where he is, and trust he'll lay his next stone when he's ready.</li>
         <li><b>Pass anytime.</b> Listening counts as showing up. Nobody has to share to belong here.</li>
         <li><b>Ask before advice.</b> If you want to offer a suggestion, ask first. Most of the time a man just wants to be heard.</li>
-        <li><b>What's shared here stays here.</b></li>
       </ul>
     </div>
   </div>

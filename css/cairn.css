@@ -1285,3 +1285,7 @@ body.cm-sheet-open { overflow: hidden; }
 .cm-report small { color: #6F7A73; }
 .cm-report blockquote { margin: 8px 0; border-left: 2px solid #C9895A; padding: 4px 0 4px 12px; color: #23302A; }
 .cm-report.done { opacity: .6; }
+/* Feelings wheel, on the anger week */
+.c-wheel { background: #F3EEE4; }
+.c-wheelbox { max-width: 560px; margin: 0 auto; }
+.c-wheelbox svg { width: 100%; height: auto; display: block; }

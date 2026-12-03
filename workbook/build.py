@@ -22,6 +22,7 @@ from conversations import CONVERSATIONS
 
 from conversations import WORKBOOK, WARMUP, ASIDE
 from fun import trail_map, cairn_tracker, progress, aid_scene
+from wheel import wheel_svg, WHEEL_HOW
 
 P = []
 P.append('''<section class="cover">
@@ -53,6 +54,7 @@ P.append('''<section class="page welcome">
   <p>Over the next twelve weeks we&rsquo;ll talk about how we show up, play and adventure, where we come from, who we are underneath it all, being seen, friendship, our bodies, anger, courage, love, letting go, and what death can teach us about living. Each conversation builds on the last, and each one brings us a little closer.</p>
   <p>This workbook is yours. Each week gets two pages. The left page is for when we meet, with the question we&rsquo;ll start with and room for notes. The right page is for the days after, once it&rsquo;s had time to settle. Write in it before we meet, during, or a few days later. Scribble, skip pages, whatever helps.</p>
   <p>Don&rsquo;t feel buried by any of it. The readings and the things to try are invitations, not homework, and not getting to everything is fine. The real work happens when you show up... for yourself, for the group, and for the men next to you.</p>
+  <p>Wherever you are right now is exactly where you&rsquo;re supposed to be. You&rsquo;re perfect as you are, and as you&rsquo;re not.</p>
   <p>Go slow. You can&rsquo;t do this work slow enough.</p>
   <p class="sign">With love,<br>Jason</p>
 </section>''')
@@ -70,19 +72,21 @@ P.append('<section class="page"><div class="eyebrow">Every week</div><h1>How a g
   '<ul class="themes rhythm">'
   '<li><b>Settling in, the first 10 minutes.</b> Come say hi, grab a coffee, get settled.</li>'
   '<li><b>Warm-up, a few minutes.</b> A short guided meditation to land in the room.</li>'
+  '<li><b>Check-in, one word each.</b> How you&rsquo;re arriving tonight, in a word. Say it or pass.</li>'
   '<li><b>Open floor, about 25 minutes.</b> Anything worth sharing with the group this week? One at a time, and the conversation builds from there. If you took a small step since last time, that&rsquo;s a stone on the pile.</li>'
   '<li><b>The conversation, about 45 minutes.</b> This week&rsquo;s topic. Maybe someone dug into the materials, maybe it opens up on its own.</li>'
   '<li><b>Cool-down, the last few minutes.</b> We close with a poem picked for the week.</li>'
   '</ul>'
   '<h2 class="carry">What we <em>carry.</em></h2>'
-  '<p class="carry-note">Not rules. Just how we try to be with each other.</p>'
+  '<p class="carry-note">How we look out for each other, so everyone feels safe to share.</p>'
   '<ul class="themes rhythm">'
+  '<li><b>What&rsquo;s shared here stays here.</b> No names, no stories, nothing that points back to a man outside this group.</li>'
+  '<li><b>We&rsquo;re not here to fix each other.</b> We make space and let each man be exactly where he&rsquo;s at.</li>'
+  '<li><b>We&rsquo;re not here to compete.</b> Nobody here is ahead or behind.</li>'
   '<li><b>Pass anytime.</b> Listening counts as showing up.</li>'
   '<li><b>Speak from your own experience.</b> Just where you&rsquo;re at.</li>'
   '<li><b>Ask before advice.</b> Most of the time a man just wants to be heard.</li>'
-  '<li><b>Stay curious.</b> None of us has it all figured out.</li>'
   '<li><b>Let it be uncomfortable.</b> New muscles feel awkward at first.</li>'
-  '<li><b>What&rsquo;s shared here stays here.</b></li>'
   '</ul></section>')
 P.append('<section class="page" id="start"><div class="eyebrow">Before we start</div><h1>Where I&rsquo;m <em>starting.</em></h1><p class="lead">Come back to this page at the end and see what&rsquo;s changed.</p>'
   + area("How I'm doing right now, honestly...", 1.6)
@@ -167,6 +171,8 @@ NEEDS = [("Connection", "acceptance, affection, appreciation, belonging, closene
  ("Peace", "beauty, communion, ease, equality, harmony, inspiration, order"),
  ("Autonomy", "choice, freedom, independence, space, spontaneity"),
  ("Meaning", "awareness, celebration of life, challenge, clarity, competence, consciousness, contribution, creativity, discovery, efficacy, effectiveness, growth, hope, learning, mourning, participation, purpose, self-expression, stimulation, to matter, understanding")]
+P.append('<section class="page" id="wheel"><div class="eyebrow">Tools &middot; The feelings wheel</div><h2>Name it <em>a little closer.</em></h2>'
+  + f'<p>{WHEEL_HOW}</p><div class="wheelbox">' + wheel_svg("6.2in") + '</div></section>')
 P.append('<section class="page"><div class="eyebrow">Tools &middot; Feelings and needs</div><h2>When you can&rsquo;t find <em>the words.</em></h2>'
   + '<p>Feelings point to needs. When a need is met, we feel good. When it isn&rsquo;t, we feel something hard. If you&rsquo;re stuck, scan this list for what you might need right now.</p>'
   + "".join(f'<p><b>{k}.</b> {v}</p>' for k, v in NEEDS)
@@ -180,7 +186,7 @@ P.append('<section class="page" id="dump"><div class="eyebrow">Brain dump</div><
   '<p>I&rsquo;d invite you to try it at least once during our weeks together. Morning, night, in the car before you walk in somewhere. Whenever feels right. Nobody reads these but you.</p>'
   '<p class="sign">With love,<br>Jason</p>'
   + area("", 2.6) + '</section>')
-for i in range(5):
+for i in range(4):
     P.append(f'<section class="page"><div class="eyebrow">Brain dump</div>' + area("Date:", 0.3).replace('style="height:0.3in"', 'style="height:0.3in;width:40%"') + lined(540, "dump") + '</section>')
 rows = "".join(f'<tr><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td></tr>' for _ in range(12))
 P.append(f'<section class="page" id="men"><div class="eyebrow">Keep in touch</div><h1>The men <em>in my group.</em></h1>'
@@ -287,6 +293,7 @@ td input { width: 96%; border: 0; height: 18pt; background: transparent; }
 .wtitle h1 { font-size: 40pt; margin: 4pt 0 12pt; }
 .wname { font-size: 7pt; letter-spacing: .22em; text-transform: uppercase; color: #87918B; margin-top: 8pt; }
 .welcome p { margin: 0 0 11pt; font-size: 11.5pt; line-height: 1.6; }
+.wheelbox { text-align: center; margin-top: 10pt; }
 .welcome .sign { font-size: 18pt; }
 .welcome .lead { margin-bottom: 12pt; font-size: 17pt; }
 .whead { margin-bottom: 22pt !important; }
