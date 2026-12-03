@@ -66,11 +66,13 @@ for i, c in enumerate(CONVERSATIONS, 1):
 toc += tli("lookback", "&middot;", "What I&rsquo;m carrying forward") + tli("tools", "&middot;", "Tools for the road") + tli("dump", "&middot;", "Brain dump") + tli("men", "&middot;", "The men in my group")
 P.append(f'<section class="page"><div class="eyebrow">Inside</div><h1>The <em>path.</em></h1><ol class="toc">{toc}</ol></section>')
 P.append('<section class="page"><div class="eyebrow">Every week</div><h1>How a gathering <em>goes.</em></h1>'
-  '<p class="lead">About 90 minutes. A warm-up where we check in, one main conversation, and a cool-down where we say what we&rsquo;re taking with us.</p>'
+  '<p class="lead">About 90 minutes, with the room open ten minutes early.</p>'
   '<ul class="themes rhythm">'
-  '<li><b>Warm-up, about 20 minutes.</b> We check in. How are you showing up today? If you took a small step since last time, that&rsquo;s a stone on the pile. Big or small, it counts.</li>'
-  '<li><b>The conversation, about 50 minutes.</b> One question to start us off. We follow wherever the men take it.</li>'
-  '<li><b>Cool-down, about 20 minutes.</b> What you&rsquo;re taking with you, and anything you want to try this week.</li>'
+  '<li><b>Settling in, the first 10 minutes.</b> Come say hi, grab a coffee, get settled.</li>'
+  '<li><b>Warm-up, a few minutes.</b> A short guided meditation to land in the room.</li>'
+  '<li><b>Open floor, about 25 minutes.</b> Anything worth sharing with the group this week? One at a time, and the conversation builds from there. If you took a small step since last time, that&rsquo;s a stone on the pile.</li>'
+  '<li><b>The conversation, about 45 minutes.</b> This week&rsquo;s topic. Maybe someone dug into the materials, maybe it opens up on its own.</li>'
+  '<li><b>Cool-down, the last few minutes.</b> We close with a poem picked for the week.</li>'
   '</ul>'
   '<h2 class="carry">What we <em>carry.</em></h2>'
   '<p class="carry-note">Not rules. Just how we try to be with each other.</p>'

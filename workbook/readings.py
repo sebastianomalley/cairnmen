@@ -9,19 +9,25 @@ READINGS = {
   "try": ["Learn the name of someone you see all the time, the barista, the guy at the gym, and use it next time.",
           "If you want, write a few lines on what you hope is different twelve weeks from now."],
   "items": [("It's Not About the Nail", "Jason Headley", "Watch", "https://www.youtube.com/watch?v=-4EDhdAHrOg", "Two minutes. Funny, and a little too familiar."),
+    ("5 Ways to Listen Better", "Julian Treasure, TED", "Watch", "https://www.ted.com/talks/julian_treasure_5_ways_to_listen_better", "Eight minutes on listening. Most of what we do in here starts with it."),
   ]},
 "Stepping into yourself": {
   "try": ["If you want, write a few lines on who you are when nobody needs anything from you.",
-          "Maybe try a brain dump. Everything on your mind, unedited, until there's nothing left. There are pages at the back of your workbook."],
+          "Maybe try a brain dump. Everything on your mind, unedited, until there's nothing left. There are pages at the back of your workbook.",
+          "Pick one thing you've been waiting to feel like doing, and do it before you feel like it. Notice how you feel after."],
   "items": [
     ("How Much Self-Knowledge Is Too Much?", "Sharon Begley, Mindful", "Read", "https://www.mindful.org/how-much-self-knowledge-is-too-much/", "Knowing yourself can free you, and it can sting. Worth both."),
     ("What Is Self-Knowledge?", "PositivePsychology.com", "Read", "https://positivepsychology.com/self-knowledge/", "Where self-knowledge comes from, and why it's the first step to change."),
+    ("How to Stop Screwing Yourself Over", "Mel Robbins, TEDxSF", "Watch", "https://www.ted.com/talks/mel_robbins_how_to_stop_screwing_yourself_over", "You're never going to feel like it. A funny, blunt talk on doing the thing anyway."),
+    ("Don't Use Authenticity as an Excuse to Be Cruel", "Greater Good", "Read", "https://greatergood.berkeley.edu/article/item/dont_use_authenticity_as_an_excuse_to_be_cruel", "Being real isn't the same as saying whatever you want. What authenticity actually asks of us."),
+    ("Dead Poets Society", "Peter Weir, 1989", "Watch", "https://www.justwatch.com/us/movie/dead-poets-society", "Just for fun, and not just. Robin Williams, Whitman and Thoreau, and a room of young men learning to think for themselves."),
   ]},
 "Where I come from": {
   "try": ["You could sketch a simple family map. You, your parents, their parents. See what got handed down.",
           "Curious what saying no felt like in your house? The Where it started page at the back of your workbook might help."],
   "items": [
     ("How Childhood Trauma Affects Health Across a Lifetime", "Nadine Burke Harris, TEDMED", "Watch", "https://www.ted.com/talks/nadine_burke_harris_how_childhood_trauma_affects_health_across_a_lifetime", "Heavy but important. Why where we come from stays in the body."),
+    ("Breaking Family Patterns", "Vienna Pharaon, Pulling the Thread", "Listen", "https://omny.fm/shows/pulling-the-thread-with-elise-loehnen/breaking-family-patterns-vienna-pharaon", "A family therapist on spotting the patterns we picked up at home, and loosening their grip."),
   ]},
 "Seen, heard and valued": {
   "try": ["See if you can help one person feel seen. I say hey and use their name, at the grocery store, Home Depot, wherever. If that doesn't feel like you, maybe something else small does. It might feel awkward the first time, and that's normal. There's a page for it at the back of your workbook.",
@@ -29,6 +35,7 @@ READINGS = {
   "items": [
     ("The Power of Vulnerability", "Brené Brown, TEDxHouston", "Watch", "https://www.ted.com/talks/brene_brown_the_power_of_vulnerability", "20 minutes on why being seen takes courage, and why it's worth it."),
     ("What the World Needs From Men", "Dan Doty, TEDxBozeman", "Watch", "https://www.youtube.com/watch?v=DdAHdbULmNg", "20 minutes on why men need to come together."),
+    ("How to Solve the Education Crisis for Boys and Men", "Richard Reeves, TED", "Watch", "https://www.ted.com/talks/richard_reeves_how_to_solve_the_education_crisis_for_boys_and_men", "The author of Of Boys and Men on why so many men are struggling, and why it doesn't have to be a fight."),
   ]},
 "Play, awe and adventure": {
   "try": ["Try a Cairn Walk or Run. Walk, hike or run until your body goes quiet and you stop thinking about it. Then look around. Bring back one thing that stopped you, like a stone for the pile.",
@@ -41,18 +48,28 @@ READINGS = {
   ]},
 "Body and breath": {
   "try": ["A few slow breaths before a meal, and see what you notice.",
-          "Get outside and move however feels right."],
+          "Get outside and move however feels right.",
+          "Put one thing that refills you on the calendar this week, and treat it like a meeting you can't miss."],
   "items": [
     ("Physical, Mental, Emotional, and Spiritual Health Are One", "Murray Blehart", "Read", "", "Health is more than the body, and none of it needs religion."),
     ("The History of Fitness", "Lance Dalleck and Len Kravitz, University of New Mexico", "Read", "https://www.unm.edu/~lkravitz/Article%20folder/history.html", "From hunter-gatherers to the modern gym. How far we've drifted from moving every day."),
+    ("Why Self-Compassion Trumps Self-Esteem", "Kristin Neff, Greater Good", "Read", "https://greatergood.berkeley.edu/article/item/try_selfcompassion", "Being kind to yourself isn't soft. It's what keeps you going when you fall short."),
+    ("Kristin Neff on the Power of Self-Compassion", "Greater Good Podcast", "Listen", "https://greatergood.berkeley.edu/podcasts/item/kristin_neff_on_the_power_of_self_compassion", "The same idea in conversation, if you'd rather listen."),
   ]},
 "Who's on your crew": {
   "try": ["You could take inventory of your people. Who do you want more with, who less, and who's just right?",
-          "Reach out to someone you've lost touch with. A text is enough."],
+          "Reach out to someone you've lost touch with. A text is enough.",
+          "Think about your closest friendships. Does it go both ways? Can you be yourself and disagree? Do they respect the people you love?"],
   "items": [
     ("Brotherhood as an Organized Social Relationship", "Mikaela Sundberg", "Read", "https://www.cambridge.org/core/product/identifier/9781108604994%23CN-BP-13/type/BOOK_PART", "Academic and dense. The short version... you can't decide to be friends, but you can choose brotherhood."),
     ("Experiencing Brotherhood", "Wyn Mitton", "Read", "", "Brotherhood as something we already share."),
     ("Brotherhood and the Individual", "Mark Davidson", "Read", "", "Why brotherhood starts inside each of us."),
+    ("The Secret to Making New Friends as an Adult", "Marisa Franco, TED", "Watch", "https://www.ted.com/talks/marisa_g_franco_the_secret_to_making_new_friends_as_an_adult", "The psychologist behind Platonic, this week's book, on why friendship takes initiative once we're grown."),
+    ("What Makes a Good Life?", "Robert Waldinger, TEDxBeaconStreet", "Watch", "https://www.ted.com/talks/robert_waldinger_what_makes_a_good_life_lessons_from_the_longest_study_on_happiness", "75 years of research on what keeps people happy and healthy. Spoiler, it's our relationships."),
+    ("What Makes a True Friend", "Alex Lickerman, Psychology Today", "Read", "https://www.psychologytoday.com/us/blog/happiness-in-world/201002/what-makes-true-friend", "A real friend tells you what you don't want to hear, and never asks you to trade your principles for the friendship."),
+    ("Recognizing When Friendship Is Lopsided", "Psychology Today", "Read", "https://www.psychologytoday.com/us/blog/emotional-nourishment/202106/recognizing-when-friendship-is-lopsided", "When one of you is carrying the friendship, and what to do about it."),
+    ("Six Signs of a Strong Friendship", "Alain de Botton, Mindful", "Read", "https://www.mindful.org/six-signs-of-a-strong-friendship", "A philosopher on what a good friend actually does for us, especially when we're low."),
+    ("American Men Suffer a Friendship Recession", "Daniel Cox, Survey Center on American Life", "Read", "https://www.americansurveycenter.org/commentary/american-men-suffer-a-friendship-recession/", "The numbers behind why so many men have fewer close friends than they used to."),
   ]},
 "What anger tells us": {
   "try": ["When anger comes up, get curious about what's underneath it.",
@@ -60,16 +77,20 @@ READINGS = {
   "items": [
     ("Why We Get Mad, and Why It's Healthy", "Ryan Martin, TEDx", "Watch", "https://www.ted.com/talks/ryan_martin_why_we_get_mad_and_why_it_s_healthy", "An anger researcher on why we need it."),
     ("Why Do We Need Anger?", "Ryan Martin, NPR TED Radio Hour", "Listen", "https://www.npr.org/2019/10/18/769450162/ryan-martin-why-do-we-need-anger", "The same idea if you'd rather listen."),
+    ("How to Increase Your Emotional Intelligence & Never Get Angry or Bothered by Anyone", "Dr. Marc Brackett, The Mel Robbins Podcast", "Watch", "https://www.melrobbins.com/episode/episode-415/", "The Yale emotions researcher behind this week's book. Why feelings pile up like a debt, and how naming them changes what you do with them. About an hour, and worth it."),
   ]},
 "Courage and integrity": {
   "try": ["If you want to explore it, the What I'm available for page at the back of your workbook is there for one relationship.",
-          "Think about a conversation you've been waiting for the right time to have. What would it look like to come with curiosity instead of a sword?"],
+          "Think about a conversation you've been waiting for the right time to have. What would it look like to come with curiosity instead of a sword?",
+          "Catch one small white lie you tell out of habit, and try the honest version instead."],
   "items": [
     ("How to Find Your Power and Avoid Abusing It", "Dacher Keltner, Greater Good", "Read", "https://greatergood.berkeley.edu/article/item/how_to_find_your_power_avoid_abusing_it", "Real power is given to us by others, and it can be lost."),
     ("Living BIG, Part 1", "Brené Brown and Ashley Brown Ruiz, Unlocking Us", "Listen", "https://brenebrown.com/podcast/living-big-part-1-of-2/", "Boundaries, integrity and generosity. What has to be in place for me to stay true to myself and still assume the best about you?"),
     ("Why the Secret to Gaining Power Is Different Today", "PBS NewsHour", "Read", "https://www.pbs.org/newshour/making-sense/why-the-secret-to-gaining-power-is-different-today/", "Real strength brings people with you instead of pushing them."),
     ("The Anatomy of Trust", "Brené Brown, SuperSoul Sessions", "Watch", "https://brenebrown.com/videos/anatomy-trust-video/", "About 22 minutes. Trust gets built in small moments, and she breaks it into seven parts you can actually work on."),
     ("The Anatomy of Trust (podcast)", "Brené Brown, Unlocking Us", "Listen", "https://brenebrown.com/podcast/the-anatomy-of-trust/", "The same talk if you'd rather listen."),
+    ("Five Ways to Be Fully Authentic", "Greater Good", "Read", "https://greatergood.berkeley.edu/article/item/five_ways_to_be_fully_authentic", "Most of us were raised to people-please. What it looks like to tell the truth, kindly."),
+    ("Why All Your Little White Lies Aren't as Harmless as You Think", "Fast Company", "Read", "https://www.fastcompany.com/3027541/why-all-your-little-white-lies-arent-as-harmless-as-you-think", "Five ways even small, kind lies chip away at trust. You don't have to agree with all of it to find it useful."),
   ]},
 "Love, conflict and growth": {
   "try": ["Let someone know you see the effort they're making, even if it isn't how you'd do it.",

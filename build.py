@@ -7,6 +7,7 @@ sys.path.insert(0, "workbook")
 from conversations import CONVERSATIONS
 import books
 from readings import READINGS, BOOKS
+from closing import POEMS, QUOTES
 
 # Release schedule for the group page. First gathering date, YYYY-MM-DD.
 # Each week unlocks 7 days after the last. Leave blank until the date is set.
@@ -129,29 +130,40 @@ def week_body(i, c, r):
     bt = BOOKS.get(title, [])
     bk = f'''<section class="sec c-steel">
   <div class="wrap">
-    <p class="eyebrow">If you want to go deeper</p>
+    <p class="eyebrow">For the bookshelf</p>
     <h2>{"A book" if len(bt) == 1 else "Books"} for <em>this week</em></h2>
     {books.week_books(bt, r)}
   </div>
 </section>''' if bt else ""
+    qt = QUOTES.get(title)
+    epi = f'''<section class="c-epi"><div class="wrap"><blockquote><p>&ldquo;{qt[0]}&rdquo;</p><cite>{qt[1]}</cite></blockquote></div></section>''' if qt else ""
+    pm = POEMS.get(title)
+    poem = f'''<section class="sec c-poem">
+  <div class="wrap">
+    <p class="eyebrow">To close</p>
+    <h2>The closing <em>poem</em></h2>
+    <p class="c-poem-lede">We end each gathering with a poem, read out loud.</p>
+    <a class="c-poem-card" href="{pm[2]}" target="_blank" rel="noopener"><b>{pm[0]}</b><span class="c-poem-by">{pm[1]}</span><span class="c-poem-note">{pm[3]}</span><span class="c-poem-go">Read it &#8599;</span></a>
+  </div>
+</section>''' if pm else ""
     chat = f'<p class="c-chat"><a class="btn btn-stone" href="{GROUP_CHAT}" target="_blank" rel="noopener">Talk about it in the group chat</a></p>' if GROUP_CHAT else ''
-    return f'''
+    return f'''{epi}
 <section class="sec c-sand">
   <div class="wrap split">
-    <div class="side"><div class="stick"><p class="eyebrow">This week</p><h2>What we might <em>talk about</em></h2><p class="side-note">Starting points, not answers. Come at it from wherever you are.</p></div></div>
-    <ul class="main fit-list one reveal">{"".join(f"<li>{t}</li>" for t in themes)}</ul>
+    <div class="side"><div class="stick"><p class="eyebrow">This week's materials</p><h2>Read, watch <em>or listen</em></h2><p class="side-note">Start with whatever pulls at you.</p></div></div>
+    <ul class="main c-reads reveal">{items}</ul>
   </div>
 </section>
 <section class="sec c-moss">
   <div class="wrap split">
-    <div class="side"><div class="stick"><p class="eyebrow">Between gatherings</p><h2>Things to <em>try on</em></h2><p class="side-note">Pick one, or none. Showing up is enough.</p></div></div>
+    <div class="side"><div class="stick"><p class="eyebrow">Between gatherings</p><h2>Things to <em>try on</em></h2><p class="side-note">A few ways to put this week into practice.</p></div></div>
     <ul class="main fit-list one reveal">{tries}</ul>
   </div>
 </section>
 <section class="sec c-sand">
   <div class="wrap split">
-    <div class="side"><div class="stick"><p class="eyebrow">Only if you want</p><h2>Read, watch <em>or listen</em></h2></div></div>
-    <ul class="main c-reads reveal">{items}</ul>
+    <div class="side"><div class="stick"><p class="eyebrow">When we gather</p><h2>What we might <em>talk about</em></h2><p class="side-note">Starting points, not answers. Come at it from wherever you are.</p></div></div>
+    <ul class="main fit-list one reveal">{"".join(f"<li>{t}</li>" for t in themes)}</ul>
   </div>
 </section>
 {bk}
@@ -164,6 +176,7 @@ def week_body(i, c, r):
     {SHARE(slug(c[0]), r)}
   </div>
 </section>
+{poem}
 '''
 
 SHARE = lambda sl, r: f'''<div class="c-share">
@@ -240,7 +253,7 @@ PAGES["index.html"] = ("", "Cairn | A gathering of men",
 # ---------------------------------------------------------------- THE PATH
 OVERLOOK = "Halfway through, we stop at the aid station. In an ultra, it's where you refuel, check in with your crew and get your head right before the next stretch. At the end of Week 6 we take a few minutes to talk about the group itself... what's helped you feel at home, what would make it easier to speak or listen, and how we want to show up for each other in the miles ahead."
 COMMIT = "We ask every man to make room for all twelve gatherings and to be there on time. In ultras they say time on feet is what builds you. Same here. That's how trust gets built. Life happens, though. If you have to miss a week, just let me know. We'll be glad to see you when you're back."
-RHYTHM = "About 90 minutes. A warm-up where we check in, one main conversation, and a cool-down where we say what we're taking with us."
+RHYTHM = "About 90 minutes. The room opens ten minutes early to say hi and settle in. We start with a short guided meditation, then open the floor... anything worth sharing with the group this week? From there we get into the week's conversation, and we close with a poem."
 OVERLOOK_LI = '<li class="c-overlook"><span class="n"><img src="../img/cairn-men-mark.svg" alt=""></span><div><b>The aid station</b><span>' + OVERLOOK + '</span></div></li>'
 topics = "".join(f'<li><span class="n">{i:02d}</span><div><b>{c[0]}</b><span>{c[1]}</span></div></li>' + (OVERLOOK_LI if i == 6 else "") for i, c in enumerate(CONVERSATIONS, 1))
 PAGES["path/index.html"] = ("path/", "The Path | Cairn",
@@ -403,10 +416,18 @@ for path, (active, title, desc, body, content) in PAGES.items():
     write(path, head(r, title, desc, body) + header(r, active) + content + footer(r))
 
 # ---------------------------------------------------------------- HIDDEN WEEKLY PAGES
+def weeknav_btn(n, way):
+    if n < 1 or n > N: return '<span></span>'
+    t = CONVERSATIONS[n - 1][0]
+    lab = "Previous" if way == "prev" else "Next"
+    arrow = '<span class="wn-arrow" aria-hidden="true">' + ("&larr;" if way == "prev" else "&rarr;") + '</span>'
+    return (f'<a class="wn wn-{way}" href="../{slug(t)}/">' + (arrow if way == "prev" else "")
+            + f'<span class="wn-txt"><small>{lab} &middot; Week {n:02d}</small><b>{t}</b></span>' + (arrow if way == "next" else "") + '</a>')
+
 def week(i, title, opener, themes, further, qs):
     r = "../../"
-    prev_ = f'<a href="../{slug(CONVERSATIONS[i-2][0])}/">&larr; {CONVERSATIONS[i-2][0]}</a>' if i > 1 else '<span></span>'
-    next_ = f'<a href="../{slug(CONVERSATIONS[i][0])}/">{CONVERSATIONS[i][0]} &rarr;</a>' if i < N else '<span></span>'
+    prev_ = weeknav_btn(i - 1, "prev")
+    next_ = weeknav_btn(i + 1, "next")
     back = f'<div class="c-memberbar" hidden><div class="wrap"><a href="{r}community/#s={slug(title)}">&larr; Back to Week {i:02d} in the group</a></div></div>\n'
     return head(r, f"{title} | Cairn", opener) + header(r, None) + back + page_hero(f"Week {i:02d} of {N:02d}", title, opener) + week_body(i, (title, opener, themes, further, qs), r) + f'<nav class="c-weeknav"><div class="wrap">{prev_}{next_}</div></nav>\n' + footer(r)
 
@@ -427,8 +448,8 @@ _ed = f"e/{EDITION}"
 if not os.path.exists(f"{_ed}/spaces.json"):
     def _frozen_week(i, title, opener, themes, further, qs):
         r = "../../../../"
-        prev_ = f'<a href="../{slug(CONVERSATIONS[i-2][0])}/">&larr; {CONVERSATIONS[i-2][0]}</a>' if i > 1 else '<span></span>'
-        next_ = f'<a href="../{slug(CONVERSATIONS[i][0])}/">{CONVERSATIONS[i][0]} &rarr;</a>' if i < N else '<span></span>'
+        prev_ = weeknav_btn(i - 1, "prev")
+        next_ = weeknav_btn(i + 1, "next")
         back = f'<div class="c-memberbar" hidden><div class="wrap"><a href="{r}community/#s={slug(title)}">&larr; Back to Week {i:02d} in the group</a></div></div>\n'
         return (head(r, f"{title} | Cairn", opener).replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1) + header(r, None) + back
                 + page_hero(f"Week {i:02d} of {N:02d}", title, opener) + week_body(i, (title, opener, themes, further, qs), r).replace(r + WORKBOOK, "../../workbook.pdf")
@@ -512,6 +533,7 @@ print("pages:", ", ".join(PAGES), "| books:", nbooks, "| weeks:", N)
 _JS = ver("js/community.js", "js/firebase-config.js")
 _cm = head("../", "Community | Cairn", "The private space for Cairn members.", " cm-body") + header("../", None) + f'''
 <section class="cm-wrap">
+  <script>try{{if(sessionStorage.getItem("cairnOpened")==="1")document.documentElement.classList.add("cm-quick")}}catch(e){{}}</script>
   <div id="cm-app" class="cm-app" data-spaces='{_json.dumps(_spaces).replace("'", "&#39;")}' data-start="{START}" data-home="../" data-edition="{EDITION}">
     <div class="cm-loading" role="status"><div class="cm-load-stones" aria-hidden="true"><span></span><span></span><span></span></div><p>Opening the door</p></div>
   </div>

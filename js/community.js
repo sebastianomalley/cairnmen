@@ -346,7 +346,7 @@ function renderProfileForm(first) {
 onAuthStateChanged(auth, user => {
   stopAll();
   S.user = user; S.profile = null; S.profiles = {}; S.chats = [];
-  if (!user) { try { localStorage.removeItem("cairnMember"); } catch (e) {} return renderSignIn(); }
+  if (!user) { try { localStorage.removeItem("cairnMember"); sessionStorage.removeItem("cairnOpened"); } catch (e) {} quick = false; return renderSignIn(); }
   boot(user);
 });
 
@@ -354,7 +354,9 @@ onAuthStateChanged(auth, user => {
 // Let the three stones finish stacking before the app appears (about 2.5s, never longer)
 let loaderAt = performance.now();
 const STACK_MS = 2500;
-const settle = () => new Promise(res => setTimeout(res, Math.max(0, STACK_MS - (performance.now() - loaderAt))));
+// Coming back from a week page (same visit)? Skip the stones and go straight in.
+let quick = false; try { quick = sessionStorage.getItem("cairnOpened") === "1"; } catch (e) {}
+const settle = () => new Promise(res => setTimeout(res, quick ? 0 : Math.max(0, STACK_MS - (performance.now() - loaderAt))));
 const loader = () => { loaderAt = performance.now(); return h("div", { class: "cm-loading", role: "status" },
   h("div", { class: "cm-load-stones", "aria-hidden": "true" }, h("span"), h("span"), h("span")),
   h("p", {}, "Opening the door")); };
@@ -416,6 +418,7 @@ async function enterGroup() {
   await settle();
   if (!S.profile) { gate(true); put(root, h("div", { class: "cm-gate-mark", "aria-hidden": "true" }, h("img", { src: HOME + "img/cairn-men-logo-cream.svg", alt: "" })), renderProfileForm(true)); return; }
   startApp();
+  try { sessionStorage.setItem("cairnOpened", "1"); } catch (e) {}
   if (location.hash.startsWith("#invite=") || location.hash === "#welcome") history.replaceState(null, "", location.pathname + "#s=general");
   render();
 }
