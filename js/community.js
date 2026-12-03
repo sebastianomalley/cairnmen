@@ -347,7 +347,7 @@ function renderProfileForm(first) {
 onAuthStateChanged(auth, user => {
   stopAll();
   S.user = user; S.profile = null; S.profiles = {}; S.chats = [];
-  if (!user) { try { localStorage.removeItem("cairnMember"); sessionStorage.removeItem("cairnOpened"); } catch (e) {} quick = false; return renderSignIn(); }
+  if (!user) { try { localStorage.removeItem("cairnMember"); localStorage.removeItem("cairnHost"); sessionStorage.removeItem("cairnOpened"); } catch (e) {} quick = false; return renderSignIn(); }
   boot(user);
 });
 
@@ -464,7 +464,7 @@ async function moveIntoFounding() {
 
 function startApp() {
   // Lets the weekly pages show a "Back to the group" bar
-  try { localStorage.setItem("cairnMember", "1"); } catch (e) {}
+  try { localStorage.setItem("cairnMember", "1"); S.admin ? localStorage.setItem("cairnHost", "1") : localStorage.removeItem("cairnHost"); } catch (e) {}
   // In the footer, swap "Member sign in" for "Sign out" while he's signed in
   document.querySelectorAll('.c-foot a[href$="community/"]').forEach(a => {
     a.textContent = "Sign out"; a.href = "#";

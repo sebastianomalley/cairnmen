@@ -1289,3 +1289,4 @@ body.cm-sheet-open { overflow: hidden; }
 .c-wheel { background: #F3EEE4; }
 .c-wheelbox { max-width: 560px; margin: 0 auto; }
 .c-wheelbox svg { width: 100%; height: auto; display: block; }
+.c-poem[hidden] { display: none; }

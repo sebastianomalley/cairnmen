@@ -151,11 +151,11 @@ def week_body(i, c, r):
     elif pm:
         pbody = f'''<p class="c-poem-note">{pm[3]}</p><p class="c-poem-why">Still under copyright, so we link to it instead of printing it here.</p>'''
         pfoot = f'''<a class="c-poem-go" href="{pm[2]}" target="_blank" rel="noopener">Read it &#8599;</a>'''
-    poem = f'''<section class="sec c-poem">
+    poem = f'''<section class="sec c-poem" hidden>
   <div class="wrap">
-    <p class="eyebrow">To close</p>
+    <p class="eyebrow">Only you see this</p>
     <h2>The closing <em>poem</em></h2>
-    <p class="c-poem-lede">We end each gathering with a poem, read out loud.</p>
+    <p class="c-poem-lede">Read it out loud to close the gathering.</p>
     <article class="c-poem-card">
       <h3>{pm[0]}</h3>
       <p class="c-poem-by">{pm[1]}</p>
@@ -163,7 +163,8 @@ def week_body(i, c, r):
       {pfoot}
     </article>
   </div>
-</section>''' if pm else ""
+</section>
+<script>try{{if(localStorage.getItem("cairnHost")==="1")document.querySelector(".c-poem").hidden=false}}catch(e){{}}</script>''' if pm else ""
     chat = f'<p class="c-chat"><a class="btn btn-stone" href="{GROUP_CHAT}" target="_blank" rel="noopener">Talk about it in the group chat</a></p>' if GROUP_CHAT else ''
     wheel = f'''<section class="sec c-wheel">
   <div class="wrap split">
