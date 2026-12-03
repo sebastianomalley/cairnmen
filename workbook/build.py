@@ -60,13 +60,9 @@ P.append('''<section class="page welcome">
 </section>''')
 def tli(href, n, t, cls=""):
     return f'<li class="{cls}"><a href="#{href}"><span class="tn">{n}</span><span class="tt">{t}</span></a></li>'
-toc = tli("start", "&middot;", "Where I&rsquo;m starting") + tli("trail", "&middot;", "The trail")
-for i, c in enumerate(CONVERSATIONS, 1):
-    toc += tli(f"w{i}", f"{i:02d}", c[0])
-    if i == 6:
-        toc += tli("overlook", "&middot;", "The aid station", "tov")
-toc += tli("lookback", "&middot;", "What I&rsquo;m carrying forward") + tli("tools", "&middot;", "Tools for the road") + tli("dump", "&middot;", "Brain dump") + tli("men", "&middot;", "The men in my group")
-P.append(f'<section class="page"><div class="eyebrow">Inside</div><h1>The <em>path.</em></h1><ol class="toc">{toc}</ol></section>')
+toc = "".join(tli(f"w{i}", f"{i:02d}", c[0]) for i, c in enumerate(CONVERSATIONS, 1))
+P.append(f'<section class="page"><div class="eyebrow">Inside</div><h1>The <em>path.</em></h1><ol class="toc">{toc}</ol>'
+  '<p class="toc-more">Plus a page to start, a breather halfway, and a few tools and some writing space at the back.</p></section>')
 P.append('<section class="page"><div class="eyebrow">Every week</div><h1>How a gathering <em>goes.</em></h1>'
   '<p class="lead">About 90 minutes, with the room open ten minutes early.</p>'
   '<ul class="themes rhythm">'
@@ -207,11 +203,12 @@ h2 { font-family: "Crimson Text"; font-weight: 400; font-size: 26pt; margin: 4pt
 .nameline { width: 100%; border: 0; border-bottom: .6pt solid #B0713E; height: 22pt; font-size: 12pt; background: transparent; }
 .toc { list-style: none; padding: 0; margin: 18pt 0 0; }
 .toc li { border-bottom: .5pt solid #DAD5CB; }
-.toc a { display: block; padding: 4.5pt 0; color: #1F2823; text-decoration: none; font-family: "Crimson Text"; font-size: 13.5pt; }
+.toc a { display: block; padding: 7pt 0; color: #1F2823; text-decoration: none; font-family: "Crimson Text"; font-size: 15pt; }
 .toc .tn { display: inline-block; width: 30pt; font-family: "DM Sans"; font-size: 8pt; letter-spacing: .15em; color: #B0713E; padding-top: 4pt; }
 .toc .tt { }
 .toc a::after { content: target-counter(attr(href), page); float: right; font-family: "DM Sans"; font-size: 9pt; color: #87918B; padding-top: 3pt; }
 .toc li.tov a { font-style: italic; color: #8A5A30; }
+.toc-more { margin-top: 16pt; font-size: 10pt; color: #6F7A73; font-style: italic; }
 .aid { position: relative; height: 150pt; border-radius: 4pt; overflow: hidden; }
 .aid.slim { height: 62pt; margin-bottom: 12pt; }
 .aid .aidsvg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
