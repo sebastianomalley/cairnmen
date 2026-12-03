@@ -138,12 +138,29 @@ def week_body(i, c, r):
     qt = QUOTES.get(title)
     epi = f'''<section class="c-epi"><div class="wrap"><blockquote><p>&ldquo;{qt[0]}&rdquo;</p><cite>{qt[1]}</cite></blockquote></div></section>''' if qt else ""
     pm = POEMS.get(title)
+    def verse(t):
+        out = []
+        for st in t.split("\n\n"):
+            ls = [('<span class="ln ind">' + l.strip() + '</span>') if l.startswith("  ") else ('<span class="ln">' + l + '</span>') for l in st.split("\n")]
+            out.append("<p>" + "".join(ls) + "</p>")
+        return "".join(out)
+    if pm and pm[4]:
+        pbody = f'''<div class="c-verse">{verse(pm[4])}</div>'''
+        pfoot = f'''<a class="c-poem-src" href="{pm[2]}" target="_blank" rel="noopener">Source &#8599;</a>'''
+    elif pm:
+        pbody = f'''<p class="c-poem-note">{pm[3]}</p><p class="c-poem-why">Still under copyright, so we link to it instead of printing it here.</p>'''
+        pfoot = f'''<a class="c-poem-go" href="{pm[2]}" target="_blank" rel="noopener">Read it &#8599;</a>'''
     poem = f'''<section class="sec c-poem">
   <div class="wrap">
     <p class="eyebrow">To close</p>
     <h2>The closing <em>poem</em></h2>
     <p class="c-poem-lede">We end each gathering with a poem, read out loud.</p>
-    <a class="c-poem-card" href="{pm[2]}" target="_blank" rel="noopener"><b>{pm[0]}</b><span class="c-poem-by">{pm[1]}</span><span class="c-poem-note">{pm[3]}</span><span class="c-poem-go">Read it &#8599;</span></a>
+    <article class="c-poem-card">
+      <h3>{pm[0]}</h3>
+      <p class="c-poem-by">{pm[1]}</p>
+      {pbody}
+      {pfoot}
+    </article>
   </div>
 </section>''' if pm else ""
     chat = f'<p class="c-chat"><a class="btn btn-stone" href="{GROUP_CHAT}" target="_blank" rel="noopener">Talk about it in the group chat</a></p>' if GROUP_CHAT else ''
@@ -422,7 +439,7 @@ def weeknav_btn(n, way):
     lab = "Previous" if way == "prev" else "Next"
     arrow = '<span class="wn-arrow" aria-hidden="true">' + ("&larr;" if way == "prev" else "&rarr;") + '</span>'
     return (f'<a class="wn wn-{way}" href="../{slug(t)}/">' + (arrow if way == "prev" else "")
-            + f'<span class="wn-txt"><small>{lab} &middot; Week {n:02d}</small><b>{t}</b></span>' + (arrow if way == "next" else "") + '</a>')
+            + f'<span class="wn-txt"><small><span class="wn-lab">{lab} &middot; </span>Week {n:02d}</small><b>{t}</b></span>' + (arrow if way == "next" else "") + '</a>')
 
 def week(i, title, opener, themes, further, qs):
     r = "../../"
