@@ -173,7 +173,7 @@ NEEDS = [("Connection", "acceptance, affection, appreciation, belonging, closene
  ("Autonomy", "choice, freedom, independence, space, spontaneity"),
  ("Meaning", "awareness, celebration of life, challenge, clarity, competence, consciousness, contribution, creativity, discovery, efficacy, effectiveness, growth, hope, learning, mourning, participation, purpose, self-expression, stimulation, to matter, understanding")]
 P.append('<section class="page" id="wheel"><div class="eyebrow">Tools &middot; The feelings wheel</div><h2>Name it <em>a little closer.</em></h2>'
-  + f'<p>{WHEEL_HOW}</p><div class="wheelbox">' + wheel_svg("6.2in") + '</div></section>')
+  + f'<p>{WHEEL_HOW}</p><div class="wheelbox">' + wheel_svg("7in") + '</div></section>')
 P.append('<section class="page"><div class="eyebrow">Tools &middot; Feelings and needs</div><h2>When you can&rsquo;t find <em>the words.</em></h2>'
   + '<p>Feelings point to needs. When a need is met, we feel good. When it isn&rsquo;t, we feel something hard. If you&rsquo;re stuck, scan this list for what you might need right now.</p>'
   + "".join(f'<p><b>{k}.</b> {v}</p>' for k, v in NEEDS)
