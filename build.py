@@ -335,7 +335,14 @@ shelves, nbooks = books.render()
 PAGES["resources/index.html"] = ("resources/", "Resources | Cairn",
 "Books that have meant something to Cairn men, on knowing yourself, being a man, body and mind, love and meaning.", "", page_hero(
 "Resources", "Books that <em>helped.</em>",
-"A few that have meant something to me and to men I've sat with. Pick one up if it calls to you.") + shelves)
+"A few that have meant something to me and to men I've sat with. Pick one up if it calls to you.") + shelves + f'''
+<section class="sec c-wheel" id="tools">
+  <div class="wrap split">
+    <div class="side"><div class="stick"><p class="eyebrow">Tools to keep handy</p><h2>The feelings <em>wheel</em></h2><p class="side-note">{WHEEL_HOW}</p>
+      <p class="side-note">When you&rsquo;ve found the feeling, the <a href="https://www.cnvc.org/store/feelings-and-needs-inventory" target="_blank" rel="noopener">Feelings and Needs Inventory</a> from the Center for Nonviolent Communication can help you see what you might need. It&rsquo;s free.</p></div></div>
+    <div class="main reveal"><div class="c-wheelbox">{wheel_svg()}</div></div>
+  </div>
+</section>''')
 
 # ---------------------------------------------------------------- ABOUT
 PAGES["about/index.html"] = ("about/", "About | Cairn",
