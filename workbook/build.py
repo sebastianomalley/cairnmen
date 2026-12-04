@@ -47,9 +47,9 @@ P.append('''<section class="page inside-cover">
 P.append('''<section class="page welcome">
   <div class="whead">
     <img class="wphoto" src="jason-bw.jpg" alt="Jason">
-    <div class="wtitle"><div class="eyebrow">A note from Jason</div><h1>Welcome <em>in.</em></h1><div class="wname">Your name</div><input class="nameline" type="text" name="name"></div>
+    <div class="wtitle"><div class="eyebrow">A note from Jason</div><h1>Welcome <em>in.</em></h1></div>
   </div>
-  <p class="lead">I&rsquo;m really glad you&rsquo;re here. Saying yes to something like this takes guts.</p>
+  <p>I&rsquo;m really glad you&rsquo;re here. Saying yes to something like this takes guts.</p>
   <p>Most of us were never taught how to talk about what&rsquo;s going on inside, or we learned it wasn&rsquo;t safe to. I know I did. So the fact that you&rsquo;re holding this means something.</p>
   <p>Over the next twelve weeks we&rsquo;ll talk about how we show up, play and adventure, where we come from, who we are underneath it all, being seen, friendship, our bodies, anger, courage, love, letting go, and what death can teach us about living. Each conversation builds on the last, and each one brings us a little closer.</p>
   <p>This workbook is yours. Each week gets two pages. The left page is for when we meet, with the question we&rsquo;ll start with and room for notes. The right page is for the days after, once it&rsquo;s had time to settle. Write in it before we meet, during, or a few days later. Scribble, skip pages, whatever helps.</p>
