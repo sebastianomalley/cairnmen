@@ -1402,7 +1402,7 @@ body.cm-sheet-open { overflow: hidden; }
 .cm-tb-check { margin: -4px 0 0; font-size: .84rem; color: #4D6B7E; min-height: 1.2em; }
 .cm-tb-check .ok { color: #55704A; font-weight: 700; } .cm-tb-check .no { color: #8A5428; }
 .cm-tb-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.cm-tb-bar button { width: 38px; height: 34px; border: 1px solid #CFC6B6; border-radius: 3px; background: #fff; color: #1F2823; font-size: 1rem; font-family: var(--serif); cursor: pointer; }
+.cm-tb-bar .cm-fmt-b { width: 38px; height: 34px; border: 1px solid #CFC6B6; border-radius: 3px; background: #fff; color: #1F2823; font-size: 1rem; font-family: var(--serif); cursor: pointer; }
 .cm-tb-bar small { margin-left: 4px; font-size: .76rem; color: #66726B; }
 .cm-tb-preview { padding: 10px 12px; border-left: 3px solid #7E9A6B; background: #fff; border-radius: 2px; font-size: 1.15rem; }
 .cm-tb-preview:empty { display: none; }
@@ -1478,3 +1478,7 @@ body.cm-sheet-open { overflow: hidden; }
 .cm-tb-social { flex: 0 0 100%; width: 100%; margin-top: 4px; padding-top: 0; border-top: 0; }
 .cm-tb-card.k-book, .cm-tb-card.k-link { flex-wrap: wrap; }
 .cm-tb-card.k-book .cm-tb-body, .cm-tb-card.k-link .cm-tb-body { flex: 1 1 0; min-width: 0; }
+.cm-linkpop-h { margin: 0; font-size: .7rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #4D6B7E; }
+.cm-linkpop .cm-tb-formrow { gap: 14px; }
+.cm-linkpop .cm-tb-check:empty { display: none; }
+.cm-linkpop .cm-btn { margin-left: 0 !important; }

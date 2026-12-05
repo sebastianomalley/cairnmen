@@ -1016,7 +1016,9 @@ function richRuns(t) {
 }
 function runNodes(runs, links) {
   return runs.map(r => {
-    let n = r.href ? h("a", links ? { href: r.href, target: "_blank", rel: "noopener noreferrer nofollow" } : { href: r.href }, r.s) : links ? linkify(r.s) : document.createTextNode(r.s);
+    const site = r.href ? siteOf(r.href) : "";
+    const honest = !r.href || !links || r.s.toLowerCase().includes(site.toLowerCase());
+    let n = r.href ? h("a", links ? { href: r.href, target: "_blank", rel: "noopener noreferrer nofollow" } : { href: r.href }, honest ? r.s : `${r.s} (${site})`) : links ? linkify(r.s) : document.createTextNode(r.s);
     if (r.i) n = h("i", {}, n);
     if (r.u) n = h("u", {}, n);
     if (r.b) n = h("b", {}, n);
@@ -1104,23 +1106,23 @@ function fmtButtons(text) {
     // Link: select words, tap, paste the address. It's checked before it's added.
     const pop = h("div", { class: "cm-linkpop", hidden: true });
     const lurl = h("input", { type: "text", inputmode: "url", autocapitalize: "off", autocorrect: "off", spellcheck: "false", placeholder: "Paste or type the link" });
-    const ltxt = h("input", { type: "text", maxlength: 300, placeholder: "Words to show" });
     const lcheck = h("p", { class: "cm-tb-check", role: "status" });
     let range = null;
     lurl.addEventListener("input", () => { const u = cleanUrl(lurl.value); put(lcheck, !lurl.value.trim() ? null : u ? [h("span", { class: "ok" }, "✓ "), siteOf(u)] : h("span", { class: "no" }, "That doesn't look like a full link yet.")); });
-    const closePop = () => { pop.hidden = true; lurl.value = ""; ltxt.value = ""; put(lcheck); };
+    const closePop = () => { pop.hidden = true; lurl.value = ""; put(lcheck); };
     const addLink = () => {
       const u = cleanUrl(lurl.value);
       if (!u) { put(lcheck, h("span", { class: "no" }, "That link doesn't look right. Try copying it straight from the address bar.")); return; }
       text.focus();
       const sel = getSelection(); sel.removeAllRanges(); if (range) sel.addRange(range);
-      const words = (range && range.toString().trim()) || ltxt.value.trim() || siteOf(u);
-      if (!range || range.collapsed) document.execCommand("insertHTML", false, `<a href="${u.replace(/"/g, "%22")}">${words.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</a>&nbsp;`);
-      else document.execCommand("createLink", false, u);
+      // The link always shows its own address, so nobody can dress one site up as another
+      if (range && !range.collapsed) { range.collapse(false); sel.removeAllRanges(); sel.addRange(range); document.execCommand("insertText", false, " "); }
+      const shown = u.replace(/^https:\/\//, "").replace(/\/$/, "");
+      document.execCommand("insertHTML", false, `<a href="${u.replace(/"/g, "%22")}">${shown.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</a>&nbsp;`);
       text.dispatchEvent(new Event("input")); closePop();
     };
     lurl.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addLink(); } if (e.key === "Escape") closePop(); });
-    put(pop, lurl, ltxt, lcheck, h("div", { class: "cm-tb-formrow" }, h("button", { type: "button", class: "cm-btn sm", onclick: addLink }, "Add link"), h("button", { type: "button", class: "cm-link", onclick: closePop }, "Cancel")));
+    put(pop, h("p", { class: "cm-linkpop-h" }, "Add a link"), lurl, lcheck, h("div", { class: "cm-tb-formrow" }, h("button", { type: "button", class: "cm-btn sm", onclick: addLink }, "Add link"), h("button", { type: "button", class: "cm-link", onclick: closePop }, "Cancel")));
     const linkBtn = h("button", { type: "button", class: "cm-fmt-b cm-fmt-link", title: "Link", "aria-label": "Add a link",
       onmousedown: e => e.preventDefault(),
       onclick: e => {
@@ -1130,7 +1132,6 @@ function fmtButtons(text) {
         range = sel.rangeCount && text.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
         const inLink = range && (range.startContainer.parentElement || {}).closest && range.startContainer.parentElement.closest("a");
         if (inLink && text.contains(inLink)) { inLink.replaceWith(...inLink.childNodes); text.dispatchEvent(new Event("input")); toast("Link removed"); return; }
-        ltxt.hidden = !!(range && !range.collapsed);
         pop.hidden = false; lurl.focus();
       } });
     linkBtn.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
