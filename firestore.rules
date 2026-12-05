@@ -175,6 +175,26 @@ service cloud.firestore {
         allow delete: if isAdmin() || request.auth.uid == uid;
       }
 
+      // ---------- Toolbox. What the men share with their group: books, wisdom, links.
+      match /toolbox/{id} {
+        function tbOk(d) {
+          return d.kind in ['book', 'wisdom', 'link']
+            && textOk(d.get('title', ''), 300) && textOk(d.get('authors', ''), 300)
+            && textOk(d.get('isbn', ''), 20) && textOk(d.get('blurb', ''), 1200)
+            && textOk(d.get('note', ''), 1500) && textOk(d.get('text', ''), 1500)
+            && textOk(d.get('from', ''), 120) && textOk(d.get('site', ''), 120)
+            && textOk(d.get('cover', ''), 600) && d.get('cover', '').matches('^(https://books[.]google(usercontent)?[.]com/.*)?$')
+            && textOk(d.get('url', ''), 600) && d.get('url', '').matches('^(https://[^ ]+)?$');
+        }
+        allow read: if inGroup(gid);
+        allow create: if inGroup(gid)
+          && request.resource.data.keys().hasOnly(['kind', 'uid', 'createdAt', 'title', 'authors', 'cover', 'isbn', 'blurb', 'note', 'text', 'from', 'url', 'site'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && tbOk(request.resource.data);
+        allow delete: if isAdmin() || (inGroup(gid) && resource.data.uid == request.auth.uid);
+      }
+
       // ---------- Reports. A man can send one with his name on it. Only Jason can read them.
       match /reports/{id} {
         allow create: if inGroup(gid)
@@ -220,6 +240,12 @@ service cloud.firestore {
           && textOk(request.resource.data.note, 3000)
           && request.resource.data.share is bool);
       }
+    }
+
+    // ---------- The Cairn library. The best of every group's toolbox, picked by Jason. Any member can read it.
+    match /library/{id} {
+      allow read: if isAdmin() || (signedIn() && verified() && exists(memberDoc()));
+      allow write: if isAdmin();
     }
 
     // ---------- From before groups existed. Read-only, for Jason, so it can move into the Founding group.

@@ -22,6 +22,7 @@ FORM_KEY = "19f84a20-0e99-46cd-95c0-8a7e95db971e"
 def slug(t): return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
 def ver(*fs): return hashlib.md5(b"".join(open(f, "rb").read() for f in fs)).hexdigest()[:8]
 V = ver("css/style.css", "css/cairn.css"); J = ver("js/main.js")
+WALK_V = ver("js/walk.js", "js/firebase-config.js")
 LOGO_HEAD = open("parts/logo-head.svg").read()
 LOGO_BIG = open("parts/logo-big.svg").read()
 N = len(CONVERSATIONS)
@@ -165,6 +166,16 @@ def week_body(i, c, r):
   </div>
 </section>
 <script>try{{if(localStorage.getItem("cairnHost")==="1")document.querySelector(".c-poem").hidden=false}}catch(e){{}}</script>''' if pm else ""
+    walk = f'''<section class="sec c-walk" data-week="{i}" hidden>
+  <div class="wrap">
+    <p class="eyebrow">Close the week</p>
+    <h2>Lay your <em>stone</em></h2>
+    <p class="c-walk-lede">When this week feels done to you, mark it walked. It adds a stone to your trail. It's just for you, and no one's keeping score.</p>
+    <button class="c-walk-btn" type="button" aria-pressed="false"><span class="c-walk-stone" aria-hidden="true"></span><span class="c-walk-label">Mark this week walked</span></button>
+    <p class="c-walk-msg" role="status"></p>
+  </div>
+</section>
+<script type="module" src="{r}js/walk.js?v={WALK_V}"></script>'''
     chat = f'<p class="c-chat"><a class="btn btn-stone" href="{GROUP_CHAT}" target="_blank" rel="noopener">Talk about it in the group chat</a></p>' if GROUP_CHAT else ''
     wheel = f'''<section class="sec c-wheel">
   <div class="wrap split">
@@ -202,6 +213,7 @@ def week_body(i, c, r):
     {SHARE(slug(c[0]), r)}
   </div>
 </section>
+{walk}
 {poem}
 '''
 

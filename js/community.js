@@ -546,30 +546,6 @@ function stampSeen() {
 }
 const weekSpaces = () => SPACES.filter(s => s.week);
 const walkedCount = w => weekSpaces().filter(s => w[String(s.week)]).length;
-function walkButton(space) {
-  const k = String(space.week);
-  const btn = h("button", { class: "cm-walk", type: "button", "data-needs-trail": true });
-  const paint = () => {
-    const on = !!S.walked[k];
-    btn.classList.toggle("on", on);
-    btn.setAttribute("aria-pressed", on ? "true" : "false");
-    put(btn, h("span", { class: "cm-walk-stone", "aria-hidden": "true" }), on ? "Week walked" : "Mark this week walked");
-  };
-  btn.addEventListener("trail", paint);
-  btn.addEventListener("click", async () => {
-    const on = !!S.walked[k];
-    btn.disabled = true;
-    try {
-      const ref = gdoc("trail", S.user.uid);
-      try { await updateDoc(ref, { [`walked.${k}`]: on ? deleteField() : true }); }
-      catch (e) { if (on) throw e; await setDoc(ref, { walked: { [k]: true } }, { merge: true }); }
-      if (!on) toast("Stone laid ✓");
-    } catch (x) { toast(niceError(x)); }
-    btn.disabled = false;
-  });
-  paint();
-  return btn;
-}
 function trailStones(w, size) {
   return h("div", { class: "cm-trail" + (size ? " " + size : "") },
     weekSpaces().map(s => h("span", { class: "cm-tstone" + (w[String(s.week)] ? " on" : "") + (s.week > weekNow() ? " ahead" : ""), title: `Week ${String(s.week).padStart(2, "0")} · ${s.short || s.name}` })));
@@ -580,7 +556,7 @@ function trailCard() {
     const n = walkedCount(S.walked), total = weekSpaces().length;
     put(box, h("h2", { class: "cm-saved-h" }, "Your trail"),
       trailStones(S.walked),
-      h("p", { class: "cm-small" }, n ? `${n} of ${total} weeks walked. Mark a week walked from inside its space, whenever it feels done to you.` : "When a week feels done to you, mark it walked from inside its space. Your stones show up here. It's just for you, and no one's keeping score."));
+      h("p", { class: "cm-small" }, n ? `${n} of ${total} weeks walked. You mark a week walked at the bottom of its page, whenever it feels done to you.` : "When a week feels done to you, mark it walked at the bottom of its page. Your stones show up here. It's just for you, and no one's keeping score."));
   };
   box.addEventListener("trail", paint); paint();
   return box;
@@ -891,10 +867,11 @@ function emojiBtn(ta) {
 
 function spaceChips(activeId) {
   const chips = h("div", { class: "cm-spaces", role: "list" },
-    SPACES.map(s => h("a", {
+    SPACES.map(s => [h("a", {
       role: "listitem", href: "#s=" + encodeURIComponent(s.id),
       class: "cm-space" + (s.id === activeId ? " on" : "") + (s.week && s.week > weekNow() ? " locked" : "")
-    }, s.week ? h("small", {}, `Week ${String(s.week).padStart(2, "0")}`) : h("small", { "aria-hidden": "true", style: "visibility:hidden" }, "Week 00"), s.short || s.name)),
+    }, s.week ? h("small", {}, `Week ${String(s.week).padStart(2, "0")}`) : h("small", { "aria-hidden": "true", style: "visibility:hidden" }, "Week 00"), s.short || s.name),
+      s.id === "general" ? h("a", { role: "listitem", href: "#s=toolbox", class: "cm-space cm-space-tb" + (activeId === "toolbox" ? " on" : "") }, h("small", {}, "Shared"), "Toolbox") : null]).flat(),
     (S.surveyOpen || S.admin) ? h("a", { role: "listitem", href: "#s=survey", class: "cm-space cm-space-sv" + (activeId === "survey" ? " on" : "") + (S.surveyOpen ? "" : " locked") },
       h("small", {}, "The finish"), "Add your stone") : null);
   return chips;
@@ -916,6 +893,7 @@ function hostLockNote(space) {
 
 function renderSpaces(id) {
   if (id === "survey" && (S.surveyOpen || S.admin)) return renderSurvey();
+  if (id === "toolbox") return renderToolbox();
   const space = SPACES.find(s => s.id === id) || SPACES[0];
   const open = spaceOpen(space);
   const chips = spaceChips(space.id);
@@ -928,7 +906,7 @@ function renderSpaces(id) {
       h("h1", {}, space.name),
       space.blurb ? h("p", { class: "cm-lead" }, space.blurb) : null,
       space.week ? h("a", { class: "cm-small-link", href: weekHref(space.id) }, "Open this week's topic and readings ↗") : null,
-      space.week && space.week <= weekNow() ? walkButton(space) : null),
+      null),
     (S.admin && space.week && space.week > weekNow()) ? hostLockNote(space) : null,
     open ? composer(space.id) : h("div", { class: "cm-note" }, h("p", {}, "This space opens when the group reaches this week. Have a look at what's ahead in the meantime.")),
     feed);
@@ -953,6 +931,155 @@ function renderSpaces(id) {
     for (const [pid, n] of nodes) if (!seen.has(pid)) { n.stop(); n.el.remove(); nodes.delete(pid); }
   }, err => { put(feed, h("p", { class: "cm-err" }, niceError(err))); }));
   S.viewUnsubs.push(() => nodes.forEach(n => n.stop()));
+}
+
+// ---------------------------------------------------------------- TOOLBOX (each group's own)
+// The men fill in a few fields. The app does the rest: finds the cover, sorts it, styles it.
+const BOOKSHOP_ID = "132116";
+const TB_KINDS = {
+  book: { label: "The library", note: "Books the men have passed along." },
+  wisdom: { label: "Wisdom", note: "Ideas worth keeping, in our own words." },
+  link: { label: "Listen, watch, read", note: "Podcasts, videos and articles that helped." }
+};
+const httpsOnly = u => /^https:\/\/[^\s]+$/.test(u || "");
+const ytId = u => { const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(u || ""); return m ? m[1] : ""; };
+const linkKind = u => /youtube\.com|youtu\.be|vimeo\.com/.test(u) ? "Watch" : /spotify\.com|podcasts\.apple\.com|overcast\.fm|pca\.st|podbean|simplecast|libsyn|audible/.test(u) ? "Listen" : "Read";
+const siteOf = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+// **bold** and *italic*, nothing else. Built as nodes, never as HTML.
+function richText(t) {
+  const out = []; const re = /\*\*([^*]+)\*\*|\*([^*]+)\*/g; let i = 0, m;
+  while ((m = re.exec(t))) { if (m.index > i) out.push(t.slice(i, m.index)); out.push(m[1] ? h("b", {}, m[1]) : h("i", {}, m[2])); i = re.lastIndex; }
+  if (i < t.length) out.push(t.slice(i));
+  return out;
+}
+function bookLinks(it) {
+  if (it.isbn) return h("a", { class: "cm-tb-go", href: `https://bookshop.org/a/${BOOKSHOP_ID}/${it.isbn}`, target: "_blank", rel: "noopener" }, "Get it on Bookshop ↗");
+  return h("a", { class: "cm-tb-go", href: "https://bookshop.org/search?keywords=" + encodeURIComponent(((it.title || "") + " " + (it.authors || "")).trim()), target: "_blank", rel: "noopener" }, "Find it on Bookshop ↗");
+}
+function tbCard(it, opts = {}) {
+  const who = opts.sharer || nameOf(it.uid);
+  const tools = h("div", { class: "cm-tb-tools" });
+  const mine = it.uid === S.user.uid;
+  if (!opts.library && (mine || S.admin)) tools.append(h("button", { class: "cm-link", onclick: async () => {
+    if (!confirm("Take this out of the toolbox?")) return;
+    try { await deleteDoc(gdoc("toolbox", it.id)); } catch (x) { toast(niceError(x)); }
+  } }, "Remove"));
+  if (S.admin) {
+    const libId = opts.library ? it.id : `${S.gid}_${it.id}`;
+    const inLib = opts.library || (opts.libIds && opts.libIds.has(libId));
+    tools.append(inLib
+      ? h("button", { class: "cm-link", onclick: async () => { if (!confirm("Take this out of the Cairn library? It stays in the group's toolbox.")) return; try { await deleteDoc(doc(db, "library", libId)); } catch (x) { toast(niceError(x)); } } }, opts.library ? "Take out of the library" : "In the library ✓ · Undo")
+      : h("button", { class: "cm-link", onclick: async () => {
+          const { id, ...rest } = it;
+          try { await setDoc(doc(db, "library", libId), { ...rest, sharer: nameOf(it.uid), addedAt: serverTimestamp() }); toast("Added to the Cairn library ✓"); } catch (x) { toast(niceError(x)); }
+        } }, "Add to the Cairn library"));
+  }
+  const foot = h("p", { class: "cm-tb-by" }, it.kind === "wisdom" ? (it.from ? `From ${it.from} · shared by ${who}` : `From ${who}`) : `Shared by ${who}`);
+  if (it.kind === "book") return h("article", { class: "cm-tb-card k-book" },
+    it.cover ? h("img", { class: "cm-tb-cover", src: it.cover, alt: "", loading: "lazy" }) : h("div", { class: "cm-tb-cover blank", "aria-hidden": "true" }),
+    h("div", { class: "cm-tb-body" },
+      h("h3", {}, it.title), it.authors ? h("p", { class: "cm-tb-auth" }, it.authors) : null,
+      it.blurb ? h("p", { class: "cm-tb-blurb" }, it.blurb) : null,
+      it.note ? h("p", { class: "cm-tb-note" }, richText(it.note)) : null,
+      foot, h("div", { class: "cm-tb-row" }, bookLinks(it), tools)));
+  if (it.kind === "wisdom") return h("article", { class: "cm-tb-card k-wisdom" },
+    h("p", { class: "cm-tb-quote" }, richText(it.text || "")), foot, h("div", { class: "cm-tb-row" }, tools));
+  const yt = ytId(it.url);
+  return h("article", { class: "cm-tb-card k-link" },
+    yt ? h("a", { href: it.url, target: "_blank", rel: "noopener", class: "cm-tb-thumb" }, h("img", { src: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, alt: "", loading: "lazy" })) : null,
+    h("div", { class: "cm-tb-body" },
+      h("p", { class: "cm-tb-kind" }, linkKind(it.url), h("span", {}, " · " + (it.site || siteOf(it.url)))),
+      it.note ? h("p", { class: "cm-tb-note" }, richText(it.note)) : null,
+      foot, h("div", { class: "cm-tb-row" }, h("a", { class: "cm-tb-go", href: it.url, target: "_blank", rel: "noopener" }, "Open ↗"), tools)));
+}
+
+function tbForm(kind, done) {
+  const err = h("p", { class: "cm-err", role: "status" });
+  const save = async (data, btn) => {
+    btn.disabled = true; err.textContent = "";
+    try { await addDoc(gcol("toolbox"), { kind, uid: S.user.uid, createdAt: serverTimestamp(), ...data }); toast("In the toolbox ✓"); done(); }
+    catch (x) { err.textContent = niceError(x); btn.disabled = false; }
+  };
+  if (kind === "wisdom") {
+    const text = h("textarea", { rows: 4, maxlength: 1500, placeholder: "The idea, in your own words. A line that stuck, a lesson, something someone told you." });
+    const from = h("input", { type: "text", maxlength: 120, placeholder: "Who it's from. Leave blank if it's yours." });
+    const btn = h("button", { class: "cm-btn sm", onclick: () => { const t = text.value.trim(); if (!t) { err.textContent = "Write the idea first."; return; } save({ text: t, from: from.value.trim() }, btn); } }, "Add to the toolbox");
+    return h("div", { class: "cm-tb-form k-wisdom" }, text, h("p", { class: "cm-tb-hint" }, "Wrap words in **double stars** for bold, *single stars* for italic."), from, h("div", { class: "cm-tb-formrow" }, btn, h("button", { class: "cm-link", onclick: done }, "Cancel")), err);
+  }
+  if (kind === "link") {
+    const url = h("input", { type: "url", maxlength: 600, placeholder: "Paste the link (https://…)" });
+    const note = h("textarea", { rows: 3, maxlength: 1500, placeholder: "What it is, and why it helped you." });
+    const btn = h("button", { class: "cm-btn sm", onclick: () => {
+      let u = url.value.trim(); if (/^http:\/\//.test(u)) u = "https://" + u.slice(7); if (u && !/^https:\/\//.test(u)) u = "https://" + u;
+      if (!httpsOnly(u) || !siteOf(u)) { err.textContent = "That link doesn't look right."; return; }
+      save({ url: u, site: siteOf(u), note: note.value.trim() }, btn);
+    } }, "Add to the toolbox");
+    return h("div", { class: "cm-tb-form k-link" }, url, note, h("div", { class: "cm-tb-formrow" }, btn, h("button", { class: "cm-link", onclick: done }, "Cancel")), err);
+  }
+  // A book: type the title, pick the right one, say why it mattered
+  const q = h("input", { type: "text", maxlength: 200, placeholder: "Title, and the author if you know it" });
+  const results = h("div", { class: "cm-tb-results" });
+  const note = h("textarea", { rows: 3, maxlength: 1500, placeholder: "Why it mattered to you (optional)" });
+  const picked = h("div", { class: "cm-tb-picked" });
+  let choice = null;
+  const pick = b => { choice = b; put(results); put(picked, tbCard({ ...b, kind: "book", uid: S.user.uid }, { preview: true }), note, h("div", { class: "cm-tb-formrow" }, shareBtn, h("button", { class: "cm-link", onclick: () => { choice = null; put(picked); } }, "Pick a different one"))); picked.querySelectorAll(".cm-tb-tools").forEach(t => t.remove()); };
+  const shareBtn = h("button", { class: "cm-btn sm", onclick: () => choice && save({ title: choice.title, authors: choice.authors, cover: choice.cover, isbn: choice.isbn, blurb: choice.blurb, note: note.value.trim() }, shareBtn) }, "Add to the toolbox");
+  const find = h("button", { class: "cm-btn sm", onclick: async () => {
+    const term = q.value.trim(); if (!term) return;
+    find.disabled = true; put(results, h("p", { class: "cm-empty" }, "Looking…")); put(picked); choice = null;
+    let books = [];
+    try {
+      const r = await fetch("https://www.googleapis.com/books/v1/volumes?maxResults=5&printType=books&q=" + encodeURIComponent(term));
+      const j = await r.json();
+      books = (j.items || []).map(v => {
+        const i = v.volumeInfo || {};
+        const ids = i.industryIdentifiers || [];
+        const isbn = ((ids.find(x => x.type === "ISBN_13") || {}).identifier || "").replace(/\D/g, "");
+        let cover = ((i.imageLinks || {}).thumbnail || (i.imageLinks || {}).smallThumbnail || "").replace(/^http:\/\//, "https://");
+        if (!/^https:\/\/books\.google(usercontent)?\.com\//.test(cover)) cover = "";
+        const blurb = (i.description || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+        return { title: (i.title + (i.subtitle ? ": " + i.subtitle : "")).slice(0, 300), authors: (i.authors || []).join(", ").slice(0, 300), cover: cover.slice(0, 600), isbn: isbn.length === 13 ? isbn : "", blurb: blurb.length > 320 ? blurb.slice(0, 317).replace(/\s+\S*$/, "") + "…" : blurb };
+      }).filter(b => b.title);
+    } catch (e) { books = []; }
+    find.disabled = false;
+    const manual = h("button", { class: "cm-link", onclick: () => pick({ title: term.slice(0, 300), authors: "", cover: "", isbn: "", blurb: "" }) }, "Not here? Share it as you typed it");
+    put(results, books.length ? books.map(b => h("button", { class: "cm-tb-hit", onclick: () => pick(b) },
+      b.cover ? h("img", { src: b.cover, alt: "" }) : h("span", { class: "cm-tb-cover blank sm" }),
+      h("span", {}, h("b", {}, b.title), b.authors ? h("small", {}, b.authors) : null))) : h("p", { class: "cm-empty" }, "Couldn't find that one."), manual);
+  } }, "Find it");
+  q.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); find.click(); } });
+  return h("div", { class: "cm-tb-form k-book" }, h("div", { class: "cm-tb-formrow" }, q, find), results, picked, h("button", { class: "cm-link", onclick: done }, "Cancel"), err);
+}
+
+function renderToolbox() {
+  const chips = spaceChips("toolbox");
+  const formBox = h("div", {});
+  const adds = h("div", { class: "cm-tb-adds" });
+  const open = kind => { put(adds); put(formBox, tbForm(kind, close)); };
+  const close = () => { put(formBox); put(adds, addBtns()); };
+  const addBtns = () => [["book", "Share a book"], ["wisdom", "Share some wisdom"], ["link", "Share a link"]].map(([k, l]) => h("button", { class: "cm-tb-add k-" + k, onclick: () => open(k) }, h("span", { class: "cm-tb-dot", "aria-hidden": "true" }), l));
+  put(adds, addBtns());
+  const lib = h("div", {}), shelf = h("div", {});
+  shell("spaces", h("div", { class: "cm-main" }, chips,
+    h("header", { class: "cm-space-head" },
+      h("p", { class: "eyebrow" }, "Shared by the group"), h("h1", {}, "The ", h("em", {}, "toolbox")),
+      h("p", { class: "cm-lead" }, "Take what works, and leave the rest here. You might need it later, or the man next to you might need it now.")),
+    adds, formBox, lib, shelf));
+  setTimeout(() => { const on = chips.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
+  let items = [], libItems = [];
+  const paint = () => {
+    const libIds = new Set(libItems.map(x => x.id));
+    put(lib, libItems.length ? h("section", { class: "cm-tb-sec k-library" }, h("h2", {}, "From the Cairn ", h("em", {}, "library")), h("p", { class: "cm-tb-secnote" }, "The best of what every group has shared."),
+      h("div", { class: "cm-tb-grid" }, libItems.map(it => tbCard(it, { library: true, sharer: it.sharer || "a Cairn man" })))) : null);
+    put(shelf, ...Object.entries(TB_KINDS).map(([k, meta]) => {
+      const mine = items.filter(i => i.kind === k);
+      return h("section", { class: "cm-tb-sec k-" + k }, h("h2", {}, meta.label), h("p", { class: "cm-tb-secnote" }, meta.note),
+        mine.length ? h("div", { class: "cm-tb-grid" }, mine.map(it => tbCard(it, { libIds }))) : h("p", { class: "cm-empty" }, "Nothing here yet."));
+    }));
+  };
+  S.viewUnsubs.push(onSnapshot(gcol("toolbox"), snap => { items = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt)); paint(); }, err => put(shelf, h("p", { class: "cm-err" }, niceError(err)))));
+  S.viewUnsubs.push(onSnapshot(collection(db, "library"), snap => { libItems = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.addedAt) - tsMs(a.addedAt)); paint(); }, () => {}));
+  shelf.setAttribute("data-needs-profiles", ""); shelf.addEventListener("profiles", paint);
 }
 
 // ---------------------------------------------------------------- SURVEY (anonymous, after Week 12)
