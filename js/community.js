@@ -75,12 +75,13 @@ const put = (el, ...kids) => { clear(el); el.append(...kids.flat(9).filter(k => 
 
 function linkify(text) {
   const frag = document.createDocumentFragment();
-  const re = /(https?:\/\/[^\s<>"']+)/g;
+  const re = /((?:https?:\/\/|www\.)[^\s<>"']+)/gi;
   let last = 0, m;
   while ((m = re.exec(text))) {
     if (m.index > last) frag.append(text.slice(last, m.index));
     let url = m[1].replace(/[.,!?)\]]+$/, "");
-    frag.append(h("a", { href: url, target: "_blank", rel: "noopener noreferrer nofollow" }, url));
+    const href = /^www\./i.test(url) ? "https://" + url : url.replace(/^http:\/\//i, "https://");
+    frag.append(h("a", { href, target: "_blank", rel: "noopener noreferrer nofollow" }, url.replace(/^https?:\/\//i, "").replace(/\/$/, "")));
     last = m.index + url.length;
   }
   if (last < text.length) frag.append(text.slice(last));
@@ -984,11 +985,11 @@ function cleanUrl(raw) {
 const ytId = u => { const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(u || ""); return m ? m[1] : ""; };
 const linkKind = u => /youtube\.com|youtu\.be|vimeo\.com/.test(u) ? "Watch" : /spotify\.com|podcasts\.apple\.com|overcast\.fm|pca\.st|podbean|simplecast|libsyn|audible/.test(u) ? "Listen" : "Read";
 const siteOf = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
-// **bold**, *italic* and __underline__, nothing else. Built as nodes, never as HTML.
+// **bold**, *italic* and __underline__, plus links. Built as nodes, never as HTML.
 function richText(t) {
   const out = []; const re = /\*\*([^*]+)\*\*|__([^_]+)__|\*([^*]+)\*/g; let i = 0, m;
-  while ((m = re.exec(t))) { if (m.index > i) out.push(t.slice(i, m.index)); out.push(m[1] ? h("b", {}, m[1]) : m[2] ? h("u", {}, m[2]) : h("i", {}, m[3])); i = re.lastIndex; }
-  if (i < t.length) out.push(t.slice(i));
+  while ((m = re.exec(t))) { if (m.index > i) out.push(linkify(t.slice(i, m.index))); out.push(m[1] ? h("b", {}, m[1]) : m[2] ? h("u", {}, m[2]) : h("i", {}, m[3])); i = re.lastIndex; }
+  if (i < t.length) out.push(linkify(t.slice(i)));
   return out;
 }
 function bookLinks(it) {
@@ -1008,11 +1009,34 @@ function fmtBar(text, preview) {
   };
   if (preview) { const paintP = () => put(preview, text.value.trim() ? richText(text.value) : null); text.addEventListener("input", paintP); paintP(); }
   return h("div", { class: "cm-tb-bar", role: "toolbar", "aria-label": "Formatting" },
-    h("button", { type: "button", title: "Bold", onclick: wrap("**") }, h("b", {}, "B")),
-    h("button", { type: "button", title: "Italic", onclick: wrap("*") }, h("i", {}, "I")),
-    h("button", { type: "button", title: "Underline", onclick: wrap("__") }, h("u", {}, "U")),
-    h("small", {}, "Select words, then tap. Press return for a new line."));
+    fmtButtons(text), h("small", {}, "Select words, then tap. Press return for a new line."));
 }
+function fmtButtons(text) {
+  const wrap = mark => e => {
+    e.preventDefault();
+    const a = text.selectionStart, b = text.selectionEnd, v = text.value;
+    const sel = v.slice(a, b) || "text";
+    text.value = v.slice(0, a) + mark + sel + mark + v.slice(b);
+    text.focus(); text.setSelectionRange(a + mark.length, a + mark.length + sel.length);
+    text.dispatchEvent(new Event("input"));
+  };
+  return h("span", { class: "cm-fmt" },
+    h("button", { type: "button", class: "cm-fmt-b", title: "Bold", "aria-label": "Bold", onclick: wrap("**") }, h("b", {}, "B")),
+    h("button", { type: "button", class: "cm-fmt-b", title: "Italic", "aria-label": "Italic", onclick: wrap("*") }, h("i", {}, "I")),
+    h("button", { type: "button", class: "cm-fmt-b", title: "Underline", "aria-label": "Underline", onclick: wrap("__") }, h("u", {}, "U")));
+}
+// The card a shared link turns into, in a post or the toolbox
+function linkCard(pv) {
+  const yt = ytId(pv.url);
+  const pic = yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : (httpsOnly(pv.thumb) ? pv.thumb : "");
+  return h("a", { class: "cm-lcard", href: pv.url, target: "_blank", rel: "noopener noreferrer nofollow" },
+    pic ? h("img", { src: pic, alt: "", loading: "lazy", onerror: e => e.target.remove() }) : null,
+    h("span", { class: "cm-lcard-txt" },
+      h("small", {}, linkKind(pv.url), " · ", pv.site || siteOf(pv.url)),
+      pv.title ? h("b", {}, pv.title) : h("b", {}, pv.site || siteOf(pv.url)),
+      pv.blurb ? h("span", {}, pv.blurb) : null));
+}
+const firstUrl = t => { const m = /((?:https?:\/\/|www\.)[^\s<>"']+)/i.exec(t || ""); return m ? cleanUrl(m[1].replace(/[.,!?)\]]+$/, "")) : ""; };
 // Reactions and a folded-away comment thread under each toolbox card, same as posts
 function tbSocial(it) {
   const ref = gdoc("toolbox", it.id);
@@ -1427,7 +1451,9 @@ function composer(spaceId) {
       if (!text && !image) return;
       btn.disabled = true; msg.textContent = "";
       try {
-        await addDoc(gcol("posts"), { space: spaceId, uid: S.user.uid, text, image: image || null, createdAt: serverTimestamp(), reactions: {} });
+        const u = image ? "" : firstUrl(text);
+        const preview = u ? { url: u, site: siteOf(u), title: "", blurb: "", thumb: "", ...(await linkMeta(u)) } : null;
+        await addDoc(gcol("posts"), { space: spaceId, uid: S.user.uid, text, image: image || null, createdAt: serverTimestamp(), reactions: {}, ...(preview ? { preview } : {}) });
         ta.value = ""; image = null; showPrev();
       } catch (x) { msg.textContent = niceError(x); }
       btn.disabled = false;
@@ -1438,7 +1464,7 @@ function composer(spaceId) {
     prev,
     h("div", { class: "cm-compose-bar" }, h("span", { class: "cm-bar-left" }, photoPicker(async f => {
       try { image = await compress(f, 1400); showPrev(); } catch (x) { msg.textContent = x.message; }
-    }), emojiBtn(ta)), btn),
+    }), emojiBtn(ta), fmtButtons(ta)), btn),
     msg);
 }
 
@@ -1488,7 +1514,8 @@ function postNode(p) {
         h("button", { class: "cm-ghost", onclick: () => { editing = false; paintBody(); } }, "Cancel")));
       return;
     }
-    if (cur.text) body.append(h("p", { class: "cm-text" }, linkify(cur.text)));
+    if (cur.text) body.append(h("p", { class: "cm-text" }, richText(cur.text)));
+    if (cur.preview && httpsOnly(cur.preview.url)) body.append(linkCard(cur.preview));
     if (cur.image && /^data:image\//.test(cur.image)) body.append(h("img", { class: "cm-img", src: cur.image, alt: "Photo shared by " + nameOf(cur.uid), loading: "lazy" }));
     if (cur.editedAt) body.append(editedLine(cur.editedAt));
   };
@@ -1551,7 +1578,7 @@ function commentNode(postId, c, spaceOf, focusReply, col) {
       bubble.append(ta, h("div", { class: "cm-row" },
         h("button", { class: "cm-btn sm", onclick: async () => { try { await updateDoc(ref, { text: ta.value.trim(), editedAt: serverTimestamp() }); editing = false; paint(); } catch (x) { toast(niceError(x)); } } }, "Save"),
         h("button", { class: "cm-ghost", onclick: () => { editing = false; paint(); } }, "Cancel")));
-    } else { bubble.append(h("p", { class: "cm-text" }, linkify(cur.text || ""))); if (cur.editedAt) bubble.append(editedLine(cur.editedAt)); }
+    } else { bubble.append(h("p", { class: "cm-text" }, richText(cur.text || ""))); if (cur.editedAt) bubble.append(editedLine(cur.editedAt)); }
     if (!editing) longPress(bubble, sheet);
     const tools = h("div", { class: "cm-ctools" }, reactionBar(cur, react, sheet),
       h("button", { type: "button", class: "cm-more sm", "aria-label": "Comment options", onclick: sheet }, "•••"));
@@ -1722,7 +1749,7 @@ function messageNode(chatId, m, showName, onReply) {
   });
   const bubble = h("div", { class: "cm-bub", tabindex: 0, onclick: e => { if (e.target.closest("a,button")) return; if (bubble.dataset.held) { delete bubble.dataset.held; return; } sheet(); } },
     m.replyTo ? h("div", { class: "cm-quote" }, h("small", {}, nameOf(m.replyTo.uid)), h("p", {}, m.replyTo.text)) : null,
-    m.text ? h("p", { class: "cm-text" }, linkify(m.text)) : null,
+    m.text ? h("p", { class: "cm-text" }, richText(m.text)) : null,
     m.image && /^data:image\//.test(m.image) ? h("img", { class: "cm-img", src: m.image, alt: "Photo from " + nameOf(m.uid), loading: "lazy" }) : null,
     h("small", { class: "cm-time" }, when(m.createdAt)));
   longPress(bubble, sheet);

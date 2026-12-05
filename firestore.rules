@@ -32,6 +32,13 @@ service cloud.firestore {
       return !('rorder' in request.resource.data)
         || (request.resource.data.rorder is list && request.resource.data.rorder.size() <= 20);
     }
+    // A link card on a post: where it goes, and a title, line and picture for it
+    function previewOk(p) {
+      return p == null || (p is map && p.keys().hasOnly(['url', 'site', 'title', 'blurb', 'thumb'])
+        && p.url is string && p.url.size() <= 600 && p.url.matches('^https://[^ ]+$')
+        && textOk(p.get('site', ''), 120) && textOk(p.get('title', ''), 300) && textOk(p.get('blurb', ''), 300)
+        && textOk(p.get('thumb', ''), 600) && p.get('thumb', '').matches('^(https://[^ ]+)?$'));
+    }
     function rateOk(v) { return v is int && v >= -1 && v <= 5; }
     function pickOk(v, opts) { return v == '' || v in opts; }
 
@@ -74,7 +81,8 @@ service cloud.firestore {
       match /posts/{postId} {
         allow read: if inGroup(gid);
         allow create: if inGroup(gid)
-          && request.resource.data.keys().hasOnly(['space', 'uid', 'text', 'image', 'createdAt', 'reactions'])
+          && request.resource.data.keys().hasOnly(['space', 'uid', 'text', 'image', 'createdAt', 'reactions', 'preview'])
+          && previewOk(request.resource.data.get('preview', null))
           && request.resource.data.uid == request.auth.uid
           && textOk(request.resource.data.space, 80)
           && textOk(request.resource.data.text, 5000)

@@ -1417,3 +1417,22 @@ body.cm-sheet-open { overflow: hidden; }
 .cm-edited.msg { margin: 2px 6px 0; color: #A9B2AC; }
 .cm-msg.mine .cm-edited.msg { color: #D9A36F; }
 .cm-post-body .cm-edited { margin-top: 6px; }
+
+/* ---------- One Cairn look for comments and reactions everywhere */
+.cm-cbub { background: #FBF9F5; border: 1px solid #E4DDD0; border-left: 3px solid #C9A27A; border-radius: 2px; padding: 9px 13px 10px; }
+.cm-cmeta b { font-size: .92rem; color: #1F2823; }
+.cm-tb-socialrow > div > .cm-react { justify-content: space-between; width: 100%; }
+.cm-tb-socialrow { flex-direction: column; align-items: stretch; gap: 2px; }
+.cm-tb-socialrow .cm-ctoggle { align-self: flex-start; }
+/* Formatting buttons in the post box */
+.cm-fmt { display: inline-flex; gap: 2px; }
+.cm-fmt-b { width: 34px; height: 44px; border: 0; background: none; color: #55615A; font-family: var(--serif); font-size: 1.05rem; cursor: pointer; border-radius: 3px; }
+.cm-fmt-b:hover { color: #B0713E; background: rgba(176,113,62,.08); }
+.cm-text u { text-underline-offset: 3px; }
+/* A link turns into a card */
+.cm-lcard { display: flex; gap: 12px; margin: 10px 0 4px; padding: 10px; background: #FBF9F5; border: 1px solid #E4DDD0; border-left: 3px solid #6F8FA3; border-radius: 2px; color: #1F2823; text-decoration: none; }
+.cm-lcard img { width: 96px; height: 72px; object-fit: cover; border-radius: 2px; flex: none; }
+.cm-lcard-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cm-lcard-txt small { font-size: .7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #4D6B7E; }
+.cm-lcard-txt b { font-family: var(--serif); font-weight: 400; font-size: 1.08rem; line-height: 1.25; }
+.cm-lcard-txt span { font-size: .84rem; color: #56625B; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
