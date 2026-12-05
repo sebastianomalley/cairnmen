@@ -678,6 +678,9 @@ function render() {
   go("#s=general");
 }
 
+// Like a text on iPhone: a small "Edited" line under anything that's been changed
+const editedLine = (ts, cls) => ts ? h("p", { class: "cm-edited" + (cls ? " " + cls : "") }, "Edited") : null;
+
 // ---------------------------------------------------------------- REACTIONS (shared)
 // Tap a reaction to add yours or take it back. Any emoji works.
 function reactor(ref, getCur) {
@@ -1101,16 +1104,16 @@ function tbCard(it, opts = {}) {
           try { await setDoc(doc(db, "library", libId), { ...rest, sharer: nameOf(it.uid), addedAt: serverTimestamp() }); toast("Added to the Cairn library ✓"); } catch (x) { toast(niceError(x)); }
         } }, "Add to the Cairn library"));
   }
-  const foot = h("p", { class: "cm-tb-by" }, it.kind === "wisdom" ? (it.from ? `From ${it.from} · shared by ${who}` : `From ${who}`) : `Shared by ${who}`, it.editedAt ? h("span", { class: "cm-tb-edited" }, " · edited") : null);
+  const foot = h("p", { class: "cm-tb-by" }, it.kind === "wisdom" ? (it.from ? `From ${it.from} · shared by ${who}` : `From ${who}`) : `Shared by ${who}`);
   if (it.kind === "book") return card = h("article", { class: "cm-tb-card k-book" },
     it.cover ? h("img", { class: "cm-tb-cover", src: it.cover, alt: "", loading: "lazy" }) : h("div", { class: "cm-tb-cover blank", "aria-hidden": "true" }),
     h("div", { class: "cm-tb-body" },
       h("h3", {}, it.title), it.authors ? h("p", { class: "cm-tb-auth" }, it.authors) : null,
       it.blurb ? h("p", { class: "cm-tb-blurb" }, it.blurb) : null,
-      it.note ? h("p", { class: "cm-tb-note" }, richText(it.note)) : null,
+      it.note ? h("p", { class: "cm-tb-note" }, richText(it.note)) : null, editedLine(it.editedAt),
       foot, h("div", { class: "cm-tb-row" }, bookLinks(it), tools), opts.social ? opts.social.el : null));
   if (it.kind === "wisdom") return card = h("article", { class: "cm-tb-card k-wisdom" },
-    h("p", { class: "cm-tb-quote" }, richText(it.text || "")), foot, h("div", { class: "cm-tb-row" }, tools), opts.social ? opts.social.el : null);
+    h("p", { class: "cm-tb-quote" }, richText(it.text || "")), editedLine(it.editedAt), foot, h("div", { class: "cm-tb-row" }, tools), opts.social ? opts.social.el : null);
   const yt = ytId(it.url);
   const pic = yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : (httpsOnly(it.thumb) ? it.thumb : "");
   return card = h("article", { class: "cm-tb-card k-link" },
@@ -1119,7 +1122,7 @@ function tbCard(it, opts = {}) {
       h("p", { class: "cm-tb-kind" }, linkKind(it.url), h("span", {}, " · " + (it.site || siteOf(it.url)))),
       it.title ? h("h3", {}, it.title) : null,
       it.blurb ? h("p", { class: "cm-tb-blurb" }, it.blurb) : null,
-      it.note ? h("p", { class: "cm-tb-note" }, richText(it.note)) : null,
+      it.note ? h("p", { class: "cm-tb-note" }, richText(it.note)) : null, editedLine(it.editedAt),
       foot, h("div", { class: "cm-tb-row" }, h("a", { class: "cm-tb-go", href: it.url, target: "_blank", rel: "noopener" }, "Open ↗"), tools), opts.social ? opts.social.el : null));
 }
 
@@ -1470,7 +1473,7 @@ function postNode(p) {
     report: { kind: "post", where: "#s=" + encodeURIComponent(cur.space) }
   });
   const paintHead = () => {
-    put(head, avatar(cur.uid, 40), h("div", {}, h("b", {}, nameOf(cur.uid)), h("small", {}, when(cur.createdAt), cur.editedAt ? " · edited" : "")),
+    put(head, avatar(cur.uid, 40), h("div", {}, h("b", {}, nameOf(cur.uid)), h("small", {}, when(cur.createdAt))),
       cur.pinned ? h("span", { class: "cm-pin-tag" }, "Pinned") : null,
       h("button", { type: "button", class: "cm-more", "aria-label": "Post options", onclick: sheet }, "•••"));
   };
@@ -1487,6 +1490,7 @@ function postNode(p) {
     }
     if (cur.text) body.append(h("p", { class: "cm-text" }, linkify(cur.text)));
     if (cur.image && /^data:image\//.test(cur.image)) body.append(h("img", { class: "cm-img", src: cur.image, alt: "Photo shared by " + nameOf(cur.uid), loading: "lazy" }));
+    if (cur.editedAt) body.append(editedLine(cur.editedAt));
   };
   const paintReact = () => { put(reactBox, reactionBar(cur, react, sheet)); };
   const paintToggle = () => { toggle.textContent = cwrap.hidden ? (count ? `${count} comment${count > 1 ? "s" : ""}` : "Comment") : "Hide comments"; };
@@ -1541,13 +1545,13 @@ function commentNode(postId, c, spaceOf, focusReply, col) {
   const paint = () => {
     clear(el);
     const bubble = h("div", { class: "cm-cbub" },
-      h("div", { class: "cm-cmeta" }, h("b", {}, nameOf(cur.uid)), h("small", {}, when(cur.createdAt), cur.editedAt ? " · edited" : "")));
+      h("div", { class: "cm-cmeta" }, h("b", {}, nameOf(cur.uid)), h("small", {}, when(cur.createdAt))));
     if (editing) {
       const ta = h("textarea", { rows: 2, maxlength: 3000 }); ta.value = cur.text;
       bubble.append(ta, h("div", { class: "cm-row" },
         h("button", { class: "cm-btn sm", onclick: async () => { try { await updateDoc(ref, { text: ta.value.trim(), editedAt: serverTimestamp() }); editing = false; paint(); } catch (x) { toast(niceError(x)); } } }, "Save"),
         h("button", { class: "cm-ghost", onclick: () => { editing = false; paint(); } }, "Cancel")));
-    } else bubble.append(h("p", { class: "cm-text" }, linkify(cur.text || "")));
+    } else bubble.append(h("p", { class: "cm-text" }, linkify(cur.text || "")), editedLine(cur.editedAt));
     if (!editing) longPress(bubble, sheet);
     const tools = h("div", { class: "cm-ctools" }, reactionBar(cur, react, sheet),
       h("button", { type: "button", class: "cm-more sm", "aria-label": "Comment options", onclick: sheet }, "•••"));
@@ -1720,11 +1724,11 @@ function messageNode(chatId, m, showName, onReply) {
     m.replyTo ? h("div", { class: "cm-quote" }, h("small", {}, nameOf(m.replyTo.uid)), h("p", {}, m.replyTo.text)) : null,
     m.text ? h("p", { class: "cm-text" }, linkify(m.text)) : null,
     m.image && /^data:image\//.test(m.image) ? h("img", { class: "cm-img", src: m.image, alt: "Photo from " + nameOf(m.uid), loading: "lazy" }) : null,
-    h("small", { class: "cm-time" }, when(m.createdAt), m.editedAt ? " · edited" : ""));
+    h("small", { class: "cm-time" }, when(m.createdAt)));
   longPress(bubble, sheet);
   return h("div", { class: "cm-msg" + (mine ? " mine" : "") },
     !mine && showName ? h("div", { class: "cm-msg-name" }, avatar(m.uid, 24), nameOf(m.uid)) : null,
-    bubble, reactionBar(m, react, sheet));
+    bubble, editedLine(m.editedAt, "msg"), reactionBar(m, react, sheet));
 }
 
 // ---------------------------------------------------------------- HOST

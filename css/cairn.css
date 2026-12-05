@@ -1408,8 +1408,12 @@ body.cm-sheet-open { overflow: hidden; }
 .cm-tb-preview { padding: 10px 12px; border-left: 3px solid #7E9A6B; background: #fff; border-radius: 2px; font-size: 1.15rem; }
 .cm-tb-preview:empty { display: none; }
 .cm-tb-card.k-link h3 { margin-top: 2px; }
-.cm-tb-edited { text-transform: none; letter-spacing: 0; opacity: .8; }
 .cm-tb-social { width: 100%; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(35,38,31,.1); }
 .cm-tb-socialrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .cm-tb-social .cm-comments { margin-top: 10px; }
 .cm-tb-card.k-book { flex-wrap: wrap; }
+/* "Edited", like a text on iPhone */
+.cm-edited { margin: 4px 0 0; font-size: .74rem; font-weight: 600; letter-spacing: .02em; color: #8A5428; }
+.cm-edited.msg { margin: 2px 6px 0; color: #A9B2AC; }
+.cm-msg.mine .cm-edited.msg { color: #D9A36F; }
+.cm-post-body .cm-edited { margin-top: 6px; }
