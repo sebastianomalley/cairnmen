@@ -182,7 +182,7 @@ QUOTES = {
   "Who's on your crew": ("Friendship is born at the moment when one man says to another, &lsquo;What! You too? I thought that no one but myself&hellip;&rsquo;", "C.S. Lewis, The Four Loves"),
   "Body and breath": ("Feelings come and go like clouds in a windy sky. Conscious breathing is my anchor.", "Thich Nhat Hanh"),
   "What anger tells us": ("You should be angry. You must not be bitter.", "Maya Angelou"),
-  "Courage and integrity": ("Fear is not a stop sign. It&rsquo;s a doorway.", "Joshua Fredric, Becoming a Buffalo"),
+  "Courage and integrity": ("Rather than love, than money, than fame, give me truth.", "Henry David Thoreau, Walden"),
   "Love, conflict and growth": ("You can stand in the light. And you can set a positive example. But you simply cannot make someone change.", "Rich Roll, Finding Ultra"),
   "Letting go": ("The more you try to keep something, the more you push it away.", "Jay Shetty, Think Like a Monk"),
   "What death teaches us": ("Tell me, what is it you plan to do with your one wild and precious life?", "Mary Oliver, The Summer Day"),
