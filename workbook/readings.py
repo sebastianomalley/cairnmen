@@ -84,7 +84,8 @@ READINGS = {
 "Courage and integrity": {
   "try": ["If you want to explore it, the What I'm available for page at the back of your workbook is there for one relationship.",
           "Think about a conversation you've been waiting for the right time to have. What would it look like to come with curiosity instead of a sword?",
-          "Catch one small white lie you tell out of habit, and try the honest version instead."],
+          "Catch one small white lie you tell out of habit, and try the honest version instead.",
+          "Lean once this week. Ask for help with something you'd normally handle alone, and notice how it feels."],
   "items": [
     ("How to Find Your Power and Avoid Abusing It", "Dacher Keltner, Greater Good", "Read", "https://greatergood.berkeley.edu/article/item/how_to_find_your_power_avoid_abusing_it", "Real power is given to us by others, and it can be lost."),
     ("Living BIG, Part 1", "Brené Brown and Ashley Brown Ruiz, Unlocking Us", "Listen", "https://brenebrown.com/podcast/living-big-part-1-of-2/", "Boundaries, integrity and generosity. What has to be in place for me to stay true to myself and still assume the best about you?"),

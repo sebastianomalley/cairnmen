@@ -99,7 +99,7 @@ for i, (title, opener, themes, further, qs) in enumerate(CONVERSATIONS, 1):
       + area("Notes from our gathering", 3.3) + '</section>')
     P.append(f'<section class="page"><div class="eyebrow">{i:02d} &middot; {title} &middot; After we meet</div>'
       + area(reflect, 4.6).replace('<div class="q">', '<div class="q big">')
-      + '<div class="tryit"><div class="mini">If you want to try something</div>' + checks([tryit]) + '</div>'
+      + '<div class="tryit"><div class="mini">If you want to try something</div>' + checks(tryit if isinstance(tryit, list) else [tryit]) + '</div>'
       + area("A stone I laid this week...", 1.0) + f'<p class="aside">{ASIDE[title]}</p></section>')
     if i == 6:
         P.append('<section class="page" id="overlook"><div class="aid">' + aid_scene() + '<div class="aidtxt"><div class="anum">MILE 6 &middot; HALFWAY</div><div class="atitle">The aid station</div><div class="atag">Refuel &middot; Regroup &middot; Keep going</div></div></div>'
