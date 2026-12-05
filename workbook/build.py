@@ -23,6 +23,7 @@ from conversations import CONVERSATIONS
 from conversations import WORKBOOK, WARMUP, ASIDE
 from fun import trail_map, cairn_tracker, progress, aid_scene
 from wheel import wheel_svg, WHEEL_HOW
+SIG = open('sig.svg').read()
 
 P = []
 P.append('''<section class="cover">
@@ -47,7 +48,7 @@ P.append('''<section class="page inside-cover">
 P.append('''<section class="page welcome">
   <div class="whead">
     <img class="wphoto" src="jason-bw.jpg" alt="Jason">
-    <div class="wtitle"><div class="eyebrow">A note from Jason</div><h1>Welcome <em>in.</em></h1></div>
+    <div class="wtitle"><h1>Welcome <em>in.</em></h1></div>
   </div>
   <p>I&rsquo;m really glad you&rsquo;re here. Saying yes to something like this takes guts.</p>
   <p>Most of us were never taught how to talk about what&rsquo;s going on inside, or we learned it wasn&rsquo;t safe to. I know I did. So the fact that you&rsquo;re holding this means something.</p>
@@ -56,8 +57,8 @@ P.append('''<section class="page welcome">
   <p>Don&rsquo;t feel buried by any of it. The readings and the things to try are invitations, not homework, and not getting to everything is fine. The real work happens when you show up... for yourself, for the group, and for the men next to you.</p>
   <p>Wherever you are right now is exactly where you&rsquo;re supposed to be. You&rsquo;re perfect as you are, and as you&rsquo;re not.</p>
   <p>Go slow. You can&rsquo;t do this work slow enough.</p>
-  <p class="sign">With love,<br>Jason</p>
-</section>''')
+  <p class="signoff">With love,</p>@@SIG@@
+</section>'''.replace('@@SIG@@', SIG))
 def tli(href, n, t, cls=""):
     return f'<li class="{cls}"><a href="#{href}"><span class="tn">{n}</span><span class="tt">{t}</span></a></li>'
 toc = "".join(tli(f"w{i}", f"{i:02d}", c[0]) for i, c in enumerate(CONVERSATIONS, 1))
@@ -159,7 +160,7 @@ P.append('<section class="page" id="dump"><div class="eyebrow">Brain dump</div><
   '<p>One of the big things I took from it was what she calls morning pages. The way I use it, you just write down everything that&rsquo;s on your mind, unedited. It doesn&rsquo;t have to make sense or line up. No perfect sentences, no worrying about spelling or punctuation. Whatever thought comes, dump it on the page. Keep going until you feel like you&rsquo;ve got nothing left.</p>'
   '<p>I get the most out of it first thing in the morning. I&rsquo;ll be honest, I don&rsquo;t do it as often as I know I should. But every time I do, I feel lighter.</p>'
   '<p>I&rsquo;d invite you to try it at least once during our weeks together. Morning, night, in the car before you walk in somewhere. Whenever feels right. Nobody reads these but you.</p>'
-  '<p class="sign">With love,<br>Jason</p>'
+  '<p class="signoff">With love,</p>' + SIG
   + area("", 2.6) + '</section>')
 for i in range(2):
     P.append(f'<section class="page"><div class="eyebrow">Brain dump</div>' + area("Date:", 0.3).replace('style="height:0.3in"', 'style="height:0.3in;width:40%"') + lined(540, "dump") + '</section>')
@@ -197,7 +198,7 @@ body { font-family: "DM Sans"; color: #1F2823; font-size: 10.5pt; line-height: 1
 h1 { font-family: "Crimson Text"; font-weight: 400; font-size: 34pt; line-height: 1.05; margin: 6pt 0 10pt; }
 h1 em, h2 em { color: #B0713E; }
 h2 { font-family: "Crimson Text"; font-weight: 400; font-size: 26pt; margin: 4pt 0 12pt; }
-.lead { font-family: "Crimson Text"; font-size: 15pt; line-height: 1.35; color: #36423B; }
+.lead { font-family: "DM Sans"; font-size: 10.5pt; line-height: 1.55; color: #1F2823; }
 .sign { font-family: "Crimson Text"; font-style: italic; font-size: 16pt; color: #8A5A30; }
 .rule { height: .6pt; background: #C8C0AE; margin: 26pt 0 14pt; }
 .nameline { width: 100%; border: 0; border-bottom: .6pt solid #B0713E; height: 22pt; font-size: 12pt; background: transparent; }
@@ -268,10 +269,11 @@ td input { width: 96%; border: 0; height: 18pt; background: transparent; }
 .wtitle { flex: 1; }
 .wtitle h1 { font-size: 40pt; margin: 4pt 0 12pt; }
 .wname { font-size: 7pt; letter-spacing: .22em; text-transform: uppercase; color: #87918B; margin-top: 8pt; }
-.welcome p { margin: 0 0 11pt; font-size: 11.5pt; line-height: 1.6; }
+.welcome p { margin: 0 0 9pt; font-size: 11.5pt; line-height: 1.55; }
 .wheelbox { text-align: center; margin-top: 8pt; padding: 14pt 0; background: #F3ECDF; border-radius: 6pt; }
 .welcome .sign { font-size: 18pt; }
-.welcome .lead { margin-bottom: 12pt; font-size: 17pt; }
+.signoff { margin: 10pt 0 0; }
+.wsig { display: block; width: 1.4in; height: 0.66in; margin: 0 0 0 -6pt; }
 .whead { margin-bottom: 22pt !important; }
 
 .lined { position: relative; width: 100%; border-top: .5pt solid #CFC6B6; }
