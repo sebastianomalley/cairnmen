@@ -1442,3 +1442,14 @@ body.cm-sheet-open { overflow: hidden; }
 .cm-tb-card.k-link .cm-tb-thumb img { width: 132px; height: 88px; aspect-ratio: auto; object-fit: cover; box-shadow: 0 4px 10px rgba(0,0,0,.15); }
 .cm-tb-card.k-link .cm-tb-body { flex: 1 1 0; min-width: 0; }
 @media (max-width: 520px) { .cm-tb-card.k-link .cm-tb-thumb, .cm-tb-card.k-link .cm-tb-thumb img { width: 92px; height: 62px; } }
+/* Formatting boxes: type, select, tap B / I / U and see it */
+.cm-rich { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid #CFC6B6; border-radius: 3px; background: #fff; color: #1F2823; font-size: .98rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; cursor: text; text-align: left; }
+.cm-rich:focus { border-color: #B0713E; box-shadow: 0 0 0 2px rgba(176,113,62,.25); }
+.cm-rich.is-empty::before { content: attr(data-placeholder); color: #9AA29D; pointer-events: none; }
+.cm-rich.serif { font-family: var(--serif); font-size: 1.2rem; line-height: 1.45; }
+.cm-rich u { text-underline-offset: 3px; }
+.cm-fmt-b.on { color: #fff; background: #B0713E; }
+.cm-tb-bar .cm-fmt { gap: 6px; }
+.cm-tb-bar .cm-fmt-b { width: 38px; height: 34px; border: 1px solid #CFC6B6; background: #fff; }
+.cm-tb-bar .cm-fmt-b.on { background: #B0713E; border-color: #B0713E; color: #fff; }
+.cm-compose-top .cm-rich { flex: 1; min-width: 0; }

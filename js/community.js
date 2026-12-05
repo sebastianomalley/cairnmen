@@ -879,6 +879,7 @@ function emojiBtn(ta) {
   const pop = h("div", { class: "cm-emoji-pop", hidden: true });
   EMOJIS.forEach(e => pop.append(h("button", { type: "button", onclick: ev => {
     ev.preventDefault();
+    if (ta.isRich) { ta.insertText(e); pop.hidden = true; return; }
     const s = ta.selectionStart ?? ta.value.length, en = ta.selectionEnd ?? ta.value.length;
     ta.value = ta.value.slice(0, s) + e + ta.value.slice(en);
     const p = s + e.length; ta.setSelectionRange(p, p); ta.dispatchEvent(new Event("input"));
@@ -986,11 +987,82 @@ const ytId = u => { const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|li
 const linkKind = u => /youtube\.com|youtu\.be|vimeo\.com/.test(u) ? "Watch" : /spotify\.com|podcasts\.apple\.com|overcast\.fm|pca\.st|podbean|simplecast|libsyn|audible/.test(u) ? "Listen" : "Read";
 const siteOf = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
 // **bold**, *italic* and __underline__, plus links. Built as nodes, never as HTML.
-function richText(t) {
-  const out = []; const re = /\*\*([^*]+)\*\*|__([^_]+)__|\*([^*]+)\*/g; let i = 0, m;
-  while ((m = re.exec(t))) { if (m.index > i) out.push(linkify(t.slice(i, m.index))); out.push(m[1] ? h("b", {}, m[1]) : m[2] ? h("u", {}, m[2]) : h("i", {}, m[3])); i = re.lastIndex; }
-  if (i < t.length) out.push(linkify(t.slice(i)));
-  return out;
+// Formatting is stored as plain text with **bold**, *italic* and __underline__ marks (never HTML),
+// and shown as real bold, italic and underline. These turn one into the other.
+function richRuns(t) {
+  const toks = []; let i = 0, buf = "";
+  const flush = () => { if (buf) { toks.push({ s: buf }); buf = ""; } };
+  while (i < t.length) {
+    const c = t[i];
+    if (c === "\\" && "*_\\".includes(t[i + 1] || "")) { buf += t[i + 1]; i += 2; continue; }
+    const m = t.startsWith("**", i) ? "**" : t.startsWith("__", i) ? "__" : c === "*" ? "*" : "";
+    if (m) { flush(); toks.push({ m }); i += m.length; continue; }
+    buf += c; i++;
+  }
+  flush();
+  // A mark only counts if it has a partner; a lone one stays as typed
+  for (const m of ["**", "__", "*"]) { const at = toks.filter(x => x.m === m); if (at.length % 2) { const last = at[at.length - 1]; delete last.m; last.s = m; } }
+  const runs = [], on = { "**": false, "__": false, "*": false };
+  toks.forEach(x => { if (x.m) on[x.m] = !on[x.m]; else runs.push({ s: x.s, b: on["**"], u: on["__"], i: on["*"] }); });
+  return runs;
+}
+function runNodes(runs, links) {
+  return runs.map(r => {
+    let n = links ? linkify(r.s) : document.createTextNode(r.s);
+    if (r.i) n = h("i", {}, n);
+    if (r.u) n = h("u", {}, n);
+    if (r.b) n = h("b", {}, n);
+    return n;
+  });
+}
+function richText(t) { return runNodes(richRuns(t || ""), true); }
+// What's typed in a formatting box, back to marked-up text
+function richSerialize(root) {
+  const runs = [];
+  const push = (s, f) => { if (!s) return; const last = runs[runs.length - 1]; if (last && last.b === f.b && last.i === f.i && last.u === f.u) last.s += s; else runs.push({ s, ...f }); };
+  const ends = () => { const last = runs[runs.length - 1]; return !last || last.s.endsWith("\n"); };
+  const walk = (n, f) => {
+    if (n.nodeType === 3) return push(n.nodeValue.replace(/ /g, " "), f);
+    if (n.nodeType !== 1) return;
+    const tag = n.tagName, st = n.style || {};
+    if (tag === "BR") { if (!(n.parentNode !== root && n === n.parentNode.lastChild && n.parentNode.childNodes.length === 1)) push("\n", { b: false, i: false, u: false }); return; }
+    const g = { b: f.b || tag === "B" || tag === "STRONG" || /^(bold|[6-9]00)$/.test(st.fontWeight || ""), i: f.i || tag === "I" || tag === "EM" || st.fontStyle === "italic", u: f.u || tag === "U" || /underline/.test(st.textDecoration || st.textDecorationLine || "") };
+    const block = tag === "DIV" || tag === "P";
+    if (block && !ends()) push("\n", { b: false, i: false, u: false });
+    if (block && n.childNodes.length === 1 && n.firstChild.tagName === "BR") { push("\n", { b: false, i: false, u: false }); return; }
+    n.childNodes.forEach(c => walk(c, g));
+  };
+  root.childNodes.forEach(c => walk(c, { b: false, i: false, u: false }));
+  const esc = s => s.replace(/[\\*_]/g, "\\$&");
+  return runs.map(r => {
+    if (!(r.b || r.i || r.u) || !r.s.trim()) return esc(r.s);
+    const lead = r.s.match(/^\s*/)[0], trail = r.s.match(/\s*$/)[0], core = esc(r.s.trim());
+    const o = (r.b ? "**" : "") + (r.u ? "__" : "") + (r.i ? "*" : ""), c = (r.i ? "*" : "") + (r.u ? "__" : "") + (r.b ? "**" : "");
+    return lead + o + core + c + trail;
+  }).join("").replace(/\n+$/, "");
+}
+// A box where B, I and U actually turn the words bold, italic or underlined
+function richEditor({ placeholder = "", minRows = 3, max = 1500 } = {}) {
+  const el = h("div", { class: "cm-rich", contenteditable: "true", role: "textbox", "aria-multiline": "true", "data-placeholder": placeholder, style: `min-height:${minRows * 1.6 + 1.4}em` });
+  el.isRich = true; el.max = max;
+  const empty = () => el.classList.toggle("is-empty", !el.textContent.trim() && !el.querySelector("br + br"));
+  Object.defineProperty(el, "value", {
+    get: () => richSerialize(el).slice(0, max),
+    set: v => { clear(el); (v || "").split("\n").forEach((line, k) => { if (k) el.append(h("br")); el.append(...runNodes(richRuns(line), false)); }); empty(); }
+  });
+  let saved = null;
+  const keep = () => { const sel = getSelection(); if (sel.rangeCount && el.contains(sel.anchorNode)) saved = sel.getRangeAt(0).cloneRange(); };
+  el.addEventListener("keyup", keep); el.addEventListener("mouseup", keep); el.addEventListener("input", () => { keep(); empty(); });
+  el.restore = () => { el.focus(); if (saved) { const sel = getSelection(); sel.removeAllRanges(); sel.addRange(saved); } };
+  el.insertText = t => { el.restore(); document.execCommand("insertText", false, t); keep(); empty(); };
+  // Pasted text comes in plain; he can format it here
+  el.addEventListener("paste", e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData("text/plain"); document.execCommand("insertText", false, t); });
+  el.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); document.execCommand("insertLineBreak") || document.execCommand("insertHTML", false, "<br><br>"); }
+    if ((e.metaKey || e.ctrlKey) && /^[biu]$/i.test(e.key)) { e.preventDefault(); document.execCommand({ b: "bold", i: "italic", u: "underline" }[e.key.toLowerCase()]); el.dispatchEvent(new Event("input")); }
+  });
+  empty();
+  return el;
 }
 function bookLinks(it) {
   if (it.isbn) return h("span", { class: "cm-tb-links" },
@@ -1007,11 +1079,23 @@ function fmtBar(text, preview) {
     text.focus(); text.setSelectionRange(a + mark.length, a + mark.length + sel.length);
     text.dispatchEvent(new Event("input"));
   };
-  if (preview) { const paintP = () => put(preview, text.value.trim() ? richText(text.value) : null); text.addEventListener("input", paintP); paintP(); }
+  if (preview && !text.isRich) { const paintP = () => put(preview, text.value.trim() ? richText(text.value) : null); text.addEventListener("input", paintP); paintP(); }
   return h("div", { class: "cm-tb-bar", role: "toolbar", "aria-label": "Formatting" },
-    fmtButtons(text), h("small", {}, "Select words, then tap. Press return for a new line."));
+    fmtButtons(text), h("small", {}, "Select words, then tap B, I or U."));
 }
 function fmtButtons(text) {
+  if (text.isRich) {
+    const cmd = (c, label, kid) => {
+      const b = h("button", { type: "button", class: "cm-fmt-b", title: label, "aria-label": label, "aria-pressed": "false",
+        onmousedown: e => e.preventDefault(),
+        onclick: e => { e.preventDefault(); text.restore(); try { document.execCommand("styleWithCSS", false, false); } catch (x) {} document.execCommand(c); text.dispatchEvent(new Event("input")); paintOn(); } }, kid);
+      b.dataset.cmd = c; return b;
+    };
+    const wrapEl = h("span", { class: "cm-fmt" }, cmd("bold", "Bold", h("b", {}, "B")), cmd("italic", "Italic", h("i", {}, "I")), cmd("underline", "Underline", h("u", {}, "U")));
+    const paintOn = () => wrapEl.querySelectorAll("button").forEach(b => { let on = false; try { on = text.contains(getSelection().anchorNode) && document.queryCommandState(b.dataset.cmd); } catch (x) {} b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    document.addEventListener("selectionchange", () => { if (text.isConnected) paintOn(); });
+    return wrapEl;
+  }
   const wrap = mark => e => {
     e.preventDefault();
     const a = text.selectionStart, b = text.selectionEnd, v = text.value;
@@ -1087,8 +1171,9 @@ function tbSocial(it) {
 // Edit what he shared: the wisdom itself and who it's from, or his note on a book or link
 function tbEdit(card, it) {
   const isW = it.kind === "wisdom";
-  const text = h("textarea", { rows: isW ? 4 : 3, maxlength: 1500 }); text.value = isW ? (it.text || "") : (it.note || "");
-  const preview = h("p", { class: (isW ? "cm-tb-quote " : "cm-tb-note ") + "cm-tb-preview" });
+  const text = richEditor({ minRows: isW ? 3 : 2 }); text.value = isW ? (it.text || "") : (it.note || "");
+  if (isW) text.classList.add("serif");
+  const preview = null;
   const from = isW ? h("input", { type: "text", maxlength: 120, placeholder: "Who it's from. Leave blank if it's yours." }) : null;
   if (from) from.value = it.from || "";
   const err = h("p", { class: "cm-err", role: "status" });
@@ -1213,9 +1298,10 @@ function tbForm(kind, done) {
     catch (x) { err.textContent = niceError(x); btn.disabled = false; }
   };
   if (kind === "wisdom") {
-    const text = h("textarea", { rows: 4, maxlength: 1500, placeholder: "The idea, in your own words. A line that stuck, a lesson, something someone told you." });
-    const preview = h("p", { class: "cm-tb-quote cm-tb-preview" });
-    const bar = fmtBar(text, preview);
+    const text = richEditor({ minRows: 3, placeholder: "The idea, in your own words. A line that stuck, a lesson, something someone told you." });
+    text.classList.add("serif");
+    const preview = null;
+    const bar = fmtBar(text);
     const from = h("input", { type: "text", maxlength: 120, placeholder: "Who it's from. Leave blank if it's yours." });
     const btn = h("button", { class: "cm-btn sm", onclick: () => { const t = text.value.trim(); if (!t) { err.textContent = "Write the idea first."; return; } save({ text: t, from: from.value.trim() }, btn); } }, "Add to the toolbox");
     return h("div", { class: "cm-tb-form k-wisdom" }, bar, text, preview, from, h("div", { class: "cm-tb-formrow" }, btn, h("button", { class: "cm-link", onclick: done }, "Cancel")), err);
@@ -1223,7 +1309,7 @@ function tbForm(kind, done) {
   if (kind === "link") {
     const url = h("input", { type: "text", inputmode: "url", autocapitalize: "off", autocorrect: "off", spellcheck: "false", maxlength: 600, placeholder: "Paste or type the link, like www.example.com" });
     const check = h("p", { class: "cm-tb-check", role: "status" });
-    const note = h("textarea", { rows: 3, maxlength: 1500, placeholder: "What it is, and why it helped you." });
+    const note = richEditor({ minRows: 2, placeholder: "What it is, and why it helped you." });
     url.addEventListener("input", () => {
       const u = cleanUrl(url.value);
       put(check, !url.value.trim() ? null : u ? [h("span", { class: "ok" }, "✓ "), linkKind(u), " · ", siteOf(u)] : h("span", { class: "no" }, "Keep going… that doesn't look like a full link yet."));
@@ -1236,18 +1322,18 @@ function tbForm(kind, done) {
       btn.textContent = "Add to the toolbox"; btn.disabled = false;
       save({ url: u, site: siteOf(u), note: note.value.trim(), ...meta }, btn);
     } }, "Add to the toolbox");
-    return h("div", { class: "cm-tb-form k-link" }, url, check, note, h("div", { class: "cm-tb-formrow" }, btn, h("button", { class: "cm-link", onclick: done }, "Cancel")), err);
+    return h("div", { class: "cm-tb-form k-link" }, url, check, fmtBar(note), note, h("div", { class: "cm-tb-formrow" }, btn, h("button", { class: "cm-link", onclick: done }, "Cancel")), err);
   }
   // A book: start typing, pick it from the list, say why it mattered
   const q = h("input", { type: "text", maxlength: 200, placeholder: "Start typing a title or author", autocomplete: "off", role: "combobox", "aria-autocomplete": "list" });
   const results = h("div", { class: "cm-tb-results", role: "listbox" });
-  const note = h("textarea", { rows: 3, maxlength: 1500, placeholder: "Why it mattered to you (optional)" });
+  const note = richEditor({ minRows: 2, placeholder: "Why it mattered to you (optional)" });
   const picked = h("div", { class: "cm-tb-picked" });
   let choice = null, seq = 0, timer = 0;
   const shareBtn = h("button", { class: "cm-btn sm", onclick: () => choice && save({ title: choice.title, authors: choice.authors, cover: choice.cover, isbn: choice.isbn, blurb: choice.blurb, note: note.value.trim() }, shareBtn) }, "Add to the toolbox");
   const pick = b => {
     choice = b; put(results); q.value = b.title;
-    put(picked, tbCard({ ...b, kind: "book", uid: S.user.uid }, { preview: true }), note,
+    put(picked, tbCard({ ...b, kind: "book", uid: S.user.uid }, { preview: true }), fmtBar(note), note,
       h("div", { class: "cm-tb-formrow" }, shareBtn, h("button", { class: "cm-link", onclick: () => { choice = null; put(picked); q.focus(); } }, "Pick a different one")));
     picked.querySelectorAll(".cm-tb-tools").forEach(t => t.remove());
   };
@@ -1441,7 +1527,7 @@ function renderSurvey() {
 
 function composer(spaceId) {
   let image = null;
-  const ta = h("textarea", { rows: 3, maxlength: 5000, placeholder: "Share a reflection, a question, something that stood out…" });
+  const ta = richEditor({ minRows: 3, max: 5000, placeholder: "Share a reflection, a question, something that stood out…" });
   const prev = h("div", { class: "cm-imgprev" });
   const showPrev = () => { clear(prev); if (image) prev.append(h("img", { src: image, alt: "Photo to post" }), h("button", { type: "button", class: "cm-x", "aria-label": "Remove photo", onclick: () => { image = null; showPrev(); } }, "×")); };
   const msg = h("p", { class: "cm-err", role: "alert" });
@@ -1454,7 +1540,7 @@ function composer(spaceId) {
         const u = image ? "" : firstUrl(text);
         const preview = u ? { url: u, site: siteOf(u), title: "", blurb: "", thumb: "", ...(await linkMeta(u)) } : null;
         await addDoc(gcol("posts"), { space: spaceId, uid: S.user.uid, text, image: image || null, createdAt: serverTimestamp(), reactions: {}, ...(preview ? { preview } : {}) });
-        ta.value = ""; image = null; showPrev();
+        ta.value = ""; ta.blur(); image = null; showPrev();
       } catch (x) { msg.textContent = niceError(x); }
       btn.disabled = false;
     }
@@ -1508,8 +1594,8 @@ function postNode(p) {
   const paintBody = () => {
     clear(body);
     if (editing) {
-      const ta = h("textarea", { rows: 4, maxlength: 5000 }); ta.value = cur.text || "";
-      body.append(ta, h("div", { class: "cm-row" },
+      const ta = richEditor({ minRows: 3, max: 5000 }); ta.value = cur.text || "";
+      body.append(h("div", { class: "cm-tb-bar" }, fmtButtons(ta)), ta, h("div", { class: "cm-row" },
         h("button", { class: "cm-btn sm", onclick: async () => { try { await updateDoc(ref, { text: ta.value.trim(), editedAt: serverTimestamp() }); editing = false; } catch (x) { toast(niceError(x)); } } }, "Save"),
         h("button", { class: "cm-ghost", onclick: () => { editing = false; paintBody(); } }, "Cancel")));
       return;
@@ -1574,7 +1660,7 @@ function commentNode(postId, c, spaceOf, focusReply, col) {
     const bubble = h("div", { class: "cm-cbub" },
       h("div", { class: "cm-cmeta" }, h("b", {}, nameOf(cur.uid)), h("small", {}, when(cur.createdAt))));
     if (editing) {
-      const ta = h("textarea", { rows: 2, maxlength: 3000 }); ta.value = cur.text;
+      const ta = richEditor({ minRows: 2, max: 3000 }); ta.value = cur.text || "";
       bubble.append(ta, h("div", { class: "cm-row" },
         h("button", { class: "cm-btn sm", onclick: async () => { try { await updateDoc(ref, { text: ta.value.trim(), editedAt: serverTimestamp() }); editing = false; paint(); } catch (x) { toast(niceError(x)); } } }, "Save"),
         h("button", { class: "cm-ghost", onclick: () => { editing = false; paint(); } }, "Cancel")));
