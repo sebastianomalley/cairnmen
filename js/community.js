@@ -37,7 +37,9 @@ const S = {
   surveyOpen: false, nudgeAt: 0, surveyDone: false, doneLoaded: false,
   // Groups: each one is private. gid is the one he's looking at; groups are the ones he can open.
   gid: null, groups: [], group: {},
-  saved: {}, reports: []
+  saved: {}, reports: [],
+  // The weeks he's marked walked. Only he and Jason can see this.
+  walked: {}
 };
 
 // ---------------------------------------------------------------- tiny DOM helper (text only, never innerHTML)
@@ -507,6 +509,13 @@ function startApp() {
     S.saved = (d.exists() && d.data().items) || {};
     document.querySelectorAll("[data-needs-saved]").forEach(el => el.dispatchEvent(new Event("saved")));
   }, () => {}));
+  // His own trail: weeks walked, and when he was last here (for Jason's dashboard only)
+  S.walked = {};
+  S.unsubs.push(onSnapshot(gdoc("trail", S.user.uid), d => {
+    S.walked = (d.exists() && d.data().walked) || {};
+    document.querySelectorAll("[data-needs-trail]").forEach(el => el.dispatchEvent(new Event("trail")));
+  }, () => {}));
+  stampSeen();
   // Reports come only to Jason
   S.reports = [];
   if (S.admin) S.unsubs.push(onSnapshot(gcol("reports"), snap => {
@@ -526,6 +535,103 @@ function paintBadge() {
   const n = S.chats.filter(unread).length;
   const b = document.getElementById("cm-badge");
   if (b) { b.textContent = n; b.hidden = !n; }
+}
+
+// ---------------------------------------------------------------- TRAIL (weeks walked)
+// Once every few hours is plenty for "last here"
+function stampSeen() {
+  const k = "cairnSeen_" + S.gid;
+  try { if (Date.now() - Number(localStorage.getItem(k) || 0) < 6 * 3600e3) return; localStorage.setItem(k, String(Date.now())); } catch (e) {}
+  setDoc(gdoc("trail", S.user.uid), { seenAt: serverTimestamp() }, { merge: true }).catch(() => {});
+}
+const weekSpaces = () => SPACES.filter(s => s.week);
+const walkedCount = w => weekSpaces().filter(s => w[String(s.week)]).length;
+function walkButton(space) {
+  const k = String(space.week);
+  const btn = h("button", { class: "cm-walk", type: "button", "data-needs-trail": true });
+  const paint = () => {
+    const on = !!S.walked[k];
+    btn.classList.toggle("on", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    put(btn, h("span", { class: "cm-walk-stone", "aria-hidden": "true" }), on ? "Week walked" : "Mark this week walked");
+  };
+  btn.addEventListener("trail", paint);
+  btn.addEventListener("click", async () => {
+    const on = !!S.walked[k];
+    btn.disabled = true;
+    try {
+      const ref = gdoc("trail", S.user.uid);
+      try { await updateDoc(ref, { [`walked.${k}`]: on ? deleteField() : true }); }
+      catch (e) { if (on) throw e; await setDoc(ref, { walked: { [k]: true } }, { merge: true }); }
+      if (!on) toast("Stone laid ✓");
+    } catch (x) { toast(niceError(x)); }
+    btn.disabled = false;
+  });
+  paint();
+  return btn;
+}
+function trailStones(w, size) {
+  return h("div", { class: "cm-trail" + (size ? " " + size : "") },
+    weekSpaces().map(s => h("span", { class: "cm-tstone" + (w[String(s.week)] ? " on" : "") + (s.week > weekNow() ? " ahead" : ""), title: `Week ${String(s.week).padStart(2, "0")} · ${s.short || s.name}` })));
+}
+function trailCard() {
+  const box = h("section", { class: "cm-trailcard", "data-needs-trail": true });
+  const paint = () => {
+    const n = walkedCount(S.walked), total = weekSpaces().length;
+    put(box, h("h2", { class: "cm-saved-h" }, "Your trail"),
+      trailStones(S.walked),
+      h("p", { class: "cm-small" }, n ? `${n} of ${total} weeks walked. Mark a week walked from inside its space, whenever it feels done to you.` : "When a week feels done to you, mark it walked from inside its space. Your stones show up here. It's just for you, and no one's keeping score."));
+  };
+  box.addEventListener("trail", paint); paint();
+  return box;
+}
+
+// Jason only: a quiet look at how the group's doing. Never reads anyone's messages.
+function pulseCard() {
+  const box = h("div", { class: "cm-card flat cm-pulse", "data-needs-profiles": true }, h("h2", {}, "How the group's doing"), h("p", { class: "cm-empty" }, "Gathering…"));
+  const weekAgo = Date.now() - 7 * 864e5;
+  let data = null;
+  const paint = () => {
+    if (!data) return;
+    const { trail, voice, postsWeek } = data;
+    const men = Object.keys(S.profiles).filter(u => u !== S.user.uid);
+    const seen = u => trail[u] && trail[u].seenAt && trail[u].seenAt.toMillis ? trail[u].seenAt.toMillis() : 0;
+    const hereWeek = men.filter(u => seen(u) > weekAgo).length;
+    const openWeeks = Math.min(weekNow(), weekSpaces().length);
+    const ago = ms => { if (!ms) return "Not since the update"; const d = Math.floor((Date.now() - ms) / 864e5); return d < 1 ? "Here today" : d === 1 ? "Here yesterday" : `Last here ${d} days ago`; };
+    const stat = (n, label) => h("div", { class: "cm-stat" }, h("b", {}, String(n)), h("small", {}, label));
+    const rows = men.sort((a, b) => nameOf(a).localeCompare(nameOf(b))).map(u => {
+      const quiet = !seen(u) || seen(u) < Date.now() - 14 * 864e5;
+      const w = (trail[u] && trail[u].walked) || {};
+      const v = voice[u] || 0;
+      return h("div", { class: "cm-pulse-row" + (quiet ? " quiet" : "") },
+        avatar(u, 36),
+        h("div", { class: "cm-pulse-txt" },
+          h("b", {}, nameOf(u)),
+          h("small", {}, ago(seen(u))),
+          h("small", {}, `${v} ${v === 1 ? "post or comment" : "posts and comments"} · ${walkedCount(w)} of ${openWeeks} open weeks walked`),
+          trailStones(w, "sm")),
+        quiet ? h("button", { class: "cm-btn sm", onclick: () => openDM(u) }, "Say hi") : null);
+    });
+    put(box, h("h2", {}, "How the group's doing"),
+      h("div", { class: "cm-stats" }, stat(men.length, men.length === 1 ? "man" : "men"), stat(hereWeek, "here this week"), stat(postsWeek, postsWeek === 1 ? "post this week" : "posts this week"), stat(`${openWeeks}/${weekSpaces().length}`, "weeks open")),
+      rows.length ? rows : h("p", { class: "cm-empty" }, "Once the men sign in, you'll see them here."),
+      h("p", { class: "cm-small" }, "Anyone quiet for two weeks gets a Say hi button. Messages are never read or counted here. \"Last here\" starts counting from this update."));
+  };
+  box.addEventListener("profiles", paint);
+  (async () => {
+    try {
+      const trail = {}; (await getDocs(gcol("trail"))).forEach(d => { trail[d.id] = d.data(); });
+      const voice = {}; let postsWeek = 0;
+      for (const d of (await getDocs(gcol("posts"))).docs) {
+        const p = d.data(); voice[p.uid] = (voice[p.uid] || 0) + 1;
+        if (p.createdAt && p.createdAt.toMillis && p.createdAt.toMillis() > weekAgo) postsWeek++;
+        (await getDocs(gcol("posts", d.id, "comments"))).forEach(c => { const u = c.data().uid; voice[u] = (voice[u] || 0) + 1; });
+      }
+      data = { trail, voice, postsWeek }; paint();
+    } catch (x) { put(box, h("h2", {}, "How the group's doing"), h("p", { class: "cm-err" }, niceError(x))); }
+  })();
+  return box;
 }
 
 // ---------------------------------------------------------------- ROUTER
@@ -591,7 +697,7 @@ function render() {
   if (v.tab === "messages") return v.chat ? renderChat(v.chat) : renderInbox();
   if (v.tab === "new") return renderNewChat();
   if (v.tab === "members") return renderMembers();
-  if (v.tab === "you") return shell("you", h("div", {}, renderProfileForm(false), savedList()));
+  if (v.tab === "you") return shell("you", h("div", {}, trailCard(), renderProfileForm(false), savedList()));
   if (v.tab === "host" && S.admin) return renderHost();
   go("#s=general");
 }
@@ -821,7 +927,8 @@ function renderSpaces(id) {
       h("p", { class: "eyebrow" }, space.week ? `Week ${String(space.week).padStart(2, "0")}` : "Open to everyone"),
       h("h1", {}, space.name),
       space.blurb ? h("p", { class: "cm-lead" }, space.blurb) : null,
-      space.week ? h("a", { class: "cm-small-link", href: weekHref(space.id) }, "Open this week's topic and readings ↗") : null),
+      space.week ? h("a", { class: "cm-small-link", href: weekHref(space.id) }, "Open this week's topic and readings ↗") : null,
+      space.week && space.week <= weekNow() ? walkButton(space) : null),
     (S.admin && space.week && space.week > weekNow()) ? hostLockNote(space) : null,
     open ? composer(space.id) : h("div", { class: "cm-note" }, h("p", {}, "This space opens when the group reaches this week. Have a look at what's ahead in the meantime.")),
     feed);
@@ -1550,6 +1657,7 @@ function renderHost() {
     h("header", { class: "cm-space-head" }, h("p", { class: "eyebrow" }, "Only you see this"), h("h1", {}, "Host ", h("em", {}, "tools")),
       h("p", { class: "cm-lead" }, "You're looking at ", h("b", {}, groupName(S.group)), ". Everything below is for this group only.")),
     reportsCard(),
+    pulseCard(),
     groupsCard,
     S.group.finishedAt ? null : weekCard,
     h("div", { class: "cm-card flat" },

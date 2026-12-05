@@ -160,6 +160,21 @@ service cloud.firestore {
           && request.resource.data.items is map && request.resource.data.items.size() <= 300;
       }
 
+      // ---------- Trail. The weeks he's marked walked, and when he was last here. Only he and Jason can see it.
+      match /trail/{uid} {
+        function trailOk() {
+          return request.resource.data.keys().hasOnly(['walked', 'seenAt'])
+            && request.resource.data.get('walked', {}) is map
+            && request.resource.data.get('walked', {}).size() <= 20;
+        }
+        allow read: if (inGroup(gid) && request.auth.uid == uid) || isAdmin();
+        allow create: if inGroup(gid) && request.auth.uid == uid && trailOk()
+          && request.resource.data.get('seenAt', request.time) == request.time;
+        allow update: if inGroup(gid) && request.auth.uid == uid && trailOk()
+          && (!('seenAt' in changed()) || request.resource.data.seenAt == request.time);
+        allow delete: if isAdmin() || request.auth.uid == uid;
+      }
+
       // ---------- Reports. A man can send one with his name on it. Only Jason can read them.
       match /reports/{id} {
         allow create: if inGroup(gid)
