@@ -353,7 +353,8 @@ onAuthStateChanged(auth, user => {
 
 // Three stones settle into a stack while the door opens
 // Let the three stones finish stacking before the app appears (about 2.5s, never longer)
-let loaderAt = performance.now();
+// The stones in the page start stacking as soon as it loads, so count from then.
+let loaderAt = 0;
 const STACK_MS = 2500;
 // Coming back from a week page (same visit)? Skip the stones and go straight in.
 let quick = false; try { quick = sessionStorage.getItem("cairnOpened") === "1"; } catch (e) {}
@@ -362,8 +363,15 @@ const loader = () => { loaderAt = performance.now(); return h("div", { class: "c
   h("div", { class: "cm-load-stones", "aria-hidden": "true" }, h("span"), h("span"), h("span")),
   h("p", {}, "Opening the door")); };
 
+// Keep the stones that are already stacking. Only start a fresh stack if something else is on screen.
+const showLoader = () => {
+  const cur = root.firstElementChild;
+  if (cur && root.children.length === 1 && cur.classList.contains("cm-loading")) return;
+  put(root, loader());
+};
+
 async function boot(user) {
-  gate(true); put(root, loader());
+  gate(true); showLoader();
   const email = (user.email || "").toLowerCase();
   S.admin = ADMINS.includes(email);
   if (!user.emailVerified) return renderVerify(user);

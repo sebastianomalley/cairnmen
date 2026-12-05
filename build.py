@@ -566,7 +566,7 @@ print("pages:", ", ".join(PAGES), "| books:", nbooks, "| weeks:", N)
 
 # ---------------------------------------------------------------- COMMUNITY (members only, Firebase)
 _JS = ver("js/community.js", "js/firebase-config.js")
-_cm = head("../", "Community | Cairn", "The private space for Cairn members.", " cm-body") + header("../", None) + f'''
+_cm = head("../", "Community | Cairn", "The private space for Cairn members.", " cm-body cm-gate") + header("../", None) + f'''
 <section class="cm-wrap">
   <script>try{{if(sessionStorage.getItem("cairnOpened")==="1")document.documentElement.classList.add("cm-quick")}}catch(e){{}}</script>
   <div id="cm-app" class="cm-app" data-spaces='{_json.dumps(_spaces).replace("'", "&#39;")}' data-start="{START}" data-home="../" data-edition="{EDITION}">
