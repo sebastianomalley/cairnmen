@@ -55,7 +55,7 @@ P.append('''<section class="page welcome">
   <p>Over the next twelve weeks we&rsquo;ll talk about how we show up, play and adventure, where we come from, who we are underneath it all, being seen, friendship, our bodies, anger, courage, love, letting go, and what death can teach us about living. Each conversation builds on the last, and each one brings us a little closer.</p>
   <p>This workbook is yours. Each week gets two pages. The left page is for when we meet, with the question we&rsquo;ll start with and room for notes. The right page is for the days after, once it&rsquo;s had time to settle. Write in it before we meet, during, or a few days later. Scribble, skip pages, whatever helps.</p>
   <p>Don&rsquo;t feel buried by any of it. The readings and the things to try are invitations, not homework, and not getting to everything is fine. The real work happens when you show up... for yourself, for the group, and for the men next to you.</p>
-  <p>Wherever you are right now is exactly where you&rsquo;re supposed to be. You&rsquo;re perfect as you are, and as you&rsquo;re not.</p>
+  <p>Wherever you are right now is exactly where you&rsquo;re supposed to be. You&rsquo;re perfect as you are, and as you&rsquo;re not. And to be alive means to take the next step.</p>
   <p>Go slow. You can&rsquo;t do this work slow enough.</p>
   <p class="signoff">With love,</p>@@SIG@@
 </section>'''.replace('@@SIG@@', SIG))
