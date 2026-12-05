@@ -1076,6 +1076,22 @@ function richEditor({ placeholder = "", minRows = 3, max = 1500 } = {}) {
   empty();
   return el;
 }
+// A book cover that doesn't give up: Bookshop by ISBN, then the cover found when it was shared,
+// then Open Library. If none load, a plain cover with the title on it.
+function bookCover(it, small) {
+  const tries = [];
+  if (it.isbn) tries.push(`https://images-us.bookshop.org/ingram/${it.isbn}.jpg?width=300`);
+  if (httpsOnly(it.cover)) tries.push(it.cover);
+  if (it.isbn) tries.push(`https://covers.openlibrary.org/b/isbn/${it.isbn}-M.jpg?default=false`);
+  const blank = () => h("div", { class: "cm-tb-cover blank" + (small ? " sm" : ""), "aria-hidden": "true" }, small ? null : h("span", {}, it.title || ""));
+  if (!tries.length) return blank();
+  let k = 0;
+  const img = h("img", { class: "cm-tb-cover" + (small ? " sm" : ""), alt: "", loading: "lazy", src: tries[0] });
+  img.addEventListener("error", () => { k++; if (k < tries.length) img.src = tries[k]; else img.replaceWith(blank()); });
+  // Some covers load as a tiny placeholder instead of failing
+  img.addEventListener("load", () => { if (img.naturalWidth < 20) img.dispatchEvent(new Event("error")); });
+  return img;
+}
 function bookLinks(it) {
   if (it.isbn) return h("span", { class: "cm-tb-links" },
     h("a", { class: "cm-tb-go", href: `https://bookshop.org/a/${BOOKSHOP_ID}/${it.isbn}`, target: "_blank", rel: "noopener" }, "Get it on Bookshop ↗"),
@@ -1268,7 +1284,7 @@ function tbCard(it, opts = {}) {
   }
   const foot = h("p", { class: "cm-tb-by" }, it.kind === "wisdom" ? (it.from ? `From ${it.from} · shared by ${who}` : `From ${who}`) : `Shared by ${who}`);
   if (it.kind === "book") return card = h("article", { class: "cm-tb-card k-book" },
-    it.cover ? h("img", { class: "cm-tb-cover", src: it.cover, alt: "", loading: "lazy" }) : h("div", { class: "cm-tb-cover blank", "aria-hidden": "true" }),
+    bookCover(it),
     h("div", { class: "cm-tb-body" },
       h("h3", {}, it.title), it.authors ? h("p", { class: "cm-tb-auth" }, it.authors) : null,
       it.blurb ? h("p", { class: "cm-tb-blurb" }, it.blurb) : null,
@@ -1397,7 +1413,7 @@ function tbForm(kind, done) {
     if (my !== seq || choice) return;
     const manual = h("button", { class: "cm-link", onclick: () => pick({ title: term.slice(0, 300), authors: "", cover: "", isbn: "", blurb: "" }) }, "Not in the list? Share it as you typed it");
     put(results, books.length ? books.map(b => h("button", { class: "cm-tb-hit", role: "option", onclick: () => pick(b) },
-      b.cover ? h("img", { src: b.cover, alt: "", loading: "lazy" }) : h("span", { class: "cm-tb-cover blank sm" }),
+      bookCover(b, true),
       h("span", {}, h("b", {}, b.title), b.authors ? h("small", {}, b.authors) : null))) : (typed ? null : h("p", { class: "cm-empty" }, failed ? "Couldn't reach the book search just now. Try again in a moment." : "Couldn't find that one. Try the exact title.")), (books.length || !typed) ? manual : null);
   };
   q.addEventListener("input", () => {
