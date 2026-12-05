@@ -183,27 +183,23 @@ def week_body(i, c, r):
     <div class="main reveal"><div class="c-wheelbox">{wheel_svg()}</div></div>
   </div>
 </section>''' if title == "What anger tells us" else ""
+    nread = len(rd["items"]) + len(bt)
+    deeper = f'''<section class="sec c-deeper">
+  <div class="wrap">
+    <details class="c-more">
+      <summary><span class="c-more-txt"><span class="c-more-k">If you want more</span><span class="c-more-h">This week's readings{" and books" if bt else ""}</span><span class="c-more-n">{nread} to choose from. Start with whatever pulls at you, or none at all.</span></span><span class="c-more-btn" aria-hidden="true"><span class="c-more-open">Show</span><span class="c-more-close">Hide</span></span></summary>
+      <ul class="c-reads c-more-list">{items}</ul>
+      {"<h3 class='c-more-sub'>For the bookshelf</h3>" + books.week_books(bt, r) if bt else ""}
+    </details>
+  </div>
+</section>''' if nread else ""
     return f'''{epi}
-<section class="sec c-sand">
-  <div class="wrap split">
-    <div class="side"><div class="stick"><p class="eyebrow">This week's materials</p><h2>Read, watch <em>or listen</em></h2><p class="side-note">Start with whatever pulls at you.</p></div></div>
-    <ul class="main c-reads reveal">{items}</ul>
-  </div>
-</section>
-<section class="sec c-moss">
-  <div class="wrap split">
-    <div class="side"><div class="stick"><p class="eyebrow">Between gatherings</p><h2>Things to <em>try on</em></h2><p class="side-note">A few ways to put this week into practice.</p></div></div>
-    <ul class="main fit-list one reveal">{tries}</ul>
-  </div>
-</section>
-{wheel}
 <section class="sec c-sand">
   <div class="wrap split">
     <div class="side"><div class="stick"><p class="eyebrow">When we gather</p><h2>What we might <em>talk about</em></h2><p class="side-note">Starting points, not answers. Come at it from wherever you are.</p></div></div>
     <ul class="main fit-list one reveal">{"".join(f"<li>{t}</li>" for t in themes)}</ul>
   </div>
 </section>
-{bk}
 <section class="sec c-slate">
   <div class="wrap">
     <p class="eyebrow">To sit with</p>
@@ -213,6 +209,14 @@ def week_body(i, c, r):
     {SHARE(slug(c[0]), r)}
   </div>
 </section>
+<section class="sec c-moss">
+  <div class="wrap split">
+    <div class="side"><div class="stick"><p class="eyebrow">Between gatherings</p><h2>Things to <em>try on</em></h2><p class="side-note">Pick one, or none. They're here if you want them.</p></div></div>
+    <ul class="main fit-list one reveal">{tries}</ul>
+  </div>
+</section>
+{wheel}
+{deeper}
 {walk}
 {poem}
 '''

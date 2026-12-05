@@ -1371,3 +1371,31 @@ body.cm-sheet-open { overflow: hidden; }
 .cm-tb-tools { display: flex; gap: 14px; flex-wrap: wrap; }
 .cm-tb-tools .cm-link { font-size: .8rem; }
 .cm-tb-picked .cm-tb-card { margin-bottom: 4px; }
+
+/* ---------- First visit: what matters */
+.cm-welcome { background: #F4F1EB; color: #1F2823; border-top: 3px solid #B0713E; border-radius: 2px; padding: 22px 20px 18px; margin: 0 0 22px; box-shadow: 0 20px 40px -26px rgba(0,0,0,.7); }
+.cm-welcome .eyebrow { color: #B0713E; margin: 0 0 6px; }
+.cm-welcome h2 { margin: 0 0 6px; color: #1F2823; font-size: 1.6rem; }
+.cm-welcome h2 em { color: #B0713E; }
+.cm-welcome ol { list-style: none; padding: 0; margin: 14px 0 16px; display: grid; gap: 12px; }
+.cm-welcome li { display: flex; gap: 12px; align-items: flex-start; }
+.cm-welcome li > span:last-child { display: flex; flex-direction: column; }
+.cm-welcome li small { color: #66726B; font-size: .86rem; }
+.cm-welcome-n { flex: none; width: 26px; height: 18px; border-radius: 50%; background: #B0713E; color: #fff; font-size: .7rem; font-weight: 700; display: grid; place-items: center; margin-top: 2px; }
+
+/* ---------- Week pages: readings and books folded away */
+.c-deeper { background: linear-gradient(160deg, #EFE8DA, #E4DAC6); padding-top: 40px; padding-bottom: 40px; }
+.c-more { max-width: 820px; margin: 0 auto; }
+.c-more summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; padding: 18px 20px; background: #FBF8F1; border: 1px solid rgba(35,38,31,.12); border-left: 3px solid #B0713E; border-radius: 3px; }
+.c-more summary::-webkit-details-marker { display: none; }
+.c-more-txt { display: flex; flex-direction: column; gap: 2px; }
+.c-more-txt .eyebrow { margin: 0; }
+.c-more-h { font-family: var(--serif); font-size: 1.45rem; color: #1F2823; }
+.c-more-n { font-size: .88rem; color: #66726B; }
+.c-more-btn { flex: none; padding: 9px 16px; border: 1px solid #B0713E; border-radius: 999px; color: #8A5428; font-size: .74rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.c-more-close, .c-more[open] .c-more-open { display: none; }
+.c-more[open] .c-more-close { display: inline; }
+.c-more-list { margin-top: 26px !important; }
+.c-more-sub { font-family: var(--serif); font-weight: 400; font-size: 1.4rem; margin: 34px 0 14px; color: #1F2823; }
+.c-more-k { font-size: .7rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: #B0713E; }
+.c-more .c-wk-books { margin-top: 6px; }

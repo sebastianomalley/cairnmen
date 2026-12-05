@@ -41,6 +41,11 @@ if ('IntersectionObserver' in window) {
   els.forEach(el => el.classList.add('in'));
 }
 
+// Anything folded away shows right away when it's opened
+document.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => {
+  if (d.open) d.querySelectorAll('.reveal, .stagger').forEach(el => el.classList.add('in'));
+}));
+
 // Contact form (Web3Forms)
 const form = document.getElementById('contactForm');
 if (form) {

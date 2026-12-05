@@ -827,6 +827,28 @@ let installPrompt = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register(HOME + "sw.js").catch(() => {});
 const isApp = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+// The first time he opens the app: what actually matters, in three lines. Then it's gone.
+function welcomeTip() {
+  let seen = false;
+  try { seen = localStorage.getItem("cairnWelcomed") === "1"; } catch (e) {}
+  if (seen) return null;
+  const card = h("div", { class: "cm-welcome" });
+  const done = () => { try { localStorage.setItem("cairnWelcomed", "1"); } catch (e) {} card.remove(); };
+  const wk = weekSpaces().filter(x => x.week <= weekNow()).pop();
+  const row = (n, t, d) => h("li", {}, h("span", { class: "cm-welcome-n" }, n), h("span", {}, h("b", {}, t), h("small", {}, d)));
+  put(card,
+    h("p", { class: "eyebrow" }, "Welcome in"),
+    h("h2", {}, "All you really need is ", h("em", {}, "Wednesday.")),
+    h("p", { class: "cm-small" }, "Everything else here is extra, for whenever you want it. Nothing to keep up with."),
+    h("ol", {},
+      row("1", "Show up", "That's the whole thing. We'll take it from there."),
+      row("2", "This week's page", "The topic and a few questions. Skim it before we meet, or don't."),
+      row("3", "Base Camp", "Say anything, anytime. Or just read along.")),
+    h("div", { class: "cm-apptip-btns" },
+      wk ? h("a", { class: "cm-btn sm", href: weekHref(wk.id), onclick: done }, "Open this week") : null,
+      h("button", { class: "cm-ghost", onclick: done }, "Got it")));
+  return card;
+}
 function installTip() {
   let seen = false;
   try { seen = localStorage.getItem("cairnTipDone") === "1"; } catch (e) {}
@@ -900,7 +922,7 @@ function renderSpaces(id) {
   const feed = h("div", { class: "cm-feed" });
   const body = h("div", { class: "cm-main" },
     chips,
-    space.week ? null : installTip(),
+    space.week ? null : (welcomeTip() || installTip()),
     h("header", { class: "cm-space-head" },
       h("p", { class: "eyebrow" }, space.week ? `Week ${String(space.week).padStart(2, "0")}` : "Open to everyone"),
       h("h1", {}, space.name),
