@@ -1408,3 +1408,4 @@ body.cm-sheet-open { overflow: hidden; }
 .cm-tb-preview { padding: 10px 12px; border-left: 3px solid #7E9A6B; background: #fff; border-radius: 2px; font-size: 1.15rem; }
 .cm-tb-preview:empty { display: none; }
 .cm-tb-card.k-link h3 { margin-top: 2px; }
+.cm-tb-edited { text-transform: none; letter-spacing: 0; opacity: .8; }

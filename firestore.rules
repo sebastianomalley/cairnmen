@@ -193,6 +193,9 @@ service cloud.firestore {
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.createdAt == request.time
           && tbOk(request.resource.data);
+        allow update: if inGroup(gid) && resource.data.uid == request.auth.uid
+          && changed().hasOnly(['text', 'from', 'note', 'editedAt'])
+          && tbOk(request.resource.data) && request.resource.data.editedAt == request.time;
         allow delete: if isAdmin() || (inGroup(gid) && resource.data.uid == request.auth.uid);
       }
 

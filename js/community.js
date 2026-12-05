@@ -994,10 +994,52 @@ function bookLinks(it) {
     AMAZON_TAG && it.isbn.startsWith("978") ? h("a", { class: "cm-tb-go", href: `https://www.amazon.com/dp/${isbn10(it.isbn)}?tag=${AMAZON_TAG}`, target: "_blank", rel: "noopener" }, "Amazon ↗") : null);
   return h("a", { class: "cm-tb-go", href: "https://bookshop.org/search?keywords=" + encodeURIComponent(((it.title || "") + " " + (it.authors || "")).trim()), target: "_blank", rel: "noopener" }, "Find it on Bookshop ↗");
 }
+// Bold, italic, underline buttons for any text box in the toolbox, with a live preview
+function fmtBar(text, preview) {
+  const wrap = mark => () => {
+    const a = text.selectionStart, b = text.selectionEnd, v = text.value;
+    const sel = v.slice(a, b) || "text";
+    text.value = v.slice(0, a) + mark + sel + mark + v.slice(b);
+    text.focus(); text.setSelectionRange(a + mark.length, a + mark.length + sel.length);
+    text.dispatchEvent(new Event("input"));
+  };
+  if (preview) { const paintP = () => put(preview, text.value.trim() ? richText(text.value) : null); text.addEventListener("input", paintP); paintP(); }
+  return h("div", { class: "cm-tb-bar", role: "toolbar", "aria-label": "Formatting" },
+    h("button", { type: "button", title: "Bold", onclick: wrap("**") }, h("b", {}, "B")),
+    h("button", { type: "button", title: "Italic", onclick: wrap("*") }, h("i", {}, "I")),
+    h("button", { type: "button", title: "Underline", onclick: wrap("__") }, h("u", {}, "U")),
+    h("small", {}, "Select words, then tap. Press return for a new line."));
+}
+// Edit what he shared: the wisdom itself and who it's from, or his note on a book or link
+function tbEdit(card, it) {
+  const isW = it.kind === "wisdom";
+  const text = h("textarea", { rows: isW ? 4 : 3, maxlength: 1500 }); text.value = isW ? (it.text || "") : (it.note || "");
+  const preview = h("p", { class: (isW ? "cm-tb-quote " : "cm-tb-note ") + "cm-tb-preview" });
+  const from = isW ? h("input", { type: "text", maxlength: 120, placeholder: "Who it's from. Leave blank if it's yours." }) : null;
+  if (from) from.value = it.from || "";
+  const err = h("p", { class: "cm-err", role: "status" });
+  const back = () => card.replaceWith(tbCard(it));
+  const btn = h("button", { class: "cm-btn sm", onclick: async () => {
+    const t = text.value.trim();
+    if (isW && !t) { err.textContent = "The idea can't be empty."; return; }
+    btn.disabled = true;
+    try { await updateDoc(gdoc("toolbox", it.id), isW ? { text: t, from: from.value.trim(), editedAt: serverTimestamp() } : { note: t, editedAt: serverTimestamp() }); toast("Updated ✓"); }
+    catch (x) { err.textContent = niceError(x); btn.disabled = false; }
+  } }, "Save");
+  const form = h("div", { class: "cm-tb-form k-" + it.kind + " cm-tb-editing" },
+    isW ? null : h("p", { class: "cm-tb-hint" }, it.kind === "book" ? `Your note on ${it.title}` : "Your note on this link"),
+    fmtBar(text, preview), text, preview, from,
+    h("div", { class: "cm-tb-formrow" }, btn, h("button", { class: "cm-link", onclick: back }, "Cancel")), err);
+  card.replaceWith(form);
+  text.focus();
+}
+
 function tbCard(it, opts = {}) {
   const who = opts.sharer || nameOf(it.uid);
   const tools = h("div", { class: "cm-tb-tools" });
   const mine = it.uid === S.user.uid;
+  let card;
+  if (!opts.library && !opts.preview && mine) tools.append(h("button", { class: "cm-link", onclick: () => tbEdit(card, it) }, "Edit"));
   if (!opts.library && (mine || S.admin)) tools.append(h("button", { class: "cm-link", onclick: async () => {
     if (!confirm("Take this out of the toolbox?")) return;
     try { await deleteDoc(gdoc("toolbox", it.id)); } catch (x) { toast(niceError(x)); }
@@ -1012,19 +1054,19 @@ function tbCard(it, opts = {}) {
           try { await setDoc(doc(db, "library", libId), { ...rest, sharer: nameOf(it.uid), addedAt: serverTimestamp() }); toast("Added to the Cairn library ✓"); } catch (x) { toast(niceError(x)); }
         } }, "Add to the Cairn library"));
   }
-  const foot = h("p", { class: "cm-tb-by" }, it.kind === "wisdom" ? (it.from ? `From ${it.from} · shared by ${who}` : `From ${who}`) : `Shared by ${who}`);
-  if (it.kind === "book") return h("article", { class: "cm-tb-card k-book" },
+  const foot = h("p", { class: "cm-tb-by" }, it.kind === "wisdom" ? (it.from ? `From ${it.from} · shared by ${who}` : `From ${who}`) : `Shared by ${who}`, it.editedAt ? h("span", { class: "cm-tb-edited" }, " · edited") : null);
+  if (it.kind === "book") return card = h("article", { class: "cm-tb-card k-book" },
     it.cover ? h("img", { class: "cm-tb-cover", src: it.cover, alt: "", loading: "lazy" }) : h("div", { class: "cm-tb-cover blank", "aria-hidden": "true" }),
     h("div", { class: "cm-tb-body" },
       h("h3", {}, it.title), it.authors ? h("p", { class: "cm-tb-auth" }, it.authors) : null,
       it.blurb ? h("p", { class: "cm-tb-blurb" }, it.blurb) : null,
       it.note ? h("p", { class: "cm-tb-note" }, richText(it.note)) : null,
       foot, h("div", { class: "cm-tb-row" }, bookLinks(it), tools)));
-  if (it.kind === "wisdom") return h("article", { class: "cm-tb-card k-wisdom" },
+  if (it.kind === "wisdom") return card = h("article", { class: "cm-tb-card k-wisdom" },
     h("p", { class: "cm-tb-quote" }, richText(it.text || "")), foot, h("div", { class: "cm-tb-row" }, tools));
   const yt = ytId(it.url);
   const pic = yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : (httpsOnly(it.thumb) ? it.thumb : "");
-  return h("article", { class: "cm-tb-card k-link" },
+  return card = h("article", { class: "cm-tb-card k-link" },
     pic ? h("a", { href: it.url, target: "_blank", rel: "noopener", class: "cm-tb-thumb" }, h("img", { src: pic, alt: "", loading: "lazy", onerror: e => e.target.parentNode.remove() })) : null,
     h("div", { class: "cm-tb-body" },
       h("p", { class: "cm-tb-kind" }, linkKind(it.url), h("span", {}, " · " + (it.site || siteOf(it.url)))),
@@ -1098,20 +1140,8 @@ function tbForm(kind, done) {
   };
   if (kind === "wisdom") {
     const text = h("textarea", { rows: 4, maxlength: 1500, placeholder: "The idea, in your own words. A line that stuck, a lesson, something someone told you." });
-    const wrap = mark => () => {
-      const a = text.selectionStart, b = text.selectionEnd, v = text.value;
-      const sel = v.slice(a, b) || "text";
-      text.value = v.slice(0, a) + mark + sel + mark + v.slice(b);
-      text.focus(); text.setSelectionRange(a + mark.length, a + mark.length + sel.length);
-      text.dispatchEvent(new Event("input"));
-    };
     const preview = h("p", { class: "cm-tb-quote cm-tb-preview" });
-    text.addEventListener("input", () => put(preview, text.value.trim() ? richText(text.value) : null));
-    const bar = h("div", { class: "cm-tb-bar", role: "toolbar", "aria-label": "Formatting" },
-      h("button", { type: "button", title: "Bold", onclick: wrap("**") }, h("b", {}, "B")),
-      h("button", { type: "button", title: "Italic", onclick: wrap("*") }, h("i", {}, "I")),
-      h("button", { type: "button", title: "Underline", onclick: wrap("__") }, h("u", {}, "U")),
-      h("small", {}, "Select words, then tap. Press return for a new line."));
+    const bar = fmtBar(text, preview);
     const from = h("input", { type: "text", maxlength: 120, placeholder: "Who it's from. Leave blank if it's yours." });
     const btn = h("button", { class: "cm-btn sm", onclick: () => { const t = text.value.trim(); if (!t) { err.textContent = "Write the idea first."; return; } save({ text: t, from: from.value.trim() }, btn); } }, "Add to the toolbox");
     return h("div", { class: "cm-tb-form k-wisdom" }, bar, text, preview, from, h("div", { class: "cm-tb-formrow" }, btn, h("button", { class: "cm-link", onclick: done }, "Cancel")), err);
