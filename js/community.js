@@ -1010,6 +1010,53 @@ function fmtBar(text, preview) {
     h("button", { type: "button", title: "Underline", onclick: wrap("__") }, h("u", {}, "U")),
     h("small", {}, "Select words, then tap. Press return for a new line."));
 }
+// Reactions and a folded-away comment thread under each toolbox card, same as posts
+function tbSocial(it) {
+  const ref = gdoc("toolbox", it.id);
+  let cur = it, count = 0;
+  const react = reactor(ref, () => cur);
+  const reactBox = h("div");
+  const toggle = h("button", { type: "button", class: "cm-link cm-ctoggle" });
+  const cwrap = h("div", { class: "cm-comments", hidden: !S.openComments.has("t_" + it.id) });
+  const clist = h("div", { class: "cm-clist" });
+  const label = () => cur.title || (cur.text || cur.note || cur.site || "").slice(0, 60);
+  const sheet = () => openSheet({
+    react, owner: cur.uid, text: cur.kind === "wisdom" ? (cur.text || "").replace(/\*\*|__|\*/g, "") : (cur.title || cur.url || ""),
+    reply: () => { if (cwrap.hidden) toggle.click(); else cinput.focus(); },
+    save: { key: "t_" + cur.id, item: { uid: cur.uid, text: label(), href: "#s=toolbox", label: "toolbox" } },
+    report: { kind: "toolbox", where: "#s=toolbox" }
+  });
+  const paintToggle = () => { toggle.textContent = cwrap.hidden ? (count ? `💬 ${count} comment${count > 1 ? "s" : ""}` : "💬 Comment") : "Hide comments"; };
+  toggle.addEventListener("click", () => { cwrap.hidden = !cwrap.hidden; cwrap.hidden ? S.openComments.delete("t_" + cur.id) : S.openComments.add("t_" + cur.id); paintToggle(); if (!cwrap.hidden) cinput.focus(); });
+  const cinput = h("textarea", { rows: 1, maxlength: 3000, placeholder: "Write a comment…" });
+  cinput.addEventListener("input", () => { cinput.style.height = "44px"; cinput.style.height = Math.min(cinput.scrollHeight + 2, 140) + "px"; });
+  const csend = h("button", { class: "cm-btn sm", type: "button", onclick: async () => {
+    const t = cinput.value.trim(); if (!t) return;
+    csend.disabled = true;
+    try { await addDoc(gcol("toolbox", cur.id, "comments"), { uid: S.user.uid, text: t, createdAt: serverTimestamp(), reactions: {} }); cinput.value = ""; }
+    catch (x) { toast(niceError(x)); }
+    csend.disabled = false;
+  } }, "Send");
+  cwrap.append(clist, h("div", { class: "cm-cbox" }, avatar(S.user.uid, 30), cinput, emojiBtn(cinput), csend));
+  const cmap = new Map();
+  const unsub = onSnapshot(query(gcol("toolbox", it.id, "comments"), orderBy("createdAt")), snap => {
+    count = snap.size; paintToggle();
+    const seen = new Set();
+    snap.docs.forEach((d, i) => {
+      seen.add(d.id);
+      const c = { id: d.id, ...d.data() };
+      let n = cmap.get(d.id);
+      if (!n) { n = commentNode(it.id, c, () => "toolbox", () => cinput.focus(), ["toolbox", it.id, "comments"]); cmap.set(d.id, n); } else n.update(c);
+      if (clist.children[i] !== n.el) clist.insertBefore(n.el, clist.children[i] || null);
+    });
+    for (const [cid, n] of cmap) if (!seen.has(cid)) { n.el.remove(); cmap.delete(cid); }
+  }, () => {});
+  const paintReact = () => put(reactBox, reactionBar(cur, react, sheet));
+  const el = h("div", { class: "cm-tb-social" }, h("div", { class: "cm-tb-socialrow" }, reactBox, toggle), cwrap);
+  paintReact(); paintToggle();
+  return { el, stop: () => { unsub(); cmap.clear(); }, update(n) { cur = n; paintReact(); } };
+}
+
 // Edit what he shared: the wisdom itself and who it's from, or his note on a book or link
 function tbEdit(card, it) {
   const isW = it.kind === "wisdom";
@@ -1061,9 +1108,9 @@ function tbCard(it, opts = {}) {
       h("h3", {}, it.title), it.authors ? h("p", { class: "cm-tb-auth" }, it.authors) : null,
       it.blurb ? h("p", { class: "cm-tb-blurb" }, it.blurb) : null,
       it.note ? h("p", { class: "cm-tb-note" }, richText(it.note)) : null,
-      foot, h("div", { class: "cm-tb-row" }, bookLinks(it), tools)));
+      foot, h("div", { class: "cm-tb-row" }, bookLinks(it), tools), opts.social ? opts.social.el : null));
   if (it.kind === "wisdom") return card = h("article", { class: "cm-tb-card k-wisdom" },
-    h("p", { class: "cm-tb-quote" }, richText(it.text || "")), foot, h("div", { class: "cm-tb-row" }, tools));
+    h("p", { class: "cm-tb-quote" }, richText(it.text || "")), foot, h("div", { class: "cm-tb-row" }, tools), opts.social ? opts.social.el : null);
   const yt = ytId(it.url);
   const pic = yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : (httpsOnly(it.thumb) ? it.thumb : "");
   return card = h("article", { class: "cm-tb-card k-link" },
@@ -1073,7 +1120,7 @@ function tbCard(it, opts = {}) {
       it.title ? h("h3", {}, it.title) : null,
       it.blurb ? h("p", { class: "cm-tb-blurb" }, it.blurb) : null,
       it.note ? h("p", { class: "cm-tb-note" }, richText(it.note)) : null,
-      foot, h("div", { class: "cm-tb-row" }, h("a", { class: "cm-tb-go", href: it.url, target: "_blank", rel: "noopener" }, "Open ↗"), tools)));
+      foot, h("div", { class: "cm-tb-row" }, h("a", { class: "cm-tb-go", href: it.url, target: "_blank", rel: "noopener" }, "Open ↗"), tools), opts.social ? opts.social.el : null));
 }
 
 // A title, a line and a picture for a shared link. Microlink's free tier, no account. If it's busy, the link still saves.
@@ -1213,14 +1260,19 @@ function renderToolbox() {
     adds, formBox, lib, shelf));
   setTimeout(() => { const on = chips.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
   let items = [], libItems = [];
+  const socials = new Map();
+  S.viewUnsubs.push(() => { socials.forEach(n => n.stop()); socials.clear(); });
   const paint = () => {
+    const live = new Set(items.map(i => i.id));
+    for (const [id, n] of socials) if (!live.has(id)) { n.stop(); socials.delete(id); }
+    items.forEach(it => { const n = socials.get(it.id); if (n) n.update(it); else socials.set(it.id, tbSocial(it)); });
     const libIds = new Set(libItems.map(x => x.id));
     put(lib, libItems.length ? h("section", { class: "cm-tb-sec k-library" }, h("h2", {}, "From the Cairn ", h("em", {}, "library")), h("p", { class: "cm-tb-secnote" }, "The best of what every group has shared."),
       h("div", { class: "cm-tb-grid" }, libItems.map(it => tbCard(it, { library: true, sharer: it.sharer || "a Cairn man" })))) : null);
     put(shelf, ...Object.entries(TB_KINDS).map(([k, meta]) => {
       const mine = items.filter(i => i.kind === k);
       return h("section", { class: "cm-tb-sec k-" + k }, h("h2", {}, meta.label), h("p", { class: "cm-tb-secnote" }, meta.note),
-        mine.length ? h("div", { class: "cm-tb-grid" }, mine.map(it => tbCard(it, { libIds }))) : h("p", { class: "cm-empty" }, "Nothing here yet."));
+        mine.length ? h("div", { class: "cm-tb-grid" }, mine.map(it => tbCard(it, { libIds, social: socials.get(it.id) }))) : h("p", { class: "cm-empty" }, "Nothing here yet."));
     }));
   };
   S.viewUnsubs.push(onSnapshot(gcol("toolbox"), snap => { items = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt)); paint(); }, err => put(shelf, h("p", { class: "cm-err" }, niceError(err)))));
@@ -1472,8 +1524,8 @@ function postNode(p) {
   return { el, stop: unsub, update(np) { cur = np; paintHead(); if (!editing) paintBody(); paintReact(); } };
 }
 
-function commentNode(postId, c, spaceOf, focusReply) {
-  const ref = gdoc("posts", postId, "comments", c.id);
+function commentNode(postId, c, spaceOf, focusReply, col) {
+  const ref = gdoc(...(col || ["posts", postId, "comments"]), c.id);
   const el = h("div", { class: "cm-comment", "data-needs-profiles": true });
   let cur = c, editing = false;
   const react = reactor(ref, () => cur);
@@ -1484,7 +1536,7 @@ function commentNode(postId, c, spaceOf, focusReply) {
     edit: () => { editing = true; paint(); },
     del: async () => { if (confirm("Delete this comment?")) { try { await deleteDoc(ref); } catch (x) { toast(niceError(x)); } } },
     hostCanDelete: true,
-    report: { kind: "comment", where: "#s=" + encodeURIComponent(spaceOf()) }
+    report: { kind: col ? "toolbox" : "comment", where: "#s=" + encodeURIComponent(spaceOf()) }
   });
   const paint = () => {
     clear(el);

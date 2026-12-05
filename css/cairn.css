@@ -1409,3 +1409,7 @@ body.cm-sheet-open { overflow: hidden; }
 .cm-tb-preview:empty { display: none; }
 .cm-tb-card.k-link h3 { margin-top: 2px; }
 .cm-tb-edited { text-transform: none; letter-spacing: 0; opacity: .8; }
+.cm-tb-social { width: 100%; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(35,38,31,.1); }
+.cm-tb-socialrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.cm-tb-social .cm-comments { margin-top: 10px; }
+.cm-tb-card.k-book { flex-wrap: wrap; }

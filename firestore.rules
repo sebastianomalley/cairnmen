@@ -193,10 +193,30 @@ service cloud.firestore {
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.createdAt == request.time
           && tbOk(request.resource.data);
-        allow update: if inGroup(gid) && resource.data.uid == request.auth.uid
-          && changed().hasOnly(['text', 'from', 'note', 'editedAt'])
-          && tbOk(request.resource.data) && request.resource.data.editedAt == request.time;
+        allow update: if inGroup(gid) && (
+          (resource.data.uid == request.auth.uid
+            && changed().hasOnly(['text', 'from', 'note', 'editedAt'])
+            && tbOk(request.resource.data) && request.resource.data.editedAt == request.time)
+          || (changed().hasOnly(['reactions', 'rorder']) && rorderOk()
+            && reactionsOk(request.resource.data.reactions, resource.data.get('reactions', {}))));
         allow delete: if isAdmin() || (inGroup(gid) && resource.data.uid == request.auth.uid);
+
+        match /comments/{commentId} {
+          allow read: if inGroup(gid);
+          allow create: if inGroup(gid)
+            && request.resource.data.keys().hasOnly(['uid', 'text', 'createdAt', 'reactions'])
+            && request.resource.data.uid == request.auth.uid
+            && textOk(request.resource.data.text, 3000) && request.resource.data.text.size() > 0
+            && request.resource.data.reactions == {}
+            && request.resource.data.createdAt == request.time;
+          allow update: if inGroup(gid) && (
+            (resource.data.uid == request.auth.uid
+              && changed().hasOnly(['text', 'editedAt'])
+              && textOk(request.resource.data.text, 3000))
+            || (changed().hasOnly(['reactions', 'rorder']) && rorderOk()
+              && reactionsOk(request.resource.data.reactions, resource.data.reactions)));
+          allow delete: if inGroup(gid) && (resource.data.uid == request.auth.uid || isAdmin());
+        }
       }
 
       // ---------- Reports. A man can send one with his name on it. Only Jason can read them.
@@ -204,7 +224,7 @@ service cloud.firestore {
         allow create: if inGroup(gid)
           && request.resource.data.keys().hasOnly(['by', 'about', 'kind', 'where', 'text', 'note', 'createdAt'])
           && request.resource.data.by == request.auth.uid
-          && request.resource.data.kind in ['post', 'comment', 'message']
+          && request.resource.data.kind in ['post', 'comment', 'message', 'toolbox']
           && textOk(request.resource.data.about, 128)
           && textOk(request.resource.data.where, 300)
           && textOk(request.resource.data.text, 1200)
