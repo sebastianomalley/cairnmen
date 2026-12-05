@@ -958,6 +958,9 @@ function renderSpaces(id) {
 // ---------------------------------------------------------------- TOOLBOX (each group's own)
 // The men fill in a few fields. The app does the rest: finds the cover, sorts it, styles it.
 const BOOKSHOP_ID = "132116";
+// Add the Amazon Associates tag here once approved (like "cairn-20") and an Amazon link shows next to Bookshop.
+const AMAZON_TAG = "";
+const isbn10 = i13 => { const c = i13.slice(3, 12); const t = [...c].reduce((a, d, i) => a + (10 - i) * +d, 0) % 11; const k = (11 - t) % 11; return c + (k === 10 ? "X" : k); };
 const TB_KINDS = {
   book: { label: "The library", note: "Books the men have passed along." },
   wisdom: { label: "Wisdom", note: "Ideas worth keeping, in our own words." },
@@ -975,7 +978,9 @@ function richText(t) {
   return out;
 }
 function bookLinks(it) {
-  if (it.isbn) return h("a", { class: "cm-tb-go", href: `https://bookshop.org/a/${BOOKSHOP_ID}/${it.isbn}`, target: "_blank", rel: "noopener" }, "Get it on Bookshop ↗");
+  if (it.isbn) return h("span", { class: "cm-tb-links" },
+    h("a", { class: "cm-tb-go", href: `https://bookshop.org/a/${BOOKSHOP_ID}/${it.isbn}`, target: "_blank", rel: "noopener" }, "Get it on Bookshop ↗"),
+    AMAZON_TAG && it.isbn.startsWith("978") ? h("a", { class: "cm-tb-go", href: `https://www.amazon.com/dp/${isbn10(it.isbn)}?tag=${AMAZON_TAG}`, target: "_blank", rel: "noopener" }, "Amazon ↗") : null);
   return h("a", { class: "cm-tb-go", href: "https://bookshop.org/search?keywords=" + encodeURIComponent(((it.title || "") + " " + (it.authors || "")).trim()), target: "_blank", rel: "noopener" }, "Find it on Bookshop ↗");
 }
 function tbCard(it, opts = {}) {
@@ -1015,6 +1020,47 @@ function tbCard(it, opts = {}) {
       foot, h("div", { class: "cm-tb-row" }, h("a", { class: "cm-tb-go", href: it.url, target: "_blank", rel: "noopener" }, "Open ↗"), tools)));
 }
 
+// Book lookup for the toolbox. Open Library first (free, no key), Google Books if that comes up short.
+// The Bookshop link is built from the ISBN, so it carries Jason's affiliate code no matter where the match came from.
+const bookCache = new Map();
+async function searchBooks(term) {
+  const key = term.toLowerCase();
+  if (bookCache.has(key)) return bookCache.get(key);
+  const trim = t => t.length > 320 ? t.slice(0, 317).replace(/\s+\S*$/, "") + "…" : t;
+  const fromOpenLibrary = async () => {
+    const r = await fetch("https://openlibrary.org/search.json?limit=8&fields=title,subtitle,author_name,isbn,cover_i,edition_count&q=" + encodeURIComponent(term));
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    return (j.docs || []).map(d => {
+      const isbn = (d.isbn || []).map(x => x.replace(/\D/g, "")).find(x => x.length === 13 && /^97[89]/.test(x)) || "";
+      return { title: ((d.title || "") + (d.subtitle ? ": " + d.subtitle : "")).slice(0, 300), authors: (d.author_name || []).slice(0, 3).join(", ").slice(0, 300), cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${Number(d.cover_i)}-M.jpg` : "", isbn, blurb: "" };
+    }).filter(b => b.title);
+  };
+  const fromGoogle = async () => {
+    const r = await fetch("https://www.googleapis.com/books/v1/volumes?maxResults=6&printType=books&q=" + encodeURIComponent(term));
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    return (j.items || []).map(v => {
+      const i = v.volumeInfo || {};
+      const isbn = (((i.industryIdentifiers || []).find(x => x.type === "ISBN_13") || {}).identifier || "").replace(/\D/g, "");
+      let cover = ((i.imageLinks || {}).thumbnail || (i.imageLinks || {}).smallThumbnail || "").replace(/^http:\/\//, "https://");
+      if (!/^https:\/\/books\.google(usercontent)?\.com\//.test(cover)) cover = "";
+      const blurb = (i.description || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+      return { title: ((i.title || "") + (i.subtitle ? ": " + i.subtitle : "")).slice(0, 300), authors: (i.authors || []).join(", ").slice(0, 300), cover: cover.slice(0, 600), isbn: isbn.length === 13 ? isbn : "", blurb: trim(blurb) };
+    }).filter(b => b.title);
+  };
+  let books = [], failed = 0;
+  try { books = await fromOpenLibrary(); } catch (e) { failed++; }
+  // Books with an ISBN first: those get the affiliate link and a cover
+  if (books.filter(b => b.isbn).length < 2) { try { const g = await fromGoogle(); books = [...books, ...g]; } catch (e) { failed++; } }
+  const seen = new Set();
+  books = books.sort((a, b) => (!!b.isbn - !!a.isbn) || (!!b.cover - !!a.cover))
+    .filter(b => { const k = (b.title + "|" + b.authors).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 5);
+  const out = { books, failed: !books.length && failed > 0 };
+  if (books.length) bookCache.set(key, out);
+  return out;
+}
+
 function tbForm(kind, done) {
   const err = h("p", { class: "cm-err", role: "status" });
   const save = async (data, btn) => {
@@ -1038,53 +1084,37 @@ function tbForm(kind, done) {
     } }, "Add to the toolbox");
     return h("div", { class: "cm-tb-form k-link" }, url, note, h("div", { class: "cm-tb-formrow" }, btn, h("button", { class: "cm-link", onclick: done }, "Cancel")), err);
   }
-  // A book: type the title, pick the right one, say why it mattered
-  const q = h("input", { type: "text", maxlength: 200, placeholder: "Title, and the author if you know it" });
-  const results = h("div", { class: "cm-tb-results" });
+  // A book: start typing, pick it from the list, say why it mattered
+  const q = h("input", { type: "text", maxlength: 200, placeholder: "Start typing a title or author", autocomplete: "off", role: "combobox", "aria-autocomplete": "list" });
+  const results = h("div", { class: "cm-tb-results", role: "listbox" });
   const note = h("textarea", { rows: 3, maxlength: 1500, placeholder: "Why it mattered to you (optional)" });
   const picked = h("div", { class: "cm-tb-picked" });
-  let choice = null;
-  const pick = b => { choice = b; put(results); put(picked, tbCard({ ...b, kind: "book", uid: S.user.uid }, { preview: true }), note, h("div", { class: "cm-tb-formrow" }, shareBtn, h("button", { class: "cm-link", onclick: () => { choice = null; put(picked); } }, "Pick a different one"))); picked.querySelectorAll(".cm-tb-tools").forEach(t => t.remove()); };
+  let choice = null, seq = 0, timer = 0;
   const shareBtn = h("button", { class: "cm-btn sm", onclick: () => choice && save({ title: choice.title, authors: choice.authors, cover: choice.cover, isbn: choice.isbn, blurb: choice.blurb, note: note.value.trim() }, shareBtn) }, "Add to the toolbox");
-  const find = h("button", { class: "cm-btn sm", onclick: async () => {
-    const term = q.value.trim(); if (!term) return;
-    find.disabled = true; put(results, h("p", { class: "cm-empty" }, "Looking…")); put(picked); choice = null;
-    const trim = t => t.length > 320 ? t.slice(0, 317).replace(/\s+\S*$/, "") + "…" : t;
-    // Google Books first. If it's busy or comes up empty, Open Library. Both free, no account needed.
-    const fromGoogle = async () => {
-      const r = await fetch("https://www.googleapis.com/books/v1/volumes?maxResults=5&printType=books&q=" + encodeURIComponent(term));
-      if (!r.ok) throw new Error(r.status);
-      const j = await r.json();
-      return (j.items || []).map(v => {
-        const i = v.volumeInfo || {};
-        const ids = i.industryIdentifiers || [];
-        const isbn = ((ids.find(x => x.type === "ISBN_13") || {}).identifier || "").replace(/\D/g, "");
-        let cover = ((i.imageLinks || {}).thumbnail || (i.imageLinks || {}).smallThumbnail || "").replace(/^http:\/\//, "https://");
-        if (!/^https:\/\/books\.google(usercontent)?\.com\//.test(cover)) cover = "";
-        const blurb = (i.description || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-        return { title: ((i.title || "") + (i.subtitle ? ": " + i.subtitle : "")).slice(0, 300), authors: (i.authors || []).join(", ").slice(0, 300), cover: cover.slice(0, 600), isbn: isbn.length === 13 ? isbn : "", blurb: trim(blurb) };
-      }).filter(b => b.title);
-    };
-    const fromOpenLibrary = async () => {
-      const r = await fetch("https://openlibrary.org/search.json?limit=5&fields=title,subtitle,author_name,isbn,cover_i&q=" + encodeURIComponent(term));
-      if (!r.ok) throw new Error(r.status);
-      const j = await r.json();
-      return (j.docs || []).map(d => {
-        const isbn = (d.isbn || []).map(x => x.replace(/\D/g, "")).find(x => x.length === 13 && /^97[89]/.test(x)) || "";
-        return { title: ((d.title || "") + (d.subtitle ? ": " + d.subtitle : "")).slice(0, 300), authors: (d.author_name || []).slice(0, 3).join(", ").slice(0, 300), cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${Number(d.cover_i)}-M.jpg` : "", isbn, blurb: "" };
-      }).filter(b => b.title);
-    };
-    let books = [], failed = 0;
-    try { books = await fromGoogle(); } catch (e) { failed++; }
-    if (!books.length) { try { books = await fromOpenLibrary(); } catch (e) { failed++; } }
-    find.disabled = false;
-    const manual = h("button", { class: "cm-link", onclick: () => pick({ title: term.slice(0, 300), authors: "", cover: "", isbn: "", blurb: "" }) }, "Not here? Share it as you typed it");
-    put(results, books.length ? books.map(b => h("button", { class: "cm-tb-hit", onclick: () => pick(b) },
-      b.cover ? h("img", { src: b.cover, alt: "" }) : h("span", { class: "cm-tb-cover blank sm" }),
-      h("span", {}, h("b", {}, b.title), b.authors ? h("small", {}, b.authors) : null))) : h("p", { class: "cm-empty" }, failed === 2 ? "Couldn't reach the book search just now. Try again in a moment." : "Couldn't find that one. Try the exact title."), manual);
-  } }, "Find it");
-  q.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); find.click(); } });
-  return h("div", { class: "cm-tb-form k-book" }, h("div", { class: "cm-tb-formrow" }, q, find), results, picked, h("button", { class: "cm-link", onclick: done }, "Cancel"), err);
+  const pick = b => {
+    choice = b; put(results); q.value = b.title;
+    put(picked, tbCard({ ...b, kind: "book", uid: S.user.uid }, { preview: true }), note,
+      h("div", { class: "cm-tb-formrow" }, shareBtn, h("button", { class: "cm-link", onclick: () => { choice = null; put(picked); q.focus(); } }, "Pick a different one")));
+    picked.querySelectorAll(".cm-tb-tools").forEach(t => t.remove());
+  };
+  const run = async (term, typed) => {
+    const my = ++seq;
+    if (!typed) put(results, h("p", { class: "cm-empty" }, "Looking…"));
+    const { books, failed } = await searchBooks(term);
+    if (my !== seq || choice) return;
+    const manual = h("button", { class: "cm-link", onclick: () => pick({ title: term.slice(0, 300), authors: "", cover: "", isbn: "", blurb: "" }) }, "Not in the list? Share it as you typed it");
+    put(results, books.length ? books.map(b => h("button", { class: "cm-tb-hit", role: "option", onclick: () => pick(b) },
+      b.cover ? h("img", { src: b.cover, alt: "", loading: "lazy" }) : h("span", { class: "cm-tb-cover blank sm" }),
+      h("span", {}, h("b", {}, b.title), b.authors ? h("small", {}, b.authors) : null))) : (typed ? null : h("p", { class: "cm-empty" }, failed ? "Couldn't reach the book search just now. Try again in a moment." : "Couldn't find that one. Try the exact title.")), (books.length || !typed) ? manual : null);
+  };
+  q.addEventListener("input", () => {
+    clearTimeout(timer); choice = null; put(picked);
+    const term = q.value.trim();
+    if (term.length < 3) { seq++; put(results); return; }
+    timer = setTimeout(() => run(term, true), 350);
+  });
+  q.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(timer); const t = q.value.trim(); if (t) run(t, false); } });
+  return h("div", { class: "cm-tb-form k-book" }, q, results, picked, h("button", { class: "cm-link", onclick: done }, "Cancel"), err);
 }
 
 function renderToolbox() {

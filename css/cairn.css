@@ -1399,3 +1399,4 @@ body.cm-sheet-open { overflow: hidden; }
 .c-more-sub { font-family: var(--serif); font-weight: 400; font-size: 1.4rem; margin: 34px 0 14px; color: #1F2823; }
 .c-more-k { font-size: .7rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: #B0713E; }
 .c-more .c-wk-books { margin-top: 6px; }
+.cm-tb-links { display: inline-flex; gap: 14px; flex-wrap: wrap; }
