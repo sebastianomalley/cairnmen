@@ -184,11 +184,12 @@ service cloud.firestore {
             && textOk(d.get('note', ''), 1500) && textOk(d.get('text', ''), 1500)
             && textOk(d.get('from', ''), 120) && textOk(d.get('site', ''), 120)
             && textOk(d.get('cover', ''), 600) && d.get('cover', '').matches('^(https://(books[.]google(usercontent)?[.]com|covers[.]openlibrary[.]org)/.*)?$')
-            && textOk(d.get('url', ''), 600) && d.get('url', '').matches('^(https://[^ ]+)?$');
+            && textOk(d.get('url', ''), 600) && d.get('url', '').matches('^(https://[^ ]+)?$')
+            && textOk(d.get('thumb', ''), 600) && d.get('thumb', '').matches('^(https://[^ ]+)?$');
         }
         allow read: if inGroup(gid);
         allow create: if inGroup(gid)
-          && request.resource.data.keys().hasOnly(['kind', 'uid', 'createdAt', 'title', 'authors', 'cover', 'isbn', 'blurb', 'note', 'text', 'from', 'url', 'site'])
+          && request.resource.data.keys().hasOnly(['kind', 'uid', 'createdAt', 'title', 'authors', 'cover', 'isbn', 'blurb', 'note', 'text', 'from', 'url', 'site', 'thumb'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.createdAt == request.time
           && tbOk(request.resource.data);

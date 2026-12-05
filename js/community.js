@@ -967,13 +967,24 @@ const TB_KINDS = {
   link: { label: "Listen, watch, read", note: "Podcasts, videos and articles that helped." }
 };
 const httpsOnly = u => /^https:\/\/[^\s]+$/.test(u || "");
+// Whatever he pastes or types (www.site.com, site.com/page, http://…, even "https//…") becomes one clean, secure https:// link
+function cleanUrl(raw) {
+  let u = (raw || "").trim().replace(/\s+/g, "");
+  if (!u) return "";
+  u = u.replace(/^https?(?=[:\/])/i, "").replace(/^[:\/]+/, "");
+  try {
+    const x = new URL("https://" + u);
+    if (!/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i.test(x.hostname)) return "";
+    return x.href.slice(0, 600);
+  } catch (e) { return ""; }
+}
 const ytId = u => { const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(u || ""); return m ? m[1] : ""; };
 const linkKind = u => /youtube\.com|youtu\.be|vimeo\.com/.test(u) ? "Watch" : /spotify\.com|podcasts\.apple\.com|overcast\.fm|pca\.st|podbean|simplecast|libsyn|audible/.test(u) ? "Listen" : "Read";
 const siteOf = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
-// **bold** and *italic*, nothing else. Built as nodes, never as HTML.
+// **bold**, *italic* and __underline__, nothing else. Built as nodes, never as HTML.
 function richText(t) {
-  const out = []; const re = /\*\*([^*]+)\*\*|\*([^*]+)\*/g; let i = 0, m;
-  while ((m = re.exec(t))) { if (m.index > i) out.push(t.slice(i, m.index)); out.push(m[1] ? h("b", {}, m[1]) : h("i", {}, m[2])); i = re.lastIndex; }
+  const out = []; const re = /\*\*([^*]+)\*\*|__([^_]+)__|\*([^*]+)\*/g; let i = 0, m;
+  while ((m = re.exec(t))) { if (m.index > i) out.push(t.slice(i, m.index)); out.push(m[1] ? h("b", {}, m[1]) : m[2] ? h("u", {}, m[2]) : h("i", {}, m[3])); i = re.lastIndex; }
   if (i < t.length) out.push(t.slice(i));
   return out;
 }
@@ -1012,12 +1023,29 @@ function tbCard(it, opts = {}) {
   if (it.kind === "wisdom") return h("article", { class: "cm-tb-card k-wisdom" },
     h("p", { class: "cm-tb-quote" }, richText(it.text || "")), foot, h("div", { class: "cm-tb-row" }, tools));
   const yt = ytId(it.url);
+  const pic = yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : (httpsOnly(it.thumb) ? it.thumb : "");
   return h("article", { class: "cm-tb-card k-link" },
-    yt ? h("a", { href: it.url, target: "_blank", rel: "noopener", class: "cm-tb-thumb" }, h("img", { src: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, alt: "", loading: "lazy" })) : null,
+    pic ? h("a", { href: it.url, target: "_blank", rel: "noopener", class: "cm-tb-thumb" }, h("img", { src: pic, alt: "", loading: "lazy", onerror: e => e.target.parentNode.remove() })) : null,
     h("div", { class: "cm-tb-body" },
       h("p", { class: "cm-tb-kind" }, linkKind(it.url), h("span", {}, " · " + (it.site || siteOf(it.url)))),
+      it.title ? h("h3", {}, it.title) : null,
+      it.blurb ? h("p", { class: "cm-tb-blurb" }, it.blurb) : null,
       it.note ? h("p", { class: "cm-tb-note" }, richText(it.note)) : null,
       foot, h("div", { class: "cm-tb-row" }, h("a", { class: "cm-tb-go", href: it.url, target: "_blank", rel: "noopener" }, "Open ↗"), tools)));
+}
+
+// A title, a line and a picture for a shared link. Microlink's free tier, no account. If it's busy, the link still saves.
+async function linkMeta(u) {
+  if (ytId(u)) return {};
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
+    const r = await fetch("https://api.microlink.io/?url=" + encodeURIComponent(u), { signal: ctl.signal });
+    clearTimeout(t);
+    const j = await r.json(); const d = (j && j.data) || {};
+    const img = ((d.image && d.image.url) || "").replace(/^http:\/\//, "https://");
+    const clip = (x, n) => (x || "").replace(/\s+/g, " ").trim().slice(0, n);
+    return { title: clip(d.title, 300), blurb: clip(d.description, 300), thumb: httpsOnly(img) && img.length <= 600 ? img : "" };
+  } catch (e) { return {}; }
 }
 
 // Book lookup for the toolbox. Open Library first (free, no key), Google Books if that comes up short.
@@ -1070,19 +1098,41 @@ function tbForm(kind, done) {
   };
   if (kind === "wisdom") {
     const text = h("textarea", { rows: 4, maxlength: 1500, placeholder: "The idea, in your own words. A line that stuck, a lesson, something someone told you." });
+    const wrap = mark => () => {
+      const a = text.selectionStart, b = text.selectionEnd, v = text.value;
+      const sel = v.slice(a, b) || "text";
+      text.value = v.slice(0, a) + mark + sel + mark + v.slice(b);
+      text.focus(); text.setSelectionRange(a + mark.length, a + mark.length + sel.length);
+      text.dispatchEvent(new Event("input"));
+    };
+    const preview = h("p", { class: "cm-tb-quote cm-tb-preview" });
+    text.addEventListener("input", () => put(preview, text.value.trim() ? richText(text.value) : null));
+    const bar = h("div", { class: "cm-tb-bar", role: "toolbar", "aria-label": "Formatting" },
+      h("button", { type: "button", title: "Bold", onclick: wrap("**") }, h("b", {}, "B")),
+      h("button", { type: "button", title: "Italic", onclick: wrap("*") }, h("i", {}, "I")),
+      h("button", { type: "button", title: "Underline", onclick: wrap("__") }, h("u", {}, "U")),
+      h("small", {}, "Select words, then tap. Press return for a new line."));
     const from = h("input", { type: "text", maxlength: 120, placeholder: "Who it's from. Leave blank if it's yours." });
     const btn = h("button", { class: "cm-btn sm", onclick: () => { const t = text.value.trim(); if (!t) { err.textContent = "Write the idea first."; return; } save({ text: t, from: from.value.trim() }, btn); } }, "Add to the toolbox");
-    return h("div", { class: "cm-tb-form k-wisdom" }, text, h("p", { class: "cm-tb-hint" }, "Wrap words in **double stars** for bold, *single stars* for italic."), from, h("div", { class: "cm-tb-formrow" }, btn, h("button", { class: "cm-link", onclick: done }, "Cancel")), err);
+    return h("div", { class: "cm-tb-form k-wisdom" }, bar, text, preview, from, h("div", { class: "cm-tb-formrow" }, btn, h("button", { class: "cm-link", onclick: done }, "Cancel")), err);
   }
   if (kind === "link") {
-    const url = h("input", { type: "url", maxlength: 600, placeholder: "Paste the link (https://…)" });
+    const url = h("input", { type: "text", inputmode: "url", autocapitalize: "off", autocorrect: "off", spellcheck: "false", maxlength: 600, placeholder: "Paste or type the link, like www.example.com" });
+    const check = h("p", { class: "cm-tb-check", role: "status" });
     const note = h("textarea", { rows: 3, maxlength: 1500, placeholder: "What it is, and why it helped you." });
-    const btn = h("button", { class: "cm-btn sm", onclick: () => {
-      let u = url.value.trim(); if (/^http:\/\//.test(u)) u = "https://" + u.slice(7); if (u && !/^https:\/\//.test(u)) u = "https://" + u;
-      if (!httpsOnly(u) || !siteOf(u)) { err.textContent = "That link doesn't look right."; return; }
-      save({ url: u, site: siteOf(u), note: note.value.trim() }, btn);
+    url.addEventListener("input", () => {
+      const u = cleanUrl(url.value);
+      put(check, !url.value.trim() ? null : u ? [h("span", { class: "ok" }, "✓ "), linkKind(u), " · ", siteOf(u)] : h("span", { class: "no" }, "Keep going… that doesn't look like a full link yet."));
+    });
+    const btn = h("button", { class: "cm-btn sm", onclick: async () => {
+      const u = cleanUrl(url.value);
+      if (!u) { err.textContent = "That link doesn't look right. Try copying it straight from the address bar."; return; }
+      btn.disabled = true; btn.textContent = "Adding…";
+      const meta = await linkMeta(u);
+      btn.textContent = "Add to the toolbox"; btn.disabled = false;
+      save({ url: u, site: siteOf(u), note: note.value.trim(), ...meta }, btn);
     } }, "Add to the toolbox");
-    return h("div", { class: "cm-tb-form k-link" }, url, note, h("div", { class: "cm-tb-formrow" }, btn, h("button", { class: "cm-link", onclick: done }, "Cancel")), err);
+    return h("div", { class: "cm-tb-form k-link" }, url, check, note, h("div", { class: "cm-tb-formrow" }, btn, h("button", { class: "cm-link", onclick: done }, "Cancel")), err);
   }
   // A book: start typing, pick it from the list, say why it mattered
   const q = h("input", { type: "text", maxlength: 200, placeholder: "Start typing a title or author", autocomplete: "off", role: "combobox", "aria-autocomplete": "list" });
