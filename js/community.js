@@ -1049,25 +1049,39 @@ function tbForm(kind, done) {
   const find = h("button", { class: "cm-btn sm", onclick: async () => {
     const term = q.value.trim(); if (!term) return;
     find.disabled = true; put(results, h("p", { class: "cm-empty" }, "Looking…")); put(picked); choice = null;
-    let books = [];
-    try {
+    const trim = t => t.length > 320 ? t.slice(0, 317).replace(/\s+\S*$/, "") + "…" : t;
+    // Google Books first. If it's busy or comes up empty, Open Library. Both free, no account needed.
+    const fromGoogle = async () => {
       const r = await fetch("https://www.googleapis.com/books/v1/volumes?maxResults=5&printType=books&q=" + encodeURIComponent(term));
+      if (!r.ok) throw new Error(r.status);
       const j = await r.json();
-      books = (j.items || []).map(v => {
+      return (j.items || []).map(v => {
         const i = v.volumeInfo || {};
         const ids = i.industryIdentifiers || [];
         const isbn = ((ids.find(x => x.type === "ISBN_13") || {}).identifier || "").replace(/\D/g, "");
         let cover = ((i.imageLinks || {}).thumbnail || (i.imageLinks || {}).smallThumbnail || "").replace(/^http:\/\//, "https://");
         if (!/^https:\/\/books\.google(usercontent)?\.com\//.test(cover)) cover = "";
         const blurb = (i.description || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-        return { title: (i.title + (i.subtitle ? ": " + i.subtitle : "")).slice(0, 300), authors: (i.authors || []).join(", ").slice(0, 300), cover: cover.slice(0, 600), isbn: isbn.length === 13 ? isbn : "", blurb: blurb.length > 320 ? blurb.slice(0, 317).replace(/\s+\S*$/, "") + "…" : blurb };
+        return { title: ((i.title || "") + (i.subtitle ? ": " + i.subtitle : "")).slice(0, 300), authors: (i.authors || []).join(", ").slice(0, 300), cover: cover.slice(0, 600), isbn: isbn.length === 13 ? isbn : "", blurb: trim(blurb) };
       }).filter(b => b.title);
-    } catch (e) { books = []; }
+    };
+    const fromOpenLibrary = async () => {
+      const r = await fetch("https://openlibrary.org/search.json?limit=5&fields=title,subtitle,author_name,isbn,cover_i&q=" + encodeURIComponent(term));
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json();
+      return (j.docs || []).map(d => {
+        const isbn = (d.isbn || []).map(x => x.replace(/\D/g, "")).find(x => x.length === 13 && /^97[89]/.test(x)) || "";
+        return { title: ((d.title || "") + (d.subtitle ? ": " + d.subtitle : "")).slice(0, 300), authors: (d.author_name || []).slice(0, 3).join(", ").slice(0, 300), cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${Number(d.cover_i)}-M.jpg` : "", isbn, blurb: "" };
+      }).filter(b => b.title);
+    };
+    let books = [], failed = 0;
+    try { books = await fromGoogle(); } catch (e) { failed++; }
+    if (!books.length) { try { books = await fromOpenLibrary(); } catch (e) { failed++; } }
     find.disabled = false;
     const manual = h("button", { class: "cm-link", onclick: () => pick({ title: term.slice(0, 300), authors: "", cover: "", isbn: "", blurb: "" }) }, "Not here? Share it as you typed it");
     put(results, books.length ? books.map(b => h("button", { class: "cm-tb-hit", onclick: () => pick(b) },
       b.cover ? h("img", { src: b.cover, alt: "" }) : h("span", { class: "cm-tb-cover blank sm" }),
-      h("span", {}, h("b", {}, b.title), b.authors ? h("small", {}, b.authors) : null))) : h("p", { class: "cm-empty" }, "Couldn't find that one."), manual);
+      h("span", {}, h("b", {}, b.title), b.authors ? h("small", {}, b.authors) : null))) : h("p", { class: "cm-empty" }, failed === 2 ? "Couldn't reach the book search just now. Try again in a moment." : "Couldn't find that one. Try the exact title."), manual);
   } }, "Find it");
   q.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); find.click(); } });
   return h("div", { class: "cm-tb-form k-book" }, h("div", { class: "cm-tb-formrow" }, q, find), results, picked, h("button", { class: "cm-link", onclick: done }, "Cancel"), err);
