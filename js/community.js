@@ -1076,11 +1076,10 @@ function richEditor({ placeholder = "", minRows = 3, max = 1500 } = {}) {
   empty();
   return el;
 }
-// A book cover that doesn't give up: Bookshop by ISBN, then the cover found when it was shared,
-// then Open Library. If none load, a plain cover with the title on it.
+// A book cover that doesn't give up: the cover found when it was shared, then Open Library by ISBN. If none load, a plain cover with the title on it.
 function bookCover(it, small) {
+  // Bookshop shows a purple placeholder for editions it has no picture of, so it isn't used here
   const tries = [];
-  if (it.isbn) tries.push(`https://images-us.bookshop.org/ingram/${it.isbn}.jpg?width=300`);
   if (httpsOnly(it.cover)) tries.push(it.cover);
   if (it.isbn) tries.push(`https://covers.openlibrary.org/b/isbn/${it.isbn}-M.jpg?default=false`);
   const blank = () => h("div", { class: "cm-tb-cover blank" + (small ? " sm" : ""), "aria-hidden": "true" }, small ? null : h("span", {}, it.title || ""));
