@@ -580,7 +580,6 @@ body.cairn > main { background: #ECE9E3; }
 .cm-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; margin: 12px 0 6px; font-size: 1rem; }
 .cm-text a { color: #8A5428; }
 .cm-img { display: block; max-width: 100%; border-radius: 3px; margin: 8px 0; }
-.cm-post-foot { border-top: 1px solid #E2DDD3; margin-top: 8px; padding-top: 8px; }
 
 /* Reactions */
 .cm-react { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
@@ -1409,7 +1408,6 @@ body.cm-sheet-open { overflow: hidden; }
 .cm-tb-preview:empty { display: none; }
 .cm-tb-card.k-link h3 { margin-top: 2px; }
 .cm-tb-social { width: 100%; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(35,38,31,.1); }
-.cm-tb-socialrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .cm-tb-social .cm-comments { margin-top: 10px; }
 .cm-tb-card.k-book { flex-wrap: wrap; }
 /* "Edited", like a text on iPhone */
@@ -1421,9 +1419,6 @@ body.cm-sheet-open { overflow: hidden; }
 /* ---------- One Cairn look for comments and reactions everywhere */
 .cm-cbub { background: #FBF9F5; border: 1px solid #E4DDD0; border-left: 3px solid #C9A27A; border-radius: 2px; padding: 9px 13px 10px; }
 .cm-cmeta b { font-size: .92rem; color: #1F2823; }
-.cm-tb-socialrow > div > .cm-react { justify-content: space-between; width: 100%; }
-.cm-tb-socialrow { flex-direction: column; align-items: stretch; gap: 2px; }
-.cm-tb-socialrow .cm-ctoggle { align-self: flex-start; }
 /* Formatting buttons in the post box */
 .cm-fmt { display: inline-flex; gap: 2px; }
 .cm-fmt-b { width: 34px; height: 44px; border: 0; background: none; color: #55615A; font-family: var(--serif); font-size: 1.05rem; cursor: pointer; border-radius: 3px; }
@@ -1453,3 +1448,33 @@ body.cm-sheet-open { overflow: hidden; }
 .cm-tb-bar .cm-fmt-b { width: 38px; height: 34px; border: 1px solid #CFC6B6; background: #fff; }
 .cm-tb-bar .cm-fmt-b.on { background: #B0713E; border-color: #B0713E; color: #fff; }
 .cm-compose-top .cm-rich { flex: 1; min-width: 0; }
+/* Comment boxes with formatting */
+.cm-cbox.rich { align-items: flex-start; }
+.cm-cbox-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.cm-cbox-main .cm-rich { padding: 9px 11px; font-size: .95rem; max-height: 220px; overflow-y: auto; }
+.cm-cbox-tools { display: flex; align-items: center; gap: 4px; }
+.cm-cbox-tools .cm-btn { margin-left: auto; }
+.cm-cbox-tools .cm-fmt-b { width: 32px; height: 36px; }
+.cm-cbox-tools .cm-icon-btn { width: 36px; height: 36px; }
+/* Links in a box, and the little link panel */
+.cm-rich a { color: #8A5428; text-decoration: underline; text-underline-offset: 3px; }
+.cm-fmt { position: relative; align-items: center; }
+.cm-fmt-link { display: inline-grid; place-items: center; }
+.cm-linkpop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: min(300px, 80vw); display: flex; flex-direction: column; gap: 8px; padding: 12px; background: #F4F1EB; border: 1px solid #DAD5CB; border-top: 3px solid #6F8FA3; border-radius: 3px; box-shadow: 0 18px 40px -14px rgba(0,0,0,.45); }
+.cm-linkpop[hidden], .cm-linkpop input[hidden] { display: none; }
+.cm-linkpop input { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #CFC6B6; border-radius: 3px; background: #fff; font: inherit; font-size: .9rem; color: #1F2823; }
+.cm-cbox-tools .cm-linkpop, .cm-compose-bar .cm-linkpop { top: auto; bottom: calc(100% + 6px); }
+.cm-cbox-tools .cm-icon-btn { border: 0 !important; background: none !important; }
+
+/* ---------- Reactions and comments: one quiet row under every post and toolbox card */
+.cm-social { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding-top: 8px; border-top: 1px solid #E2DDD3; }
+.cm-social > div { flex: 1; min-width: 0; }
+.cm-social .cm-react, .cm-post .cm-social .cm-react { justify-content: flex-start !important; gap: 14px; margin: 0; width: auto; }
+.cm-talk { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 6px 2px; border: 0; background: none; color: #66726B; font: inherit; font-size: .84rem; font-weight: 600; letter-spacing: .02em; cursor: pointer; }
+.cm-talk svg { width: 19px; height: 19px; }
+.cm-talk:hover, .cm-talk.open { color: #B0713E; }
+.cm-react .cm-add { color: #66726B; }
+.cm-react .cm-add:hover { color: #B0713E; }
+.cm-tb-social { flex: 0 0 100%; width: 100%; margin-top: 4px; padding-top: 0; border-top: 0; }
+.cm-tb-card.k-book, .cm-tb-card.k-link { flex-wrap: wrap; }
+.cm-tb-card.k-book .cm-tb-body, .cm-tb-card.k-link .cm-tb-body { flex: 1 1 0; min-width: 0; }

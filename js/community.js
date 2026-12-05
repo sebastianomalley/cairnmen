@@ -142,6 +142,13 @@ function compress(file, maxDim, maxChars = 600000) {
 
 const svgIcon = d => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("width", "20"); s.setAttribute("height", "20"); s.setAttribute("aria-hidden", "true"); s.innerHTML = d; return s; };
 const ICON_CAM = '<path d="M4 8h3l2-2.5h6L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/>';
+const ICON_TALK = '<path d="M4.5 6.8c0-1.3 1-2.3 2.3-2.3h10.4c1.3 0 2.3 1 2.3 2.3v6.6c0 1.3-1 2.3-2.3 2.3H11l-4.2 3.3v-3.3h0c-1.3 0-2.3-1-2.3-2.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>';
+// The comment count beside the reactions, the same everywhere
+function paintTalk(btn, count, open) {
+  put(btn, svgIcon(ICON_TALK), h("span", {}, open ? "Hide" : count ? String(count) : "Comment"));
+  btn.setAttribute("aria-label", open ? "Hide comments" : count ? `${count} comment${count > 1 ? "s" : ""}` : "Add a comment");
+  btn.classList.toggle("open", !!open);
+}
 const ICON_SMILE = '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.3" cy="10" r="1.1" fill="currentColor"/><circle cx="14.7" cy="10" r="1.1" fill="currentColor"/>';
 function photoPicker(onPick, label) {
   const input = h("input", { type: "file", accept: "image/*", class: "cm-hide" });
@@ -994,7 +1001,8 @@ function richRuns(t) {
   const flush = () => { if (buf) { toks.push({ s: buf }); buf = ""; } };
   while (i < t.length) {
     const c = t[i];
-    if (c === "\\" && "*_\\".includes(t[i + 1] || "")) { buf += t[i + 1]; i += 2; continue; }
+    if (c === "\\" && "*_\\[]".includes(t[i + 1] || "")) { buf += t[i + 1]; i += 2; continue; }
+    if (c === "[") { const lk = /^\[((?:\\.|[^\]\\\n]){1,300})\]\((https:\/\/[^\s)]{1,600})\)/.exec(t.slice(i)); if (lk) { flush(); toks.push({ s: lk[1].replace(/\\(.)/g, "$1"), href: lk[2] }); i += lk[0].length; continue; } }
     const m = t.startsWith("**", i) ? "**" : t.startsWith("__", i) ? "__" : c === "*" ? "*" : "";
     if (m) { flush(); toks.push({ m }); i += m.length; continue; }
     buf += c; i++;
@@ -1003,12 +1011,12 @@ function richRuns(t) {
   // A mark only counts if it has a partner; a lone one stays as typed
   for (const m of ["**", "__", "*"]) { const at = toks.filter(x => x.m === m); if (at.length % 2) { const last = at[at.length - 1]; delete last.m; last.s = m; } }
   const runs = [], on = { "**": false, "__": false, "*": false };
-  toks.forEach(x => { if (x.m) on[x.m] = !on[x.m]; else runs.push({ s: x.s, b: on["**"], u: on["__"], i: on["*"] }); });
+  toks.forEach(x => { if (x.m) on[x.m] = !on[x.m]; else runs.push({ s: x.s, href: x.href, b: on["**"], u: on["__"], i: on["*"] }); });
   return runs;
 }
 function runNodes(runs, links) {
   return runs.map(r => {
-    let n = links ? linkify(r.s) : document.createTextNode(r.s);
+    let n = r.href ? h("a", links ? { href: r.href, target: "_blank", rel: "noopener noreferrer nofollow" } : { href: r.href }, r.s) : links ? linkify(r.s) : document.createTextNode(r.s);
     if (r.i) n = h("i", {}, n);
     if (r.u) n = h("u", {}, n);
     if (r.b) n = h("b", {}, n);
@@ -1019,7 +1027,7 @@ function richText(t) { return runNodes(richRuns(t || ""), true); }
 // What's typed in a formatting box, back to marked-up text
 function richSerialize(root) {
   const runs = [];
-  const push = (s, f) => { if (!s) return; const last = runs[runs.length - 1]; if (last && last.b === f.b && last.i === f.i && last.u === f.u) last.s += s; else runs.push({ s, ...f }); };
+  const push = (s, f) => { if (!s) return; const last = runs[runs.length - 1]; if (last && !last.href && !f.href && last.b === f.b && last.i === f.i && last.u === f.u) last.s += s; else runs.push({ s, ...f }); };
   const ends = () => { const last = runs[runs.length - 1]; return !last || last.s.endsWith("\n"); };
   const walk = (n, f) => {
     if (n.nodeType === 3) return push(n.nodeValue.replace(/ /g, " "), f);
@@ -1027,14 +1035,16 @@ function richSerialize(root) {
     const tag = n.tagName, st = n.style || {};
     if (tag === "BR") { if (!(n.parentNode !== root && n === n.parentNode.lastChild && n.parentNode.childNodes.length === 1)) push("\n", { b: false, i: false, u: false }); return; }
     const g = { b: f.b || tag === "B" || tag === "STRONG" || /^(bold|[6-9]00)$/.test(st.fontWeight || ""), i: f.i || tag === "I" || tag === "EM" || st.fontStyle === "italic", u: f.u || tag === "U" || /underline/.test(st.textDecoration || st.textDecorationLine || "") };
+    if (tag === "A") { const href = cleanUrl(n.getAttribute("href") || ""); const txt = n.textContent.replace(/\u00a0/g, " "); if (href && txt.trim()) return push(txt, { b: g.b, i: g.i, u: g.u, href }); }
     const block = tag === "DIV" || tag === "P";
     if (block && !ends()) push("\n", { b: false, i: false, u: false });
     if (block && n.childNodes.length === 1 && n.firstChild.tagName === "BR") { push("\n", { b: false, i: false, u: false }); return; }
     n.childNodes.forEach(c => walk(c, g));
   };
   root.childNodes.forEach(c => walk(c, { b: false, i: false, u: false }));
-  const esc = s => s.replace(/[\\*_]/g, "\\$&");
+  const esc = s => s.replace(/[\\*_\[\]]/g, "\\$&");
   return runs.map(r => {
+    if (r.href) { const o = (r.b ? "**" : "") + (r.u ? "__" : "") + (r.i ? "*" : ""), c = (r.i ? "*" : "") + (r.u ? "__" : "") + (r.b ? "**" : ""); return o + "[" + esc(r.s.trim()) + "](" + r.href + ")" + c; }
     if (!(r.b || r.i || r.u) || !r.s.trim()) return esc(r.s);
     const lead = r.s.match(/^\s*/)[0], trail = r.s.match(/\s*$/)[0], core = esc(r.s.trim());
     const o = (r.b ? "**" : "") + (r.u ? "__" : "") + (r.i ? "*" : ""), c = (r.i ? "*" : "") + (r.u ? "__" : "") + (r.b ? "**" : "");
@@ -1091,9 +1101,52 @@ function fmtButtons(text) {
         onclick: e => { e.preventDefault(); text.restore(); try { document.execCommand("styleWithCSS", false, false); } catch (x) {} document.execCommand(c); text.dispatchEvent(new Event("input")); paintOn(); } }, kid);
       b.dataset.cmd = c; return b;
     };
-    const wrapEl = h("span", { class: "cm-fmt" }, cmd("bold", "Bold", h("b", {}, "B")), cmd("italic", "Italic", h("i", {}, "I")), cmd("underline", "Underline", h("u", {}, "U")));
-    const paintOn = () => wrapEl.querySelectorAll("button").forEach(b => { let on = false; try { on = text.contains(getSelection().anchorNode) && document.queryCommandState(b.dataset.cmd); } catch (x) {} b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    // Link: select words, tap, paste the address. It's checked before it's added.
+    const pop = h("div", { class: "cm-linkpop", hidden: true });
+    const lurl = h("input", { type: "text", inputmode: "url", autocapitalize: "off", autocorrect: "off", spellcheck: "false", placeholder: "Paste or type the link" });
+    const ltxt = h("input", { type: "text", maxlength: 300, placeholder: "Words to show" });
+    const lcheck = h("p", { class: "cm-tb-check", role: "status" });
+    let range = null;
+    lurl.addEventListener("input", () => { const u = cleanUrl(lurl.value); put(lcheck, !lurl.value.trim() ? null : u ? [h("span", { class: "ok" }, "✓ "), siteOf(u)] : h("span", { class: "no" }, "That doesn't look like a full link yet.")); });
+    const closePop = () => { pop.hidden = true; lurl.value = ""; ltxt.value = ""; put(lcheck); };
+    const addLink = () => {
+      const u = cleanUrl(lurl.value);
+      if (!u) { put(lcheck, h("span", { class: "no" }, "That link doesn't look right. Try copying it straight from the address bar.")); return; }
+      text.focus();
+      const sel = getSelection(); sel.removeAllRanges(); if (range) sel.addRange(range);
+      const words = (range && range.toString().trim()) || ltxt.value.trim() || siteOf(u);
+      if (!range || range.collapsed) document.execCommand("insertHTML", false, `<a href="${u.replace(/"/g, "%22")}">${words.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</a>&nbsp;`);
+      else document.execCommand("createLink", false, u);
+      text.dispatchEvent(new Event("input")); closePop();
+    };
+    lurl.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addLink(); } if (e.key === "Escape") closePop(); });
+    put(pop, lurl, ltxt, lcheck, h("div", { class: "cm-tb-formrow" }, h("button", { type: "button", class: "cm-btn sm", onclick: addLink }, "Add link"), h("button", { type: "button", class: "cm-link", onclick: closePop }, "Cancel")));
+    const linkBtn = h("button", { type: "button", class: "cm-fmt-b cm-fmt-link", title: "Link", "aria-label": "Add a link",
+      onmousedown: e => e.preventDefault(),
+      onclick: e => {
+        e.preventDefault();
+        if (!pop.hidden) return closePop();
+        text.restore(); const sel = getSelection();
+        range = sel.rangeCount && text.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
+        const inLink = range && (range.startContainer.parentElement || {}).closest && range.startContainer.parentElement.closest("a");
+        if (inLink && text.contains(inLink)) { inLink.replaceWith(...inLink.childNodes); text.dispatchEvent(new Event("input")); toast("Link removed"); return; }
+        ltxt.hidden = !!(range && !range.collapsed);
+        pop.hidden = false; lurl.focus();
+      } });
+    linkBtn.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    const wrapEl = h("span", { class: "cm-fmt" }, cmd("bold", "Bold", h("b", {}, "B")), cmd("italic", "Italic", h("i", {}, "I")), cmd("underline", "Underline", h("u", {}, "U")), linkBtn, pop);
+    const paintOn = () => wrapEl.querySelectorAll("button[data-cmd]").forEach(b => {
+      let on = false;
+      try {
+        const node = getSelection().anchorNode, el = node && (node.nodeType === 1 ? node : node.parentElement);
+        on = document.activeElement === text && text.contains(node) && document.queryCommandState(b.dataset.cmd);
+        // A link is underlined by its look, not by U
+        if (on && b.dataset.cmd === "underline" && el && el.closest("a") && !el.closest("u")) on = false;
+      } catch (x) {}
+      b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
     document.addEventListener("selectionchange", () => { if (text.isConnected) paintOn(); });
+    text.addEventListener("blur", () => setTimeout(paintOn, 0));
     return wrapEl;
   }
   const wrap = mark => e => {
@@ -1127,7 +1180,7 @@ function tbSocial(it) {
   let cur = it, count = 0;
   const react = reactor(ref, () => cur);
   const reactBox = h("div");
-  const toggle = h("button", { type: "button", class: "cm-link cm-ctoggle" });
+  const toggle = h("button", { type: "button", class: "cm-talk cm-ctoggle" });
   const cwrap = h("div", { class: "cm-comments", hidden: !S.openComments.has("t_" + it.id) });
   const clist = h("div", { class: "cm-clist" });
   const label = () => cur.title || (cur.text || cur.note || cur.site || "").slice(0, 60);
@@ -1137,18 +1190,17 @@ function tbSocial(it) {
     save: { key: "t_" + cur.id, item: { uid: cur.uid, text: label(), href: "#s=toolbox", label: "toolbox" } },
     report: { kind: "toolbox", where: "#s=toolbox" }
   });
-  const paintToggle = () => { toggle.textContent = cwrap.hidden ? (count ? `💬 ${count} comment${count > 1 ? "s" : ""}` : "💬 Comment") : "Hide comments"; };
+  const paintToggle = () => paintTalk(toggle, count, !cwrap.hidden);
   toggle.addEventListener("click", () => { cwrap.hidden = !cwrap.hidden; cwrap.hidden ? S.openComments.delete("t_" + cur.id) : S.openComments.add("t_" + cur.id); paintToggle(); if (!cwrap.hidden) cinput.focus(); });
-  const cinput = h("textarea", { rows: 1, maxlength: 3000, placeholder: "Write a comment…" });
-  cinput.addEventListener("input", () => { cinput.style.height = "44px"; cinput.style.height = Math.min(cinput.scrollHeight + 2, 140) + "px"; });
+  const cinput = richEditor({ minRows: 1, max: 3000, placeholder: "Write a comment…" });
   const csend = h("button", { class: "cm-btn sm", type: "button", onclick: async () => {
     const t = cinput.value.trim(); if (!t) return;
     csend.disabled = true;
-    try { await addDoc(gcol("toolbox", cur.id, "comments"), { uid: S.user.uid, text: t, createdAt: serverTimestamp(), reactions: {} }); cinput.value = ""; }
+    try { await addDoc(gcol("toolbox", cur.id, "comments"), { uid: S.user.uid, text: t, createdAt: serverTimestamp(), reactions: {} }); cinput.value = ""; cinput.blur(); }
     catch (x) { toast(niceError(x)); }
     csend.disabled = false;
   } }, "Send");
-  cwrap.append(clist, h("div", { class: "cm-cbox" }, avatar(S.user.uid, 30), cinput, emojiBtn(cinput), csend));
+  cwrap.append(clist, h("div", { class: "cm-cbox rich" }, avatar(S.user.uid, 30), h("div", { class: "cm-cbox-main" }, cinput, h("div", { class: "cm-cbox-tools" }, fmtButtons(cinput), emojiBtn(cinput), csend))));
   const cmap = new Map();
   const unsub = onSnapshot(query(gcol("toolbox", it.id, "comments"), orderBy("createdAt")), snap => {
     count = snap.size; paintToggle();
@@ -1163,7 +1215,7 @@ function tbSocial(it) {
     for (const [cid, n] of cmap) if (!seen.has(cid)) { n.el.remove(); cmap.delete(cid); }
   }, () => {});
   const paintReact = () => put(reactBox, reactionBar(cur, react, sheet));
-  const el = h("div", { class: "cm-tb-social" }, h("div", { class: "cm-tb-socialrow" }, reactBox, toggle), cwrap);
+  const el = h("div", { class: "cm-tb-social" }, h("div", { class: "cm-social" }, reactBox, toggle), cwrap);
   paintReact(); paintToggle();
   return { el, stop: () => { unsub(); cmap.clear(); }, update(n) { cur = n; paintReact(); } };
 }
@@ -1220,7 +1272,7 @@ function tbCard(it, opts = {}) {
       h("h3", {}, it.title), it.authors ? h("p", { class: "cm-tb-auth" }, it.authors) : null,
       it.blurb ? h("p", { class: "cm-tb-blurb" }, it.blurb) : null,
       it.note ? h("p", { class: "cm-tb-note" }, richText(it.note)) : null, editedLine(it.editedAt),
-      foot, h("div", { class: "cm-tb-row" }, bookLinks(it), tools), opts.social ? opts.social.el : null));
+      foot, h("div", { class: "cm-tb-row" }, bookLinks(it), tools)), opts.social ? opts.social.el : null);
   if (it.kind === "wisdom") return card = h("article", { class: "cm-tb-card k-wisdom" },
     h("p", { class: "cm-tb-quote" }, richText(it.text || "")), editedLine(it.editedAt), foot, h("div", { class: "cm-tb-row" }, tools), opts.social ? opts.social.el : null);
   const yt = ytId(it.url);
@@ -1232,7 +1284,7 @@ function tbCard(it, opts = {}) {
       it.title ? h("h3", {}, it.title) : null,
       it.blurb ? h("p", { class: "cm-tb-blurb" }, it.blurb) : null,
       it.note ? h("p", { class: "cm-tb-note" }, richText(it.note)) : null, editedLine(it.editedAt),
-      foot, h("div", { class: "cm-tb-row" }, h("a", { class: "cm-tb-go", href: it.url, target: "_blank", rel: "noopener" }, "Open ↗"), tools), opts.social ? opts.social.el : null));
+      foot, h("div", { class: "cm-tb-row" }, h("a", { class: "cm-tb-go", href: it.url, target: "_blank", rel: "noopener" }, "Open ↗"), tools)), opts.social ? opts.social.el : null);
 }
 
 // A title, a line and a picture for a shared link. Microlink's free tier, no account. If it's busy, the link still saves.
@@ -1560,7 +1612,7 @@ function postNode(p) {
   const head = h("header", { class: "cm-post-head", "data-needs-profiles": true });
   const body = h("div", { class: "cm-post-body" });
   const reactBox = h("div");
-  const toggle = h("button", { type: "button", class: "cm-link cm-ctoggle" });
+  const toggle = h("button", { type: "button", class: "cm-talk cm-ctoggle" });
   const cwrap = h("div", { class: "cm-comments", hidden: !S.openComments.has(p.id) });
   const clist = h("div", { class: "cm-clist" });
   let cur = p, count = 0, editing = false;
@@ -1606,21 +1658,20 @@ function postNode(p) {
     if (cur.editedAt) body.append(editedLine(cur.editedAt));
   };
   const paintReact = () => { put(reactBox, reactionBar(cur, react, sheet)); };
-  const paintToggle = () => { toggle.textContent = cwrap.hidden ? (count ? `${count} comment${count > 1 ? "s" : ""}` : "Comment") : "Hide comments"; };
+  const paintToggle = () => paintTalk(toggle, count, !cwrap.hidden);
   toggle.addEventListener("click", () => { cwrap.hidden = !cwrap.hidden; cwrap.hidden ? S.openComments.delete(cur.id) : S.openComments.add(cur.id); paintToggle(); if (!cwrap.hidden) cinput.focus(); });
 
-  const cinput = h("textarea", { rows: 1, maxlength: 3000, placeholder: "Write a comment…" });
-  cinput.addEventListener("input", () => { cinput.style.height = "44px"; cinput.style.height = Math.min(cinput.scrollHeight + 2, 140) + "px"; });
+  const cinput = richEditor({ minRows: 1, max: 3000, placeholder: "Write a comment…" });
   const csend = h("button", {
     class: "cm-btn sm", type: "button", onclick: async () => {
       const t = cinput.value.trim(); if (!t) return;
       csend.disabled = true;
-      try { await addDoc(gcol("posts", cur.id, "comments"), { uid: S.user.uid, text: t, createdAt: serverTimestamp(), reactions: {} }); cinput.value = ""; }
+      try { await addDoc(gcol("posts", cur.id, "comments"), { uid: S.user.uid, text: t, createdAt: serverTimestamp(), reactions: {} }); cinput.value = ""; cinput.blur(); }
       catch (x) { toast(niceError(x)); }
       csend.disabled = false;
     }
   }, "Send");
-  cwrap.append(clist, h("div", { class: "cm-cbox" }, avatar(S.user.uid, 30), cinput, emojiBtn(cinput), csend));
+  cwrap.append(clist, h("div", { class: "cm-cbox rich" }, avatar(S.user.uid, 30), h("div", { class: "cm-cbox-main" }, cinput, h("div", { class: "cm-cbox-tools" }, fmtButtons(cinput), emojiBtn(cinput), csend))));
 
   const cmap = new Map();
   const unsub = onSnapshot(query(gcol("posts", p.id, "comments"), orderBy("createdAt")), snap => {
@@ -1636,7 +1687,7 @@ function postNode(p) {
     for (const [cid, n] of cmap) if (!seen.has(cid)) { n.el.remove(); cmap.delete(cid); }
   });
 
-  el.append(head, body, reactBox, h("div", { class: "cm-post-foot" }, toggle), cwrap);
+  el.append(head, body, h("div", { class: "cm-social" }, reactBox, toggle), cwrap);
   paintHead(); paintBody(); paintReact(); paintToggle();
   return { el, stop: unsub, update(np) { cur = np; paintHead(); if (!editing) paintBody(); paintReact(); } };
 }
@@ -1661,6 +1712,7 @@ function commentNode(postId, c, spaceOf, focusReply, col) {
       h("div", { class: "cm-cmeta" }, h("b", {}, nameOf(cur.uid)), h("small", {}, when(cur.createdAt))));
     if (editing) {
       const ta = richEditor({ minRows: 2, max: 3000 }); ta.value = cur.text || "";
+      bubble.append(h("div", { class: "cm-tb-bar" }, fmtButtons(ta)));
       bubble.append(ta, h("div", { class: "cm-row" },
         h("button", { class: "cm-btn sm", onclick: async () => { try { await updateDoc(ref, { text: ta.value.trim(), editedAt: serverTimestamp() }); editing = false; paint(); } catch (x) { toast(niceError(x)); } } }, "Save"),
         h("button", { class: "cm-ghost", onclick: () => { editing = false; paint(); } }, "Cancel")));
