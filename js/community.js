@@ -1551,7 +1551,7 @@ function commentNode(postId, c, spaceOf, focusReply, col) {
       bubble.append(ta, h("div", { class: "cm-row" },
         h("button", { class: "cm-btn sm", onclick: async () => { try { await updateDoc(ref, { text: ta.value.trim(), editedAt: serverTimestamp() }); editing = false; paint(); } catch (x) { toast(niceError(x)); } } }, "Save"),
         h("button", { class: "cm-ghost", onclick: () => { editing = false; paint(); } }, "Cancel")));
-    } else bubble.append(h("p", { class: "cm-text" }, linkify(cur.text || "")), editedLine(cur.editedAt));
+    } else { bubble.append(h("p", { class: "cm-text" }, linkify(cur.text || ""))); if (cur.editedAt) bubble.append(editedLine(cur.editedAt)); }
     if (!editing) longPress(bubble, sheet);
     const tools = h("div", { class: "cm-ctools" }, reactionBar(cur, react, sheet),
       h("button", { type: "button", class: "cm-more sm", "aria-label": "Comment options", onclick: sheet }, "•••"));
