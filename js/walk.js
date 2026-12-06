@@ -30,12 +30,12 @@ if (box && member) {
     return el;
   }
   // The twelfth stone: the cairn lights up stone by stone, embers rise, the light opens up
-  function boom() {
+  function sfx(n) {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       const ac = new AC(), t0 = ac.currentTime + 0.06;
-      const out = ac.createGain(); out.gain.value = 0.32;
+      const out = ac.createGain(); out.gain.value = n >= 12 ? 0.32 : 0.16;
       const comp = ac.createDynamicsCompressor();
       out.connect(comp); comp.connect(ac.destination);
       const noise = (len) => {
@@ -44,26 +44,37 @@ if (box && member) {
         const s = ac.createBufferSource(); s.buffer = b; return s;
       };
       const env = (g, t, peak, dec) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dec); };
-      // stone on stone
-      const k = noise(0.3), kf = ac.createBiquadFilter(), kg = ac.createGain();
-      kf.type = "bandpass"; kf.frequency.value = 420; kf.Q.value = 1.4;
-      k.connect(kf); kf.connect(kg); kg.connect(out); env(kg, t0, 0.9, 0.22); k.start(t0); k.stop(t0 + 0.3);
-      const th = ac.createOscillator(), tg = ac.createGain();
-      th.frequency.setValueAtTime(150, t0); th.frequency.exponentialRampToValueAtTime(70, t0 + 0.18);
-      th.connect(tg); tg.connect(out); env(tg, t0, 0.8, 0.3); th.start(t0); th.stop(t0 + 0.35);
-      // low drum as the ring opens
-      const t1 = t0 + 0.74;
-      const dr = ac.createOscillator(), dg = ac.createGain();
-      dr.frequency.setValueAtTime(82, t1); dr.frequency.exponentialRampToValueAtTime(44, t1 + 0.5);
-      dr.connect(dg); dg.connect(out); env(dg, t1, 1.0, 2.6); dr.start(t1); dr.stop(t1 + 2.7);
-      const sk = noise(0.4), sf = ac.createBiquadFilter(), sg = ac.createGain();
-      sf.type = "lowpass"; sf.frequency.value = 260;
-      sk.connect(sf); sf.connect(sg); sg.connect(out); env(sg, t1, 0.5, 0.35); sk.start(t1); sk.stop(t1 + 0.4);
-      setTimeout(() => ac.close && ac.close(), 4000);
+      const hiss = (t, type, freq, q, peak, dec, len) => {
+        const k = noise(len), f = ac.createBiquadFilter(), g = ac.createGain();
+        f.type = type; f.frequency.value = freq; if (q) f.Q.value = q;
+        k.connect(f); f.connect(g); g.connect(out); env(g, t, peak, dec); k.start(t); k.stop(t + len);
+      };
+      const tone = (t, f0, f1, glide, peak, dec) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + glide);
+        o.connect(g); g.connect(out); env(g, t, peak, dec); o.start(t); o.stop(t + dec + 0.05);
+      };
+      if (n === 1) {
+        // first stone, landing on earth: dull thud and a little grit
+        tone(t0, 95, 48, 0.2, 0.9, 0.32);
+        hiss(t0, "lowpass", 220, 0, 0.8, 0.25, 0.3);
+        hiss(t0 + 0.01, "highpass", 2400, 0, 0.12, 0.09, 0.12);
+      } else {
+        // stone on stone, pitch rising a touch as the pile grows
+        const w = Math.min(n, 12);
+        hiss(t0, "bandpass", 360 + w * 12, 1.4, 0.9, 0.22, 0.3);
+        tone(t0, 128 + w * 2, 66, 0.18, 0.8, 0.3);
+      }
+      if (n >= 12) {
+        // low drum as the ring opens
+        const t1 = t0 + 0.74;
+        tone(t1, 82, 44, 0.5, 1.0, 2.6);
+        hiss(t1, "lowpass", 260, 0, 0.5, 0.35, 0.4);
+      }
+      setTimeout(() => ac.close && ac.close(), n >= 12 ? 4000 : 1200);
     } catch (e) {}
   }
   function celebrate() {
-    boom();
     if (navigator.vibrate) try { navigator.vibrate([18, 60, 18, 60, 40]); } catch (e) {}
     if (calm) return;
     pile.classList.remove("lit"); void pile.offsetWidth; pile.classList.add("lit");
@@ -106,6 +117,7 @@ if (box && member) {
       pile.classList.remove("land"); void pile.offsetWidth;
       setTimeout(() => pile.classList.add("land"), 560);
     }
+    if (drop) setTimeout(() => sfx(n), 560);
     if (drop && n >= 12) setTimeout(celebrate, 560);
     pile.classList.toggle("whole", n >= 12);
     count.classList.toggle("whole", n >= 12);
