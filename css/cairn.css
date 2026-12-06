@@ -2071,3 +2071,44 @@ body.cm-in-live .cm-app { max-width: 1240px; }
 .cm-cmsg-edited { text-align: right; margin-top: 4px; }
 .cm-cmsg p a { color: #E8A46A; text-decoration: underline; text-underline-offset: 3px; word-break: break-word; }
 .cm-cmsg p a:hover { color: #FFE2C4; }
+/* Photos in the room chat: bounded so landscape and portrait both sit neatly */
+.cm-cmsg-photo { display: block; margin: 6px 0 2px; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.cm-cmsg-photo img { display: block; max-width: 100%; max-height: 220px; width: auto; height: auto; border-radius: 4px; border: 1px solid rgba(239,232,218,.12); }
+.cm-chat-prev { position: relative; margin: 8px 10px 0; width: max-content; max-width: calc(100% - 20px); }
+.cm-chat-prev img { display: block; max-height: 90px; max-width: 100%; border-radius: 4px; border: 1px solid #B0713E; }
+.cm-chat-prev .cm-x { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: #B0713E; color: #fff; font-size: 1rem; line-height: 1; cursor: pointer; }
+.cm-chat-pic { display: grid; place-items: center; width: 38px; flex: none; padding: 0; border: 1px solid rgba(239,232,218,.18); border-radius: 3px; background: none; color: #D8D1C4; cursor: pointer; }
+.cm-chat-pic:hover { color: #E8A46A; border-color: #B0713E; }
+.cm-chat-pic svg { width: 19px; height: 19px; }
+.cm-viewer { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; padding: 24px; background: rgba(8,12,10,.92); cursor: zoom-out; }
+.cm-viewer img { max-width: 100%; max-height: 100%; border-radius: 4px; box-shadow: 0 30px 60px -20px #000; }
+.cm-viewer .cm-x { position: absolute; top: 16px; right: 20px; border: 0; background: none; color: #EFE8DA; font-size: 2rem; cursor: pointer; }
+/* ===== Room chat, arranged like comments across the site ===== */
+.cm-cmsg-wrap { display: flex; flex-direction: column; gap: 4px; }
+.cm-cmsg { padding: 8px 11px 9px; }
+.cm-cmsg-who { display: block; font-size: .8rem; color: #D9A36F; margin-bottom: 2px; }
+.cm-cmsg.mine .cm-cmsg-who { color: #9DB58C; }
+.cm-cmsg p { margin: 0; }
+.cm-cmsg-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 2px; min-height: 24px; }
+.cm-cmsg-foot .cm-cmsg-rx { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; }
+.cm-cmsg-add { display: grid; place-items: center; width: 26px; height: 24px; padding: 0; border: 0; border-radius: 12px; background: none; color: #8F9A93; cursor: pointer; transition: color .2s, background .2s; }
+.cm-cmsg-add:hover { color: #E8A46A; background: rgba(176,113,62,.18); }
+.cm-cmsg-add svg { width: 16px; height: 16px; }
+.cm-cmsg-links { display: flex; align-items: center; gap: 12px; }
+.cm-cmsg-links .cm-link { color: #A9B2AC; font-size: .76rem; text-decoration: none; }
+.cm-cmsg-links .cm-link:hover { color: #E8A46A; }
+.cm-cmsg-edited { display: inline; margin: 0; text-align: left; font-size: .72rem; font-style: italic; color: #7E8A83; }
+.cm-cmsg-pick { margin: 2px 0 0; }
+.cm-cmsg-acts { display: none; }
+/* Photos: bounded so landscape and portrait both sit neatly; tap to see big */
+.cm-cmsg-photo { display: block; margin: 6px 0 4px; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.cm-cmsg-photo img { display: block; max-width: 100%; max-height: 220px; width: auto; height: auto; border-radius: 4px; border: 1px solid rgba(239,232,218,.12); }
+.cm-chat-prev { position: relative; margin: 8px 10px 0; width: max-content; max-width: calc(100% - 20px); }
+.cm-chat-prev img { display: block; max-height: 90px; max-width: 100%; border-radius: 4px; border: 1px solid #B0713E; }
+.cm-chat-prev .cm-x { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: #B0713E; color: #fff; font-size: 1rem; line-height: 1; cursor: pointer; }
+.cm-chat-pic { display: grid; place-items: center; width: 38px; flex: none; padding: 0; border: 1px solid rgba(239,232,218,.18); border-radius: 3px; background: none; color: #D8D1C4; cursor: pointer; }
+.cm-chat-pic:hover { color: #E8A46A; border-color: #B0713E; }
+.cm-chat-pic svg { width: 19px; height: 19px; }
+.cm-viewer { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; padding: 24px; background: rgba(8,12,10,.92); cursor: zoom-out; }
+.cm-viewer img { max-width: 100%; max-height: 100%; border-radius: 4px; box-shadow: 0 30px 60px -20px #000; }
+.cm-viewer .cm-x { position: absolute; top: 16px; right: 20px; border: 0; background: none; color: #EFE8DA; font-size: 2rem; cursor: pointer; }

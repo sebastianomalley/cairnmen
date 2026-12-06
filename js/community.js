@@ -79,9 +79,9 @@ function linkify(text) {
   const re = /((?:https?:\/\/|www\.)[^\s<>"']+|\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|org|net|io|co|us|edu|gov|app|me|ly|tv|fm|info|biz|uk|ca|ai)\b(?:\/[^\s<>"']*)?)/gi;
   let last = 0, m;
   while ((m = re.exec(text))) {
-    if (m.index > last) frag.append(text.slice(last, m.index));
     let url = m[1].replace(/[.,!?)\]]+$/, "");
-    if (!/^(https?:\/\/|www\.)/i.test(url) && text.charAt(m.index - 1) === "@") { continue; }
+    if (!/^(https?:\/\/|www\.)/i.test(url) && /[@\w.-]/.test(text.charAt(m.index - 1) || " ") && text.charAt(m.index - 1) !== "") continue; // part of an email or a word
+    if (m.index > last) frag.append(text.slice(last, m.index));
     const href = /^https?:\/\//i.test(url) ? url.replace(/^http:\/\//i, "https://") : "https://" + url;
     frag.append(h("a", { href, target: "_blank", rel: "noopener noreferrer nofollow" }, url.replace(/^https?:\/\//i, "").replace(/\/$/, "")));
     last = m.index + url.length;
@@ -2171,6 +2171,13 @@ async function renderLive() {
   }
 }
 
+// Tap a photo to see it big; tap anywhere or press Esc to close
+function viewPhoto(src) {
+  const close = () => { box.remove(); document.removeEventListener("keydown", key); };
+  const key = e => { if (e.key === "Escape") close(); };
+  const box = h("div", { class: "cm-viewer", role: "dialog", "aria-label": "Photo", onclick: close }, h("img", { src, alt: "" }), h("button", { type: "button", class: "cm-x", "aria-label": "Close" }, "×"));
+  document.body.append(box); document.addEventListener("keydown", key);
+}
 async function runRoom(stage, Daily, co, cfg, myPass) {
   const me = (S.profile && S.profile.name) || nameOf(S.user.uid);
   const sup = (Daily.supportedBrowser && Daily.supportedBrowser()) || {};
@@ -2278,7 +2285,11 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
     const d = ev && ev.data || {}, from = ev && ev.fromId;
     if (d.t === "hand") { d.on ? st.hands.add(from) : st.hands.delete(from); paintAll(); if (d.on && S.admin) toast(`${d.name || "Someone"} raised his hand`); }
     if (d.t === "react") floatEmoji(from, d.e);
-    if (d.t === "chat") { st.chat.push({ id: String(d.id || Math.random()), name: d.name, text: String(d.text || "").slice(0, 1000), at: Date.now(), from, re: d.re || null, rx: {} }); if (st.panel !== "chat") st.unread++; paintSide(); paintBar(); }
+    if (d.t === "chat") {
+      const m = { id: String(d.id || Math.random()), name: d.name, text: String(d.text || "").slice(0, 1000), at: Date.now(), from, re: d.re || null, rx: {}, img: null };
+      st.chat.push(m); if (st.panel !== "chat") st.unread++; paintSide(); paintBar();
+      if (d.img && /^[A-Za-z0-9_-]{6,40}$/.test(d.img)) getDoc(gdoc("livechat", d.img)).then(x => { if (x.exists() && /^data:image\//.test(x.data().image || "")) { m.img = x.data().image; if (st.panel === "chat") paintSide(); } }).catch(() => {});
+    }
     if (d.t === "chat-edit") { const m = st.chat.find(x => x.id === d.id && x.from === from); if (m) { m.text = String(d.text || "").slice(0, 1000); m.edited = true; if (st.panel === "chat") paintSide(); } }
     if (d.t === "chat-react") { const m = st.chat.find(x => x.id === d.id); if (m) { const who = (m.rx[d.e] = m.rx[d.e] || []); const i = who.indexOf(d.name); d.on ? (i < 0 && who.push(d.name)) : (i >= 0 && who.splice(i, 1)); if (!who.length) delete m.rx[d.e]; if (st.panel === "chat") paintSide(); } }
     if (d.t === "bk" && d.url && d.token) moveTo(d.url, d.token, d.label, d.endsAt);
@@ -2348,34 +2359,60 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
       st.unread = 0;
       const inp = h("input", { type: "text", placeholder: st.replyTo ? `Reply to ${st.replyTo.name}` : "Say something to the room", maxlength: 1000, value: st.draft || "" });
       inp.addEventListener("input", () => { st.draft = inp.value; });
-      const go = () => {
-        const t = inp.value.trim(); if (!t) return;
+      const go = async () => {
+        const t = inp.value.trim(), photo = st.photo; if (!t && !photo) return;
         const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         const re = st.replyTo ? { id: st.replyTo.id, name: st.replyTo.name, text: st.replyTo.text.slice(0, 120) } : null;
-        send({ t: "chat", id, name: me, text: t, re }); st.chat.push({ id, name: me, text: t, at: Date.now(), mine: true, re, rx: {} });
-        st.draft = ""; st.replyTo = null; paintSide();
+        let img = null;
+        if (photo) {
+          try { const ref = await addDoc(gcol("livechat"), { uid: S.user.uid, image: photo, at: serverTimestamp() }); img = ref.id; }
+          catch (x) { toast(niceError(x)); return; }
+        }
+        send({ t: "chat", id, name: me, text: t, re, img }); st.chat.push({ id, name: me, text: t, at: Date.now(), mine: true, re, rx: {}, img: photo || null });
+        st.draft = ""; st.replyTo = null; st.photo = null; paintSide();
       };
+      const pick = h("input", { type: "file", accept: "image/*", hidden: true, onchange: async e => {
+        const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+        try { st.photo = await compress(f, 1280, 450000); paintSide(); } catch (x) { toast(x.message); }
+      } });
       inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); if (e.key === "Escape" && st.replyTo) { st.replyTo = null; paintSide(); } });
       const react = (m, e) => { const who = (m.rx[e] = m.rx[e] || []); const on = !who.includes(me); on ? who.push(me) : who.splice(who.indexOf(me), 1); if (!who.length) delete m.rx[e]; send({ t: "chat-react", id: m.id, e, on, name: me }); st.pick = ""; paintSide(); };
-      const msgEl = m => h("div", { class: "cm-cmsg" + (m.mine ? " mine" : "") },
-        h("div", { class: "cm-cmsg-top" }, h("b", {}, m.mine ? "You" : m.name),
-          h("span", { class: "cm-cmsg-acts" },
-            h("button", { type: "button", "aria-label": "React", onclick: () => { st.pick = st.pick === m.id ? "" : m.id; paintSide(); } }, svgIcon(RI.smile)),
-            h("button", { type: "button", "aria-label": "Reply", onclick: () => { st.replyTo = { id: m.id, name: m.mine ? "yourself" : m.name, text: m.text }; paintSide(); } }, svgIcon('<path d="M10 7 5 12l5 5M5.5 12H14a5 5 0 0 1 5 5v1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>')),
-            m.mine ? h("button", { type: "button", "aria-label": "Edit", onclick: () => { st.editing = st.editing === m.id ? "" : m.id; paintSide(); } }, svgIcon('<path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>')) : null)),
-        m.re ? h("div", { class: "cm-cmsg-re" }, h("b", {}, m.re.name), " ", m.re.text) : null,
-        st.editing === m.id ? (() => {
+      // One message: the bubble holds who and what; underneath, reactions on the left and Reply / Edit on the right,
+      // the same way comments sit across the rest of the site
+      const msgEl = m => {
+        const editing = st.editing === m.id;
+        let body;
+        if (editing) {
           const ed = h("input", { type: "text", class: "cm-cmsg-edit", value: m.text, maxlength: 1000 });
           const save = () => { const t = ed.value.trim(); if (!t) return; if (t !== m.text) { m.text = t; m.edited = true; send({ t: "chat-edit", id: m.id, text: t }); } st.editing = ""; paintSide(); };
           ed.addEventListener("keydown", e => { if (e.key === "Enter") save(); if (e.key === "Escape") { st.editing = ""; paintSide(); } });
           setTimeout(() => { ed.focus(); ed.setSelectionRange(ed.value.length, ed.value.length); }, 0);
-          return h("div", { class: "cm-cmsg-editbox" }, ed, h("div", { class: "cm-row" }, h("button", { type: "button", class: "cm-link", onclick: () => { st.editing = ""; paintSide(); } }, "Cancel"), h("button", { type: "button", class: "cm-btn sm", onclick: save }, "Save")));
-        })() : [h("p", {}, linkify(m.text)), m.edited ? h("small", { class: "cm-cmsg-edited" }, "Edited") : null],
-        st.pick === m.id ? h("div", { class: "cm-cmsg-pick" }, ROOM_EMOJI.map(e => h("button", { type: "button", onclick: () => react(m, e) }, e))) : null,
-        Object.keys(m.rx || {}).length ? h("div", { class: "cm-cmsg-rx" }, Object.entries(m.rx).map(([e, who]) => h("button", { type: "button", class: "cm-chip" + (who.includes(me) ? " mine" : ""), title: who.join(", "), onclick: () => react(m, e) }, e, h("b", {}, who.length)))) : null);
+          body = h("div", { class: "cm-cmsg-editbox" }, ed, h("div", { class: "cm-row" }, h("button", { type: "button", class: "cm-link", onclick: () => { st.editing = ""; paintSide(); } }, "Cancel"), h("button", { type: "button", class: "cm-btn sm", onclick: save }, "Save")));
+        } else body = [
+          m.img ? h("button", { type: "button", class: "cm-cmsg-photo", "aria-label": "Open photo", onclick: () => viewPhoto(m.img) }, h("img", { src: m.img, alt: "Photo from " + (m.mine ? "you" : m.name) })) : null,
+          m.text ? h("p", {}, linkify(m.text)) : null];
+        const rx = Object.entries(m.rx || {});
+        return h("div", { class: "cm-cmsg-wrap" + (m.mine ? " mine" : "") },
+          h("div", { class: "cm-cmsg" + (m.mine ? " mine" : "") },
+            h("b", { class: "cm-cmsg-who" }, m.mine ? "You" : m.name),
+            m.re ? h("div", { class: "cm-cmsg-re" }, h("b", {}, m.re.name), " ", m.re.text) : null,
+            body),
+          editing ? null : h("div", { class: "cm-cmsg-foot" },
+            h("div", { class: "cm-cmsg-rx" },
+              rx.map(([e, who]) => h("button", { type: "button", class: "cm-chip" + (who.includes(me) ? " mine" : ""), title: who.join(", "), onclick: () => react(m, e) }, e, h("b", {}, who.length))),
+              h("button", { type: "button", class: "cm-cmsg-add", "aria-label": "React", "data-tip": "React", onclick: () => { st.pick = st.pick === m.id ? "" : m.id; paintSide(); } }, svgIcon(RI.smile))),
+            h("div", { class: "cm-cmsg-links" },
+              m.edited ? h("small", { class: "cm-cmsg-edited" }, "Edited") : null,
+              h("button", { type: "button", class: "cm-link", onclick: () => { st.replyTo = { id: m.id, name: m.mine ? "yourself" : m.name, text: m.text || "a photo" }; paintSide(); } }, "Reply"),
+              m.mine && m.text ? h("button", { type: "button", class: "cm-link", onclick: () => { st.editing = m.id; paintSide(); } }, "Edit") : null)),
+          st.pick === m.id ? h("div", { class: "cm-cmsg-pick" }, ROOM_EMOJI.map(e => h("button", { type: "button", onclick: () => react(m, e) }, e))) : null);
+      };
       const list = h("div", { class: "cm-side-list" }, st.chat.length ? st.chat.map(msgEl) : h("p", { class: "cm-empty" }, "Chat here stays in this call."));
       const replying = st.replyTo ? h("div", { class: "cm-cmsg-replying" }, h("span", {}, "Replying to ", h("b", {}, st.replyTo.name), ": ", st.replyTo.text.slice(0, 60)), h("button", { type: "button", class: "cm-x", "aria-label": "Cancel reply", onclick: () => { st.replyTo = null; paintSide(); } }, "×")) : null;
-      put(side, head("Chat"), list, replying, h("div", { class: "cm-side-send" }, inp, h("button", { type: "button", class: "cm-btn sm", onclick: go }, "Send")));
+      const photoPrev = st.photo ? h("div", { class: "cm-chat-prev" }, h("img", { src: st.photo, alt: "Photo to send" }), h("button", { type: "button", class: "cm-x", "aria-label": "Remove photo", onclick: () => { st.photo = null; paintSide(); } }, "×")) : null;
+      put(side, head("Chat"), list, replying, photoPrev, h("div", { class: "cm-side-send" },
+        h("button", { type: "button", class: "cm-chat-pic", "aria-label": "Add a photo", "data-tip": "Add a photo", onclick: () => pick.click() }, svgIcon('<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="10" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>')),
+        pick, inp, h("button", { type: "button", class: "cm-btn sm", onclick: go }, "Send")));
       list.scrollTop = list.scrollHeight; setTimeout(() => inp.focus(), 0);
     }
     if (st.panel === "people") {

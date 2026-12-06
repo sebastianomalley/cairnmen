@@ -204,6 +204,14 @@ service cloud.firestore {
           && textOk(request.resource.data.time, 5) && request.resource.data.minutes is int
           && textOk(request.resource.data.tz, 40) && request.resource.data.record is bool;
       }
+      // Photos dropped in the room's chat. Only the group sees them.
+      match /livechat/{id} {
+        allow read: if inGroup(gid);
+        allow create: if inGroup(gid) && request.resource.data.keys().hasOnly(['uid', 'image', 'at'])
+          && request.resource.data.uid == request.auth.uid && request.resource.data.at == request.time
+          && request.resource.data.image != null && imageOk(request.resource.data.image);
+        allow delete: if inGroup(gid) && (resource.data.uid == request.auth.uid || isAdmin());
+      }
       match /passes/{uid} {
         allow get: if (inGroup(gid) && request.auth.uid == uid) || isAdmin();
         allow list, write: if isAdmin();
