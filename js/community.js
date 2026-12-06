@@ -2372,7 +2372,7 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
   const btn = (label, icon, on, click, extra) => h("button", { type: "button", class: "cm-cbtn" + (on ? " on" : "") + (extra || ""), onclick: click }, h("span", { class: "cm-cico" }, icon), h("span", {}, label));
   const setBlur = async on => {
     try { await co.updateInputSettings({ video: { processor: on ? { type: "background-blur", config: { strength: 0.7 } } : { type: "none" } } }); st.blur = on; try { localStorage.setItem("cairnBlur", on ? "1" : "0"); } catch (e) {} }
-    catch (e) { toast("Blur isn't available in this browser. Chrome works best."); }
+    catch (e) { st.noBlur = true; st.blur = false; try { localStorage.setItem("cairnBlur", "0"); } catch (x) {} toast("Blur background isn't available in this browser. Try Chrome."); }
     paintBar();
   };
   let camMenu = false, reactMenu = false;
@@ -2386,7 +2386,7 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
           btn(camOn ? "Camera" : "Camera off", camOn ? "📷" : "🚫", !camOn, () => co.setLocalVideo(!camOn), camOn ? "" : " off"),
           h("button", { type: "button", class: "cm-cmenu-btn", "aria-label": "Camera options", onclick: () => { camMenu = !camMenu; reactMenu = false; paintBar(); } }, "▾"),
           camMenu ? h("div", { class: "cm-cmenu" },
-            canBlur ? h("button", { type: "button", onclick: () => { camMenu = false; setBlur(!st.blur); } }, st.blur ? "✓ Background blurred" : "Blur my background") : h("p", {}, isPhone() ? "On iPhone, blur from Control Center: swipe down from the top right, tap Video Effects, then Portrait." : "Blur isn't available in this browser. Chrome works best."),
+            canBlur && !st.noBlur ? h("button", { type: "button", onclick: () => { camMenu = false; setBlur(!st.blur); } }, st.blur ? "✓ Background blurred" : "Blur background") : h("p", {}, isPhone() ? "Blur background isn't available in phone browsers. On iPhone, use Control Center: swipe down from the top right, tap Video Effects, then Portrait." : "Blur background isn't available in this browser. Try Chrome."),
             h("button", { type: "button", onclick: () => { camMenu = false; co.cycleCamera && co.cycleCamera(); paintBar(); } }, "Switch camera")) : null)),
       h("div", { class: "cm-cgroup" },
         canShare ? btn(lp.screen ? "Stop sharing" : "Share", "🖥", !!lp.screen, () => lp.screen ? co.stopScreenShare() : co.startScreenShare()) : null,
@@ -2407,7 +2407,7 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
   co.on("recording-stopped", () => { st.rec = false; recDot.hidden = true; paintBar(); });
   co.on("error", e => toast((e && e.errorMsg) || "The room hit a snag. Try leaving and joining again."));
   // If this computer can't run the blur, say so plainly instead of pretending it worked
-  co.on("nonfatal-error", e => { if (e && /video-processor/.test(e.type || "")) { st.blur = false; try { localStorage.setItem("cairnBlur", "0"); } catch (x) {} paintBar(); toast("Blur couldn't start on this computer. In Chrome it usually works."); } });
+  co.on("nonfatal-error", e => { if (e && /video-processor/.test(e.type || "")) { st.blur = false; st.noBlur = true; try { localStorage.setItem("cairnBlur", "0"); } catch (x) {} paintBar(); toast("Blur background isn't available in this browser. Try Chrome."); } });
   co.on("left-meeting", () => { if (!moving) go("#s=gathering"); });
 
   async function joinNow() {
