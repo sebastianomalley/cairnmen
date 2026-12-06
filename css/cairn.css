@@ -1950,3 +1950,18 @@ body.cm-in-live .cm-app { max-width: 1240px; }
 .cm-side .cm-btn { background: #B0713E; color: #fff; }
 .cm-side .cm-btn:hover { background: #C98A57; }
 @media (min-width: 900px) { .cm-controls { flex-wrap: nowrap; } }
+.cm-vbtn { display: grid; place-items: center; width: 36px; height: 30px; padding: 0; }
+.cm-vbtn svg { width: 20px; height: 20px; }
+/* Leave: the site's angled copper button */
+.cm-leave { padding: 11px 26px; border: 0; background: #B0713E; color: #fff; font: inherit; font-size: .72rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; cursor: pointer; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); transition: background .2s; }
+.cm-leave:hover { background: #C98A57; }
+/* Room icons: Cairn line icons, cream on dark, copper when on */
+.cm-cico { color: #D8D1C4; }
+.cm-cico svg { width: 22px; height: 22px; }
+.cm-cbtn:hover .cm-cico { color: #F4EFE6; }
+.cm-cbtn.on .cm-cico { color: #E8A46A; }
+.cm-cbtn.on { background: rgba(176,113,62,.2); }
+.cm-cbtn.off .cm-cico { background: #B0713E; color: #fff; }
+.cm-tmic svg { width: 14px; height: 14px; color: #E8A46A; display: block; }
+.cm-thand { display: grid; place-items: center; padding: 3px 5px; color: #fff; }
+.cm-thand svg { width: 18px; height: 18px; }

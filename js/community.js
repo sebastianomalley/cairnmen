@@ -2124,6 +2124,21 @@ function renderGathering() {
 }
 // Cairn's own room, on Daily's video engine. We draw every tile ourselves, so the man talking
 // gets a green outline, blur sits in the camera menu, and the host has mute-all and breakouts.
+// Line icons for the room, drawn in the site's own stroke style
+const RI = {
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+  micOff: '<rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+  cam: '<rect x="3" y="6.5" width="12.5" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15.5 10.5 21 7.5v9l-5.5-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+  camOff: '<rect x="3" y="6.5" width="12.5" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15.5 10.5 21 7.5v9l-5.5-3M3 4l17 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  share: '<rect x="3" y="4.5" width="18" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 13.5V8m0 0-2.5 2.5M12 8l2.5 2.5M8 20h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  hand: '<path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5V4a1.5 1.5 0 0 1 3 0v7m0-5.5a1.5 1.5 0 0 1 3 0V13c0 4-2.5 7-6.5 7-3 0-4.6-1.7-6-4.3L3.3 12.8a1.5 1.5 0 0 1 2.4-1.7L8 13.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  smile: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 14a4.5 4.5 0 0 0 7 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9.3" cy="10" r="1" fill="currentColor"/><circle cx="14.7" cy="10" r="1" fill="currentColor"/>',
+  chat: '<path d="M4 5.5h16v10H10l-4.5 3.5v-3.5H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+  people: '<circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5M15.5 5.6a3.2 3.2 0 0 1 0 6M17.5 14.8c1.8.6 3 2.2 3.5 4.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+  muteAll: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9.5l5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+  rooms: '<rect x="3.5" y="4.5" width="7" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="4.5" width="7" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="13.5" width="7" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="7" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/>',
+  rec: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4" fill="currentColor"/>'
+};
 const ROOM_EMOJI = ["👍", "❤️", "🙏", "🔥", "👏", "😂"];
 const isPhone = () => /iPhone|iPad|Android/.test(navigator.userAgent);
 async function renderLive() {
@@ -2154,7 +2169,8 @@ async function renderLive() {
 async function runRoom(stage, Daily, co, cfg, myPass) {
   const me = (S.profile && S.profile.name) || nameOf(S.user.uid);
   const sup = (Daily.supportedBrowser && Daily.supportedBrowser()) || {};
-  const canBlur = !isPhone() && sup.supportsVideoProcessing !== false;
+  const canBlur = !isPhone();
+  const blurHint = sup.supportsVideoProcessing === false ? " (this browser reports it can't run video effects; in Chrome, turn on Settings › System › Use graphics acceleration)" : "";
   const canShare = !isPhone();
   const st = { where: "main", url: cfg.url, token: myPass, label: "", view: "grid", blur: false, hands: new Set(), talking: new Map(), chat: [], unread: 0, panel: "", rec: false, endsAt: 0, focus: "" };
   try { st.blur = localStorage.getItem("cairnBlur") === "1"; } catch (e) {}
@@ -2169,8 +2185,8 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
   const area = h("div", { class: "cm-area" }, screenBox, grid);
   const shellEl = h("div", { class: "cm-room-in" },
     h("div", { class: "cm-room-top" }, topLeft, recDot, h("span", { class: "cm-room-views" },
-      h("button", { type: "button", class: "cm-vbtn", title: "Grid", onclick: () => { st.view = "grid"; layout(); } }, "Grid"),
-      h("button", { type: "button", class: "cm-vbtn", title: "Speaker", onclick: () => { st.view = "speaker"; layout(); } }, "Speaker"))),
+      h("button", { type: "button", class: "cm-vbtn", "data-v": "speaker", title: "Speaker view", "aria-label": "Speaker view", onclick: () => { st.view = "speaker"; layout(); } }, svgIcon('<rect x="3" y="5" width="18" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="14" y="8" width="5" height="4" fill="currentColor"/><rect x="14" y="13" width="5" height="4" fill="none" stroke="currentColor" stroke-width="1.2"/>')),
+      h("button", { type: "button", class: "cm-vbtn", "data-v": "grid", title: "Grid view", "aria-label": "Grid view", onclick: () => { st.view = "grid"; layout(); } }, svgIcon('<rect x="3" y="5" width="18" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M9 5v14M15 5v14" stroke="currentColor" stroke-width="1.4"/>')))),
     banner, h("div", { class: "cm-room-body" }, area, side), bar);
 
   // ---------- tiles
@@ -2181,7 +2197,7 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
       const audio = p.local ? null : h("audio", { autoplay: true });
       const name = h("span", { class: "cm-tname" });
       const mic = h("span", { class: "cm-tmic" });
-      const hand = h("span", { class: "cm-thand", hidden: true }, "✋");
+      const hand = h("span", { class: "cm-thand", hidden: true }, svgIcon(RI.hand));
       const host = S.admin && !p.local ? h("button", { type: "button", class: "cm-tmore", "aria-label": "Options", onclick: e => { e.stopPropagation(); tileMenu(p.session_id, t.el); } }, "•••") : null;
       const av = h("span", { class: "cm-tav" });
       const el = h("div", { class: "cm-tile" + (p.local ? " me" : ""), onclick: () => { st.focus = p.session_id; if (st.view === "speaker") layout(); } }, av, video, audio, h("div", { class: "cm-tfoot" }, mic, name), hand, host);
@@ -2203,7 +2219,7 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
     if (!vt) put(t.av, (S.profiles[uid] && S.profiles[uid].photo) ? avatar(uid, 72) : h("b", {}, (nm || "?").charAt(0).toUpperCase()));
     if (t.audio) { const at = playable(a) ? a.persistentTrack : null; if (at !== t.atrack) { t.atrack = at; t.audio.srcObject = at ? new MediaStream([at]) : null; } }
     const muted = !(a && (a.state === "playable" || a.state === "sendable")) || (p.local && !p.audio);
-    t.mic.textContent = muted ? "🔇" : ""; t.el.classList.toggle("muted", muted);
+    if (t.mic.dataset.m !== String(muted)) { t.mic.dataset.m = String(muted); put(t.mic, muted ? svgIcon(RI.micOff) : null); } t.el.classList.toggle("muted", muted);
     t.hand.hidden = !st.hands.has(p.session_id);
     t.el.classList.toggle("owner", !!p.owner);
   };
@@ -2229,7 +2245,7 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
     const n = ids.length;
     shellEl.classList.toggle("speaker", st.view === "speaker" && n > 1);
     shellEl.classList.toggle("sharing", !screenBox.hidden);
-    shellEl.querySelectorAll(".cm-vbtn").forEach(b => b.classList.toggle("on", b.textContent.toLowerCase() === st.view));
+    shellEl.querySelectorAll(".cm-vbtn").forEach(b => b.classList.toggle("on", b.dataset.v === st.view));
     const big = st.view === "speaker" ? (tiles.has(st.focus) ? st.focus : ids.find(id => st.talking.has(id)) || st.lastSpeaker || ids.find(id => !tiles.get(id).el.classList.contains("me")) || ids[0]) : null;
     ids.forEach(id => { const t = tiles.get(id); t.el.classList.toggle("big", id === big); if (t.el.parentNode !== grid) grid.append(t.el); });
     const cols = n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4;
@@ -2369,10 +2385,10 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
   async function muteAll() { try { co.updateParticipants({ "*": { setAudio: false } }); toast("Everyone's muted ✓"); } catch (x) { toast(niceError(x)); } }
 
   // ---------- the controls
-  const btn = (label, icon, on, click, extra) => h("button", { type: "button", class: "cm-cbtn" + (on ? " on" : "") + (extra || ""), onclick: click }, h("span", { class: "cm-cico" }, icon), h("span", {}, label));
+  const btn = (label, icon, on, click, extra) => h("button", { type: "button", class: "cm-cbtn" + (on ? " on" : "") + (extra || ""), onclick: click }, h("span", { class: "cm-cico" }, svgIcon(RI[icon] || "")), h("span", {}, label));
   const setBlur = async on => {
     try { await co.updateInputSettings({ video: { processor: on ? { type: "background-blur", config: { strength: 0.7 } } : { type: "none" } } }); st.blur = on; try { localStorage.setItem("cairnBlur", on ? "1" : "0"); } catch (e) {} }
-    catch (e) { st.noBlur = true; st.blur = false; try { localStorage.setItem("cairnBlur", "0"); } catch (x) {} toast("Blur background isn't available in this browser. Try Chrome."); }
+    catch (e) { console.warn("[Cairn] blur", e); st.noBlur = (e && e.message) || "unknown"; st.blur = false; try { localStorage.setItem("cairnBlur", "0"); } catch (x) {} toast("Blur background didn't start" + blurHint + "."); }
     paintBar();
   };
   let camMenu = false, reactMenu = false;
@@ -2381,33 +2397,34 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
     const micOn = !!lp.audio, camOn = !!lp.video, hand = st.hands.has(lp.session_id);
     put(bar,
       h("div", { class: "cm-cgroup" },
-        btn(micOn ? "Mute" : "Unmute", micOn ? "🎙" : "🔇", !micOn, () => co.setLocalAudio(!micOn), micOn ? "" : " off"),
+        btn(micOn ? "Mute" : "Unmute", micOn ? "mic" : "micOff", !micOn, () => co.setLocalAudio(!micOn), micOn ? "" : " off"),
         h("div", { class: "cm-cwrap" },
-          btn(camOn ? "Camera" : "Camera off", camOn ? "📷" : "🚫", !camOn, () => co.setLocalVideo(!camOn), camOn ? "" : " off"),
+          btn(camOn ? "Camera" : "Camera off", camOn ? "cam" : "camOff", !camOn, () => co.setLocalVideo(!camOn), camOn ? "" : " off"),
           h("button", { type: "button", class: "cm-cmenu-btn", "aria-label": "Camera options", onclick: () => { camMenu = !camMenu; reactMenu = false; paintBar(); } }, "▾"),
           camMenu ? h("div", { class: "cm-cmenu" },
-            canBlur && !st.noBlur ? h("button", { type: "button", onclick: () => { camMenu = false; setBlur(!st.blur); } }, st.blur ? "✓ Background blurred" : "Blur background") : h("p", {}, isPhone() ? "Blur background isn't available in phone browsers. On iPhone, use Control Center: swipe down from the top right, tap Video Effects, then Portrait." : "Blur background isn't available in this browser. Try Chrome."),
+            canBlur && !st.noBlur ? h("button", { type: "button", onclick: () => { camMenu = false; setBlur(!st.blur); } }, st.blur ? "✓ Background blurred" : "Blur background") : h("p", {}, isPhone() ? "Blur background isn't available in phone browsers. On iPhone, use Control Center: swipe down from the top right, tap Video Effects, then Portrait." : `Blur background didn't start here${blurHint}. Daily said: ${st.noBlur || "not supported"}.`),
             h("button", { type: "button", onclick: () => { camMenu = false; co.cycleCamera && co.cycleCamera(); paintBar(); } }, "Switch camera")) : null)),
       h("div", { class: "cm-cgroup" },
-        canShare ? btn(lp.screen ? "Stop sharing" : "Share", "🖥", !!lp.screen, () => lp.screen ? co.stopScreenShare() : co.startScreenShare()) : null,
-        btn(hand ? "Lower hand" : "Raise hand", "✋", hand, () => { const on = !hand; on ? st.hands.add(lp.session_id) : st.hands.delete(lp.session_id); send({ t: "hand", on, name: me }); paintAll(); }),
-        h("div", { class: "cm-cwrap" }, btn("React", "😊", reactMenu, () => { reactMenu = !reactMenu; camMenu = false; paintBar(); }),
+        canShare ? btn(lp.screen ? "Stop sharing" : "Share", "share", !!lp.screen, () => lp.screen ? co.stopScreenShare() : co.startScreenShare()) : null,
+        btn(hand ? "Lower hand" : "Raise hand", "hand", hand, () => { const on = !hand; on ? st.hands.add(lp.session_id) : st.hands.delete(lp.session_id); send({ t: "hand", on, name: me }); paintAll(); }),
+        h("div", { class: "cm-cwrap" }, btn("React", "smile", reactMenu, () => { reactMenu = !reactMenu; camMenu = false; paintBar(); }),
           reactMenu ? h("div", { class: "cm-cmenu cm-emojis" }, ROOM_EMOJI.map(e => h("button", { type: "button", onclick: () => { reactMenu = false; send({ t: "react", e }); floatEmoji(lp.session_id, e); paintBar(); } }, e))) : null),
-        btn("Chat", "💬", st.panel === "chat", () => { st.panel = st.panel === "chat" ? "" : "chat"; paintSide(); paintBar(); }, st.unread ? " dot" : ""),
-        btn("People", "👥", st.panel === "people", () => { st.panel = st.panel === "people" ? "" : "people"; paintSide(); paintBar(); }),
-        S.admin && st.where === "main" ? btn("Mute all", "🔕", false, muteAll) : null,
-        S.admin && st.where === "main" ? btn("Breakouts", "▦", st.panel === "breakout", () => { st.panel = st.panel === "breakout" ? "" : "breakout"; paintSide(); paintBar(); }) : null,
-        S.admin && st.where === "main" ? btn(st.rec ? "Stop rec" : "Record", "⏺", st.rec, () => { try { st.rec ? co.stopRecording() : co.startRecording(); } catch (x) { toast(niceError(x)); } }) : null),
-      h("div", { class: "cm-cgroup" }, btn("Leave", "⎋", false, () => { co.leave(); go("#s=gathering"); }, " leave")));
+        btn("Chat", "chat", st.panel === "chat", () => { st.panel = st.panel === "chat" ? "" : "chat"; paintSide(); paintBar(); }, st.unread ? " dot" : ""),
+        btn("People", "people", st.panel === "people", () => { st.panel = st.panel === "people" ? "" : "people"; paintSide(); paintBar(); }),
+        S.admin && st.where === "main" ? btn("Mute all", "muteAll", false, muteAll) : null,
+        S.admin && st.where === "main" ? btn("Breakouts", "rooms", st.panel === "breakout", () => { st.panel = st.panel === "breakout" ? "" : "breakout"; paintSide(); paintBar(); }) : null,
+        S.admin && st.where === "main" ? btn(st.rec ? "Stop rec" : "Record", "rec", st.rec, () => { try { st.rec ? co.stopRecording() : co.startRecording(); } catch (x) { toast(niceError(x)); } }) : null),
+      h("div", { class: "cm-cgroup" }, h("button", { type: "button", class: "cm-leave", onclick: () => { co.leave(); go("#s=gathering"); } }, "Leave")));
   }
 
   co.on("participant-joined", paintAll); co.on("participant-updated", paintAll); co.on("participant-left", paintAll);
   co.on("track-started", paintAll); co.on("track-stopped", paintAll);
   co.on("recording-started", () => { st.rec = true; recDot.hidden = false; paintBar(); });
   co.on("recording-stopped", () => { st.rec = false; recDot.hidden = true; paintBar(); });
+  co.on("input-settings-error", e => { console.warn("[Cairn] input", e); st.blur = false; st.noBlur = (e && e.errorMsg) || "input settings error"; paintBar(); });
   co.on("error", e => toast((e && e.errorMsg) || "The room hit a snag. Try leaving and joining again."));
   // If this computer can't run the blur, say so plainly instead of pretending it worked
-  co.on("nonfatal-error", e => { if (e && /video-processor/.test(e.type || "")) { st.blur = false; st.noBlur = true; try { localStorage.setItem("cairnBlur", "0"); } catch (x) {} paintBar(); toast("Blur background isn't available in this browser. Try Chrome."); } });
+  co.on("nonfatal-error", e => { if (e && /video-processor|input-settings/.test(e.type || "")) { console.warn("[Cairn] blur", e); st.blur = false; st.noBlur = e.errorMsg || e.type; try { localStorage.setItem("cairnBlur", "0"); } catch (x) {} paintBar(); toast("Blur background didn't start" + blurHint + "."); } });
   co.on("left-meeting", () => { if (!moving) go("#s=gathering"); });
 
   async function joinNow() {
