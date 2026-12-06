@@ -1302,15 +1302,15 @@ function tbCard(it, opts = {}) {
     const libId = opts.library ? it.id : `${S.gid}_${it.id}`;
     const inLib = opts.library || (opts.libIds && opts.libIds.has(libId));
     tools.append(inLib
-      ? h("button", { class: "cm-link", onclick: async () => { if (!confirm("Take this out of the Cairn library? It stays in the group's toolbox.")) return; try { await deleteDoc(doc(db, "library", libId)); } catch (x) { toast(niceError(x)); } } }, opts.library ? "Take out of the library" : "In the library ✓ · Undo")
+      ? h("button", { class: "cm-link", onclick: async () => { if (!confirm("Take this out of Cairn picks? It stays in this group's toolbox.")) return; try { await deleteDoc(doc(db, "library", libId)); } catch (x) { toast(niceError(x)); } } }, opts.library ? "Remove from Cairn picks" : "Cairn pick ✓ · Undo")
       : h("button", { class: "cm-link", onclick: async () => {
           const { id, ...rest } = it;
-          try { await setDoc(doc(db, "library", libId), { ...rest, sharer: nameOf(it.uid), addedAt: serverTimestamp() }); toast("Added to the Cairn library ✓"); } catch (x) { toast(niceError(x)); }
-        } }, "Add to the Cairn library"));
+          try { await setDoc(doc(db, "library", libId), { ...rest, sharer: nameOf(it.uid), addedAt: serverTimestamp() }); toast("Now a Cairn pick. Every group will see it ✓"); } catch (x) { toast(niceError(x)); }
+        }, title: "Share this with every Cairn group" }, "Make it a Cairn pick"));
   }
   const foot = h("p", { class: "cm-tb-by" }, it.kind === "wisdom" ? (it.from ? `From ${it.from} · shared by ${who}` : `From ${who}`) : `Shared by ${who}`,
     Number.isInteger(it.week) && it.week > 0 ? h("span", { class: "cm-tb-week" }, `Week ${String(it.week).padStart(2, "0")}`) : null,
-    opts.library ? h("span", { class: "cm-tb-week lib" }, "Cairn library") : null);
+    (opts.library || (opts.libIds && opts.libIds.has(`${S.gid}_${it.id}`))) ? h("span", { class: "cm-tb-week lib" }, "Cairn pick") : null);
   if (it.kind === "book") return card = h("article", { class: "cm-tb-card k-book" },
     opts.noCover ? null : bookCover(it),
     h("div", { class: "cm-tb-body" },
@@ -1493,11 +1493,12 @@ function renderToolbox() {
     for (const [id, n] of socials) if (!live.has(id)) { n.stop(); socials.delete(id); }
     items.forEach(it => { const n = socials.get(it.id); if (n) n.update(it); else socials.set(it.id, tbSocial(it)); });
     const libIds = new Set(libItems.map(x => x.id));
-    const by = k => items.filter(i => i.kind === k), libBy = k => libItems.filter(i => i.kind === k);
+    const by = k => items.filter(i => i.kind === k), libBy = k => libItems.filter(i => i.kind === k && !i.id.startsWith(S.gid + "_"));
     const card = it => tbCard(it, { libIds, social: socials.get(it.id) });
     const libCard = it => tbCard(it, { library: true, sharer: it.sharer || "a Cairn man" });
 
     // The library: Cairn's picks on the top shelf, the group's own below. Tap a book to open it.
+    // This group's own picks stay on its own shelf (with their comments), tagged; other groups' picks go on the picks shelf
     const books = by("book"), libBooks = libBy("book");
     if (!books.find(x => x.id === picked) && !libBooks.find(x => "lib:" + x.id === picked)) picked = books[0] ? books[0].id : null;
     const pickedItem = books.find(x => x.id === picked) || (libBooks.find(x => "lib:" + x.id === picked));
@@ -1508,7 +1509,7 @@ function renderToolbox() {
     if (detail) detail.classList.add("cm-shelf-detail");
     const library = h("section", { class: "cm-tb-sec k-book" }, head("Books passed along", ["The ", h("em", {}, "library")], books.length, "book", "books"),
       (books.length || libBooks.length) ? h("p", { class: "cm-tb-secnote cm-shelf-hint" }, "Tap a book to open it.") : null,
-      libBooks.length ? [h("p", { class: "cm-shelf-label" }, "From the Cairn library"), row(libBooks, true)] : null,
+      libBooks.length ? [h("p", { class: "cm-shelf-label" }, "Cairn picks · shared with every group"), row(libBooks, true)] : null,
       libBooks.length ? h("p", { class: "cm-shelf-label" }, "Shared by this group") : null,
       books.length ? row(books, false) : h("div", { class: "cm-shelf" }, h("div", { class: "cm-shelf-row" }, ghost("book", "First book goes here")), h("div", { class: "cm-shelf-plank", "aria-hidden": "true" })),
       detail);
