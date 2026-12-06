@@ -414,13 +414,13 @@ PAGES["join/index.html"] = ("join/", "Join | Cairn",
   <div class="wrap split">
     <div class="side"><div class="stick"><p class="eyebrow">The first group</p><h2>The founding <em>group</em></h2></div></div>
     <div class="main reveal c-price">
-      <p>The first Cairn group is small on purpose, and the men in it help shape what Cairn becomes. It's priced that way.</p>
+      <p>The men in the first Cairn group are its founding members. What they bring to the room helps shape what Cairn becomes.</p>
       <ul class="fit-list one">
         <li>12 weekly gatherings, about 90 minutes each, with an aid station at the halfway point to refuel and look back</li>
-        <li>6 to 8 men</li>
+        <li>Up to 20 men</li>
         <li>The Cairn workbook and weekly pages included</li>
       </ul>
-      <p class="c-price-num"><b>$175</b> <span>for all 12 weeks</span></p>
+      <p class="c-price-num"><b>$395</b> <span>for all 12 weeks</span></p>
       <p class="c-price-note">{COMMIT}</p>
       <p class="c-price-note">A couple of seats are pay what you can. If money's the only thing in the way, just tell me.</p>
     </div>
