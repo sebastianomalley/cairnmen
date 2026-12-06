@@ -33,7 +33,7 @@ if (box && member) {
     if (!pile) return;
     const first = shown < 0;
     if (!first && n === shown) return;
-    if (!first && !calm && n < shown && pile.lastElementChild && !pile.lastElementChild.classList.contains("c-cempty")) {
+    if (!first && !calm && n < shown && pile.lastElementChild) {
       const top = pile.lastElementChild;
       top.classList.add("lift");
       shown = n;
@@ -45,7 +45,6 @@ if (box && member) {
   }
   function paint2(n, drop) {
     pile.textContent = "";
-    if (!n) pile.append(Object.assign(document.createElement("span"), { className: "c-cstone c-cempty" }));
     for (let k = 0; k < n; k++) pile.append(stone(k));
     if (drop && !calm && pile.lastElementChild) {
       pile.lastElementChild.classList.add("drop");
