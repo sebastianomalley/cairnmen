@@ -169,6 +169,23 @@ service cloud.firestore {
       }
 
       // ---------- Trail. The weeks he's marked walked, and when he was last here. Only he and Jason can see it.
+      // ---------- Notifications: a man can leave one in another man's bell (mention, new post, new share, comment).
+      // Only the man it's for can read it, mark it read, or clear it. Nobody can pretend to be someone else.
+      match /notes/{uid}/items/{id} {
+        allow read, delete: if inGroup(gid) && request.auth.uid == uid;
+        allow create: if inGroup(gid) && request.auth.uid != uid
+          && request.resource.data.keys().hasOnly(['kind', 'from', 'at', 'text', 'href', 'where', 'read'])
+          && request.resource.data.kind in ['mention', 'post', 'toolbox', 'comment']
+          && request.resource.data.from == request.auth.uid
+          && request.resource.data.at == request.time
+          && request.resource.data.read == false
+          && textOk(request.resource.data.text, 200)
+          && textOk(request.resource.data.where, 80)
+          && textOk(request.resource.data.href, 240) && request.resource.data.href.matches('^#s=[^ ]*$');
+        allow update: if inGroup(gid) && request.auth.uid == uid
+          && changed().hasOnly(['read']) && request.resource.data.read is bool;
+      }
+
       match /trail/{uid} {
         function trailOk() {
           return request.resource.data.keys().hasOnly(['walked', 'seenAt'])

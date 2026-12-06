@@ -531,14 +531,87 @@ function startApp() {
     paintHostBadge();
     document.querySelectorAll("[data-needs-reports]").forEach(el => el.dispatchEvent(new Event("reports")));
   }, () => {}));
+  // His bell: mentions, new posts, new shares, comments. Only he can read these.
+  S.notes = []; let firstNotes = true;
+  S.unsubs.push(onSnapshot(query(gcol("notes", S.user.uid, "items"), orderBy("at", "desc"), limit(80)), snap => {
+    const fresh = firstNotes ? [] : snap.docChanges().filter(ch => ch.type === "added" && !ch.doc.data().read && !(ch.doc.metadata && ch.doc.metadata.hasPendingWrites)).map(ch => ({ id: ch.doc.id, ...ch.doc.data() }));
+    firstNotes = false;
+    S.notes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    paintBell();
+    if (fresh.length === 1) toast(noteLine(fresh[0]));
+    else if (fresh.length > 1) toast(`${fresh.length} new in the group`);
+  }, () => {}));
   S.unsubs.push(onSnapshot(query(gcol("chats"), where("members", "array-contains", S.user.uid)), snap => {
     S.chats = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.lastAt) - tsMs(a.lastAt));
-    paintBadge();
+    paintBadge(); paintBell();
     document.querySelectorAll("[data-needs-chats]").forEach(el => el.dispatchEvent(new Event("chats")));
   }));
 }
 
 const unread = c => c.lastAt && c.lastUid && c.lastUid !== S.user.uid && tsMs(c.lastAt) > tsMs((c.seen || {})[S.user.uid] || { toMillis: () => 0 });
+const noteLine = n => {
+  const who = nameOf(n.from);
+  if (n.kind === "mention") return `${who} mentioned you in ${n.where || "the group"}`;
+  if (n.kind === "post") return `${who} posted in ${n.where || "the group"}`;
+  if (n.kind === "toolbox") return `${who} added to the toolbox`;
+  return `${who} commented in ${n.where || "the group"}`;
+};
+const unreadNotes = () => (S.notes || []).filter(n => !n.read);
+function paintBell() {
+  const n = unreadNotes().length + S.chats.filter(unread).length;
+  const b = document.getElementById("cm-bell-n");
+  if (b) { b.textContent = n > 99 ? "99+" : n; b.hidden = !n; }
+  const bell = document.getElementById("cm-bell"); if (bell) bell.classList.toggle("has", !!n);
+  try { if (navigator.setAppBadge) n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) {}
+  document.title = (n ? `(${n}) ` : "") + document.title.replace(/^\(\d+\+?\) /, "");
+  // A quiet copper dot on any space with something new in it
+  document.querySelectorAll(".cm-space[data-sid]").forEach(a => a.classList.toggle("new", unreadNotes().some(x => (x.href || "").split("&")[0] === "#s=" + a.dataset.sid)));
+  if (document.getElementById("cm-bellpanel")) paintBellPanel();
+}
+function openBell() {
+  if (document.getElementById("cm-bellpanel")) return closeBell();
+  const panel = h("div", { id: "cm-bellpanel", class: "cm-bellpanel", role: "dialog", "aria-label": "What's new" });
+  const shade = h("div", { class: "cm-bellshade", onclick: closeBell });
+  document.body.append(shade, panel);
+  paintBellPanel();
+  requestAnimationFrame(() => { panel.classList.add("on"); shade.classList.add("on"); });
+  document.addEventListener("keydown", bellKey);
+}
+function bellKey(e) { if (e.key === "Escape") closeBell(); }
+function closeBell() {
+  document.removeEventListener("keydown", bellKey);
+  document.querySelectorAll("#cm-bellpanel, .cm-bellshade").forEach(x => x.remove());
+}
+function paintBellPanel() {
+  const panel = document.getElementById("cm-bellpanel"); if (!panel) return;
+  const chats = S.chats.filter(unread).map(c => {
+    const others = (c.members || []).filter(u => u !== S.user.uid);
+    const group = others.length > 1;
+    return { chat: true, id: c.id, from: c.lastUid, at: c.lastAt, href: "#c=" + encodeURIComponent(c.id),
+      line: group ? `${nameOf(c.lastUid)} in ${c.name || others.map(nameOf).join(", ")}` : `${nameOf(c.lastUid)} sent you a message`, text: c.lastText || "", read: false };
+  });
+  const notes = (S.notes || []).map(n => ({ ...n, line: noteLine(n) }));
+  const all = [...chats, ...notes].sort((a, b) => (a.read - b.read) || (tsMs(b.at) - tsMs(a.at))).slice(0, 60);
+  const go = async it => {
+    closeBell();
+    if (!it.chat && !it.read) updateDoc(gdoc("notes", S.user.uid, "items", it.id), { read: true }).catch(() => {});
+    if (location.hash === it.href) render(); else location.hash = it.href;
+  };
+  const markAll = async () => {
+    const un = unreadNotes(); if (!un.length) return;
+    const b = writeBatch(db); un.forEach(n => b.update(gdoc("notes", S.user.uid, "items", n.id), { read: true }));
+    try { await b.commit(); } catch (x) { toast(niceError(x)); }
+  };
+  const kindIcon = it => it.chat ? "✉" : it.kind === "mention" ? "@" : it.kind === "toolbox" ? "+" : it.kind === "post" ? "◆" : "❝";
+  put(panel,
+    h("div", { class: "cm-bellhead" }, h("div", {}, h("p", { class: "eyebrow" }, "In the group"), h("h2", {}, "What's ", h("em", {}, "new"))),
+      unreadNotes().length ? h("button", { type: "button", class: "cm-link", onclick: markAll }, "Mark all read") : null,
+      h("button", { type: "button", class: "cm-x cm-bellx", "aria-label": "Close", onclick: closeBell }, "×")),
+    all.length ? h("div", { class: "cm-belllist" }, all.map(it => h("button", { type: "button", class: "cm-note-row" + (it.read ? "" : " unread") + " k-" + (it.chat ? "chat" : it.kind), onclick: () => go(it) },
+      h("span", { class: "cm-note-av" }, avatar(it.from, 36), h("i", { "aria-hidden": "true" }, kindIcon(it))),
+      h("span", { class: "cm-note-txt" }, h("b", {}, it.line), it.text ? h("span", { class: "cm-note-snip" }, it.text) : null, h("small", {}, when(it.at))))))
+      : h("p", { class: "cm-empty" }, "All quiet. When someone posts, shares, comments or mentions you, it shows up here."));
+}
 function paintBadge() {
   const n = S.chats.filter(unread).length;
   const b = document.getElementById("cm-badge");
@@ -624,7 +697,7 @@ window.addEventListener("hashchange", () => { if (S.profile) render(); });
 
 function parseHash() {
   const raw = location.hash.slice(1);
-  if (raw.startsWith("s=")) return { tab: "spaces", id: decodeURIComponent(raw.slice(2)) };
+  if (raw.startsWith("s=")) { const [id, ...rest] = raw.slice(2).split("&"); const kv = Object.fromEntries(rest.map(x => x.split("="))); return { tab: "spaces", id: decodeURIComponent(id), p: kv.p || "", c: kv.c || "" }; }
   if (raw.startsWith("c=")) return { tab: "messages", chat: decodeURIComponent(raw.slice(2)) };
   if (["messages", "members", "you", "host", "new"].includes(raw)) return { tab: raw };
   return { tab: "spaces", id: "general" };
@@ -640,13 +713,17 @@ function shell(active, body) {
       tab("messages", "Messages", "#messages", badge),
       tab("members", "Members", "#members"),
       tab("you", "You", "#you"),
-      S.admin ? tab("host", "Host", "#host", h("span", { id: "cm-hbadge", class: "cm-badge", hidden: true })) : null),
+      S.admin ? tab("host", "Host", "#host", h("span", { id: "cm-hbadge", class: "cm-badge", hidden: true })) : null,
+      h("button", { type: "button", id: "cm-bell", class: "cm-bell", "aria-label": "What's new", onclick: openBell },
+        svgIcon('<path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>'),
+        h("span", { id: "cm-bell-n", class: "cm-badge", hidden: true }))),
     groupBar(),
     h("div", { id: "cm-svbanner" }),
     body);
   paintBadge();
   paintHostBadge();
   paintSurveyBanner();
+  paintBell();
 }
 function paintHostBadge() {
   const b = document.getElementById("cm-hbadge"); if (!b) return;
@@ -671,13 +748,36 @@ function groupBar() {
   return bar;
 }
 
+// Straight to the post or comment a note is about: open its comments, scroll to it, light it up
+function jumpTo(f) {
+  const t0 = Date.now();
+  const tick = () => {
+    if (S.focus !== f) return;
+    const post = document.querySelector(`[data-pid="${CSS.escape(f.p)}"]`);
+    if (!post) { if (Date.now() - t0 < 6000) return setTimeout(tick, 150); return; }
+    let target = post;
+    if (f.c) {
+      const tg = post.querySelector(".cm-ctoggle");
+      const wrap = post.querySelector(".cm-comments");
+      if (wrap && wrap.hidden && tg) tg.click();
+      const c = post.querySelector(`[data-cid="${CSS.escape(f.c)}"]`);
+      if (!c) { if (Date.now() - t0 < 6000) return setTimeout(tick, 150); }
+      else target = c;
+    }
+    target.scrollIntoView({ block: "center", behavior: "smooth" });
+    target.classList.remove("cm-flash"); void target.offsetWidth; target.classList.add("cm-flash");
+    S.focus = null;
+    history.replaceState(null, "", location.pathname + location.search + location.hash.split("&")[0]);
+  };
+  setTimeout(tick, 60);
+}
 function render() {
   if (!S.user || !S.profile) return;
   stopView();
   const v = parseHash();
   window.scrollTo(0, 0);
   document.body.classList.toggle("cm-in-chat", v.tab === "messages" && !!v.chat);
-  if (v.tab === "spaces") return renderSpaces(v.id);
+  if (v.tab === "spaces") { S.focus = v.p ? { p: v.p, c: v.c } : null; renderSpaces(v.id); if (S.focus) jumpTo(S.focus); return; }
   if (v.tab === "messages") return v.chat ? renderChat(v.chat) : renderInbox();
   if (v.tab === "new") return renderNewChat();
   if (v.tab === "members") return renderMembers();
@@ -902,10 +1002,10 @@ function emojiBtn(ta) {
 function spaceChips(activeId) {
   const chips = h("div", { class: "cm-spaces", role: "list" },
     SPACES.map(s => [h("a", {
-      role: "listitem", href: "#s=" + encodeURIComponent(s.id),
+      role: "listitem", href: "#s=" + encodeURIComponent(s.id), "data-sid": s.id,
       class: "cm-space" + (s.id === activeId ? " on" : "") + (s.week && s.week > weekNow() ? " locked" : "")
     }, s.week ? h("small", {}, `Week ${String(s.week).padStart(2, "0")}`) : h("small", { "aria-hidden": "true", style: "visibility:hidden" }, "Week 00"), s.short || s.name),
-      s.id === "general" ? h("a", { role: "listitem", href: "#s=toolbox", class: "cm-space cm-space-tb" + (activeId === "toolbox" ? " on" : "") }, h("small", {}, "Shared"), "Toolbox") : null]).flat(),
+      s.id === "general" ? h("a", { role: "listitem", href: "#s=toolbox", "data-sid": "toolbox", class: "cm-space cm-space-tb" + (activeId === "toolbox" ? " on" : "") }, h("small", {}, "Shared"), "Toolbox") : null]).flat(),
     (S.surveyOpen || S.admin) ? h("a", { role: "listitem", href: "#s=survey", class: "cm-space cm-space-sv" + (activeId === "survey" ? " on" : "") + (S.surveyOpen ? "" : " locked") },
       h("small", {}, "The finish"), "Add your stone") : null);
   return chips;
@@ -1002,6 +1102,7 @@ function richRuns(t) {
   while (i < t.length) {
     const c = t[i];
     if (c === "\\" && "*_\\[]".includes(t[i + 1] || "")) { buf += t[i + 1]; i += 2; continue; }
+    if (c === "[") { const mn = /^\[@((?:\\.|[^\]\\\n]){1,60})\]\(@([A-Za-z0-9_-]{1,128})\)/.exec(t.slice(i)); if (mn) { flush(); toks.push({ s: "@" + mn[1].replace(/\\(.)/g, "$1"), mention: mn[2] }); i += mn[0].length; continue; } }
     if (c === "[") { const lk = /^\[((?:\\.|[^\]\\\n]){1,300})\]\((https:\/\/[^\s)]{1,600})\)/.exec(t.slice(i)); if (lk) { flush(); toks.push({ s: lk[1].replace(/\\(.)/g, "$1"), href: lk[2] }); i += lk[0].length; continue; } }
     const m = t.startsWith("**", i) ? "**" : t.startsWith("__", i) ? "__" : c === "*" ? "*" : "";
     if (m) { flush(); toks.push({ m }); i += m.length; continue; }
@@ -1011,11 +1112,17 @@ function richRuns(t) {
   // A mark only counts if it has a partner; a lone one stays as typed
   for (const m of ["**", "__", "*"]) { const at = toks.filter(x => x.m === m); if (at.length % 2) { const last = at[at.length - 1]; delete last.m; last.s = m; } }
   const runs = [], on = { "**": false, "__": false, "*": false };
-  toks.forEach(x => { if (x.m) on[x.m] = !on[x.m]; else runs.push({ s: x.s, href: x.href, b: on["**"], u: on["__"], i: on["*"] }); });
+  toks.forEach(x => { if (x.m) on[x.m] = !on[x.m]; else runs.push({ s: x.s, href: x.href, mention: x.mention, b: on["**"], u: on["__"], i: on["*"] }); });
   return runs;
 }
 function runNodes(runs, links) {
   return runs.map(r => {
+    if (r.mention) {
+      let m = links ? h("a", { class: "cm-mention", href: "#members", title: nameOf(r.mention) }, r.s)
+        : h("span", { class: "cm-mention", contenteditable: "false", "data-uid": r.mention }, r.s);
+      if (r.b) m = h("b", {}, m);
+      return m;
+    }
     const site = r.href ? siteOf(r.href) : "";
     const honest = !r.href || !links || r.s.toLowerCase().includes(site.toLowerCase());
     let n = r.href ? h("a", links ? { href: r.href, target: "_blank", rel: "noopener noreferrer nofollow" } : { href: r.href }, honest ? r.s : `${r.s} (${site})`) : links ? linkify(r.s) : document.createTextNode(r.s);
@@ -1029,7 +1136,7 @@ function richText(t) { return runNodes(richRuns(t || ""), true); }
 // What's typed in a formatting box, back to marked-up text
 function richSerialize(root) {
   const runs = [];
-  const push = (s, f) => { if (!s) return; const last = runs[runs.length - 1]; if (last && !last.href && !f.href && last.b === f.b && last.i === f.i && last.u === f.u) last.s += s; else runs.push({ s, ...f }); };
+  const push = (s, f) => { if (!s) return; const last = runs[runs.length - 1]; if (last && !last.href && !f.href && !last.mention && !f.mention && last.b === f.b && last.i === f.i && last.u === f.u) last.s += s; else runs.push({ s, ...f }); };
   const ends = () => { const last = runs[runs.length - 1]; return !last || last.s.endsWith("\n"); };
   const walk = (n, f) => {
     if (n.nodeType === 3) return push(n.nodeValue.replace(/ /g, " "), f);
@@ -1037,6 +1144,7 @@ function richSerialize(root) {
     const tag = n.tagName, st = n.style || {};
     if (tag === "BR") { if (!(n.parentNode !== root && n === n.parentNode.lastChild && n.parentNode.childNodes.length === 1)) push("\n", { b: false, i: false, u: false }); return; }
     const g = { b: f.b || tag === "B" || tag === "STRONG" || /^(bold|[6-9]00)$/.test(st.fontWeight || ""), i: f.i || tag === "I" || tag === "EM" || st.fontStyle === "italic", u: f.u || tag === "U" || /underline/.test(st.textDecoration || st.textDecorationLine || "") };
+    if (n.dataset && n.dataset.uid) { const nm = n.textContent.replace(/^@/, "").trim(); if (nm) return push("@" + nm, { b: g.b, i: false, u: false, mention: n.dataset.uid }); return; }
     if (tag === "A") { const href = cleanUrl(n.getAttribute("href") || ""); const txt = n.textContent.replace(/\u00a0/g, " "); if (href && txt.trim()) return push(txt, { b: g.b, i: g.i, u: g.u, href }); }
     const block = tag === "DIV" || tag === "P";
     if (block && !ends()) push("\n", { b: false, i: false, u: false });
@@ -1046,6 +1154,7 @@ function richSerialize(root) {
   root.childNodes.forEach(c => walk(c, { b: false, i: false, u: false }));
   const esc = s => s.replace(/[\\*_\[\]]/g, "\\$&");
   return runs.map(r => {
+    if (r.mention) return (r.b ? "**" : "") + "[@" + esc(r.s.replace(/^@/, "")) + "](@" + r.mention + ")" + (r.b ? "**" : "");
     if (r.href) { const o = (r.b ? "**" : "") + (r.u ? "__" : "") + (r.i ? "*" : ""), c = (r.i ? "*" : "") + (r.u ? "__" : "") + (r.b ? "**" : ""); return o + "[" + esc(r.s.trim()) + "](" + r.href + ")" + c; }
     if (!(r.b || r.i || r.u) || !r.s.trim()) return esc(r.s);
     const lead = r.s.match(/^\s*/)[0], trail = r.s.match(/\s*$/)[0], core = esc(r.s.trim());
@@ -1073,9 +1182,87 @@ function richEditor({ placeholder = "", minRows = 3, max = 1500 } = {}) {
     if (e.key === "Enter") { e.preventDefault(); document.execCommand("insertLineBreak") || document.execCommand("insertHTML", false, "<br><br>"); }
     if ((e.metaKey || e.ctrlKey) && /^[biu]$/i.test(e.key)) { e.preventDefault(); document.execCommand({ b: "bold", i: "italic", u: "underline" }[e.key.toLowerCase()]); el.dispatchEvent(new Event("input")); }
   });
+  mentionAssist(el, keep, empty);
   empty();
   return el;
 }
+// Type @ and the men in the group come up: small photo and name. Keep typing to narrow it. Tap one and it becomes @Name.
+const mentionsIn = t => [...new Set([...(t || "").matchAll(/\[@(?:\\.|[^\]\\\n]){1,60}\]\(@([A-Za-z0-9_-]{1,128})\)/g)].map(m => m[1]))];
+function mentionAssist(el, keep, empty) {
+  let pop = null, list = [], idx = 0, at = null;
+  const close = () => { if (pop) pop.remove(); pop = null; at = null; };
+  const query = () => {
+    const sel = getSelection(); if (!sel.rangeCount || !sel.isCollapsed) return null;
+    const n = sel.anchorNode; if (!n || n.nodeType !== 3 || !el.contains(n)) return null;
+    const before = n.nodeValue.slice(0, sel.anchorOffset);
+    const m = /(?:^|[\s(])@([\p{L}'\-]{0,24}(?: [\p{L}'\-]{0,24})?)$/u.exec(before);
+    return m ? { node: n, end: sel.anchorOffset, start: sel.anchorOffset - m[1].length - 1, q: m[1].toLowerCase() } : null;
+  };
+  const choose = uid => {
+    if (!at) return;
+    const r = document.createRange(); r.setStart(at.node, at.start); r.setEnd(at.node, at.end);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    const tag = h("span", { class: "cm-mention", contenteditable: "false", "data-uid": uid }, "@" + nameOf(uid));
+    r.deleteContents(); r.insertNode(tag);
+    const sp = document.createTextNode("\u00a0"); tag.after(sp);
+    const r2 = document.createRange(); r2.setStart(sp, 1); r2.collapse(true); sel.removeAllRanges(); sel.addRange(r2);
+    close(); keep(); empty(); el.focus();
+  };
+  const paint = () => {
+    if (!pop) { pop = h("div", { class: "cm-mpop", role: "listbox" }); document.body.append(pop); }
+    put(pop, list.map((uid, k) => h("button", { type: "button", role: "option", class: "cm-mopt" + (k === idx ? " on" : ""), "aria-selected": k === idx ? "true" : "false",
+      onmousedown: e => { e.preventDefault(); choose(uid); } }, avatar(uid, 22), h("span", {}, nameOf(uid)))));
+    const sel = getSelection(); const rr = sel.rangeCount ? sel.getRangeAt(0).getBoundingClientRect() : el.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    const left = Math.min(Math.max(8, (rr.left || box.left) - 10), innerWidth - 248);
+    const below = (rr.bottom || box.top + 24) + 6;
+    pop.style.left = left + "px";
+    pop.style.top = (below + pop.offsetHeight > innerHeight - 8 ? Math.max(8, (rr.top || box.top) - pop.offsetHeight - 6) : below) + "px";
+  };
+  const update = () => {
+    const q = query();
+    if (!q) return close();
+    at = q;
+    const words = n => (n || "").toLowerCase().split(/\s+/);
+    list = Object.keys(S.profiles).filter(uid => uid !== S.user.uid && S.profiles[uid] && S.profiles[uid].name)
+      .filter(uid => { const nm = S.profiles[uid].name.toLowerCase(); return !q.q || nm.startsWith(q.q) || words(nm).some(w => w.startsWith(q.q)); })
+      .sort((a, b) => nameOf(a).localeCompare(nameOf(b))).slice(0, 8);
+    if (!list.length) return close();
+    idx = Math.min(idx, list.length - 1);
+    paint();
+  };
+  el.addEventListener("input", () => { idx = 0; update(); });
+  el.addEventListener("keyup", e => { if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) update(); });
+  el.addEventListener("blur", () => setTimeout(close, 120));
+  el.addEventListener("keydown", e => {
+    if (!pop) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); e.stopImmediatePropagation(); idx = (idx + 1) % list.length; paint(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); e.stopImmediatePropagation(); idx = (idx - 1 + list.length) % list.length; paint(); }
+    else if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); e.stopImmediatePropagation(); choose(list[idx]); }
+    else if (e.key === "Escape") { e.preventDefault(); close(); }
+  }, true);
+}
+// ---------------------------------------------------------------- NOTIFICATIONS
+// When he posts, shares or comments, every other man in the group gets a note in his bell.
+// A man he @mentions gets "mentioned you" instead. Messages show up in the bell on their own.
+const plain = t => (t || "").replace(/\[@((?:\\.|[^\]\\\n]){1,60})\]\(@[A-Za-z0-9_-]+\)/g, "@$1").replace(/\[((?:\\.|[^\]\\\n])+)\]\((https:[^)]+)\)/g, "$1").replace(/\\(.)/g, "$1").replace(/\*\*|__|\*/g, "").replace(/\s+/g, " ").trim();
+async function notify(kind, { text, href, where }) {
+  try {
+    const tagged = new Set(mentionsIn(text));
+    const to = Object.keys(S.profiles).filter(uid => uid !== S.user.uid);
+    tagged.forEach(uid => { if (!to.includes(uid) && uid !== S.user.uid) to.push(uid); });
+    if (!to.length) return;
+    const snip = plain(text).slice(0, 180);
+    for (let i = 0; i < to.length; i += 400) {
+      const b = writeBatch(db);
+      to.slice(i, i + 400).forEach(uid => b.set(doc(gcol("notes", uid, "items")), {
+        kind: tagged.has(uid) ? "mention" : kind, from: S.user.uid, at: serverTimestamp(), text: snip, href: href.slice(0, 240), where: (where || "").slice(0, 80), read: false
+      }));
+      await b.commit();
+    }
+  } catch (e) { /* a note that doesn't go out never blocks the post itself */ }
+}
+const spaceLabel = id => id === "toolbox" ? "the toolbox" : id === "general" ? "Base Camp" : ((SPACES.find(x => x.id === id) || {}).short || "a week's space");
 // A book cover that doesn't give up: the cover found when it was shared, then Open Library by ISBN. If none load, a plain cover with the title on it.
 function bookCover(it, small) {
   // Bookshop shows a purple placeholder for editions it has no picture of, so it isn't used here
@@ -1239,7 +1426,10 @@ function tbSocial(it) {
   const csend = h("button", { class: "cm-btn sm", type: "button", onclick: async () => {
     const t = cinput.value.trim(); if (!t) return;
     csend.disabled = true;
-    try { await addDoc(gcol("toolbox", cur.id, "comments"), { uid: S.user.uid, text: t, createdAt: serverTimestamp(), reactions: {} }); cinput.value = ""; cinput.blur(); }
+    try {
+      const cref = await addDoc(gcol("toolbox", cur.id, "comments"), { uid: S.user.uid, text: t, createdAt: serverTimestamp(), reactions: {} }); cinput.value = ""; cinput.blur();
+      notify("comment", { text: t, href: `#s=toolbox&p=${cur.id}&c=${cref.id}`, where: "the toolbox" });
+    }
     catch (x) { toast(niceError(x)); }
     csend.disabled = false;
   } }, "Send");
@@ -1301,18 +1491,18 @@ function tbCard(it, opts = {}) {
   const foot = h("p", { class: "cm-tb-by" }, it.kind === "wisdom" ? (it.from ? `From ${it.from} · shared by ${who}` : `From ${who}`) : `Shared by ${who}`,
     Number.isInteger(it.week) && it.week > 0 ? h("span", { class: "cm-tb-week" }, `Week ${String(it.week).padStart(2, "0")}`) : null,
     null);
-  if (it.kind === "book") return card = h("article", { class: "cm-tb-card k-book" },
+  if (it.kind === "book") return card = h("article", { "data-pid": it.id, class: "cm-tb-card k-book" },
     opts.noCover ? null : bookCover(it),
     h("div", { class: "cm-tb-body" },
       h("h3", {}, it.title), it.authors ? h("p", { class: "cm-tb-auth" }, it.authors) : null,
       it.blurb ? h("p", { class: "cm-tb-blurb" }, it.blurb) : null,
       it.note ? h("p", { class: "cm-tb-note" }, richText(it.note)) : null, editedLine(it.editedAt),
       foot, h("div", { class: "cm-tb-row" }, bookLinks(it), tools)), opts.social ? opts.social.el : null);
-  if (it.kind === "wisdom") return card = h("article", { class: "cm-tb-card k-wisdom" },
+  if (it.kind === "wisdom") return card = h("article", { "data-pid": it.id, class: "cm-tb-card k-wisdom" },
     h("p", { class: "cm-tb-quote" }, richText(it.text || "")), editedLine(it.editedAt), foot, h("div", { class: "cm-tb-row" }, tools), opts.social ? opts.social.el : null);
   const yt = ytId(it.url);
   const pic = yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : (httpsOnly(it.thumb) ? it.thumb : "");
-  return card = h("article", { class: "cm-tb-card k-link" },
+  return card = h("article", { "data-pid": it.id, class: "cm-tb-card k-link" },
     pic ? h("a", { href: it.url, target: "_blank", rel: "noopener", class: "cm-tb-thumb" }, h("img", { src: pic, alt: "", loading: "lazy", onerror: e => e.target.parentNode.remove() })) : null,
     h("div", { class: "cm-tb-body" },
       h("p", { class: "cm-tb-kind" }, linkKind(it.url), h("span", {}, " · " + (it.site || siteOf(it.url)))),
@@ -1382,7 +1572,11 @@ function tbForm(kind, done) {
   const save = async (data, btn) => {
     btn.disabled = true; err.textContent = "";
     const wk = S.group.finishedAt ? 0 : Math.min(weekNow(), weekSpaces().length);
-    try { await addDoc(gcol("toolbox"), { kind, uid: S.user.uid, createdAt: serverTimestamp(), ...data, ...(wk >= 1 ? { week: wk } : {}) }); toast("In the toolbox ✓"); done(); }
+    try {
+      const tref = await addDoc(gcol("toolbox"), { kind, uid: S.user.uid, createdAt: serverTimestamp(), ...data, ...(wk >= 1 ? { week: wk } : {}) }); toast("In the toolbox ✓"); done();
+      const what = kind === "book" ? `a book: ${data.title || ""}` : kind === "link" ? (data.title || data.site || "a link") : "";
+      notify("toolbox", { text: kind === "wisdom" ? (data.text || "") : (what + (data.note ? " · " + data.note : "")), href: `#s=toolbox&p=${tref.id}`, where: "the toolbox" });
+    }
     catch (x) { err.textContent = niceError(x); btn.disabled = false; }
   };
   if (kind === "wisdom") {
@@ -1476,7 +1670,7 @@ function renderToolbox() {
       h("p", { class: "cm-lead" }, "Take what works, and leave the rest here. You might need it later, or the man next to you might need it now.")),
     adds, formBox, shelf));
   setTimeout(() => { const on = chips.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
-  let items = [], picked = null;
+  let items = [], picked = S.focus && S.focus.p ? S.focus.p : null;
   const socials = new Map();
   S.viewUnsubs.push(() => { socials.forEach(n => n.stop()); socials.clear(); });
   // Section heads in the site's voice: a small copper line and label, then the serif title
@@ -1672,7 +1866,8 @@ function composer(spaceId) {
       try {
         const u = image ? "" : firstUrl(text);
         const preview = u ? { url: u, site: siteOf(u), title: "", blurb: "", thumb: "", ...(await linkMeta(u)) } : null;
-        await addDoc(gcol("posts"), { space: spaceId, uid: S.user.uid, text, image: image || null, createdAt: serverTimestamp(), reactions: {}, ...(preview ? { preview } : {}) });
+        const pref = await addDoc(gcol("posts"), { space: spaceId, uid: S.user.uid, text, image: image || null, createdAt: serverTimestamp(), reactions: {}, ...(preview ? { preview } : {}) });
+        notify("post", { text: text || "Shared a photo", href: `#s=${encodeURIComponent(spaceId)}&p=${pref.id}`, where: spaceLabel(spaceId) });
         ta.value = ""; ta.blur(); image = null; showPrev();
       } catch (x) { msg.textContent = niceError(x); }
       btn.disabled = false;
@@ -1689,7 +1884,7 @@ function composer(spaceId) {
 
 function postNode(p) {
   const ref = gdoc("posts", p.id);
-  const el = h("article", { class: "cm-post" });
+  const el = h("article", { class: "cm-post", "data-pid": p.id });
   const head = h("header", { class: "cm-post-head", "data-needs-profiles": true });
   const body = h("div", { class: "cm-post-body" });
   const reactBox = h("div");
@@ -1747,7 +1942,10 @@ function postNode(p) {
     class: "cm-btn sm", type: "button", onclick: async () => {
       const t = cinput.value.trim(); if (!t) return;
       csend.disabled = true;
-      try { await addDoc(gcol("posts", cur.id, "comments"), { uid: S.user.uid, text: t, createdAt: serverTimestamp(), reactions: {} }); cinput.value = ""; cinput.blur(); }
+      try {
+        const cref = await addDoc(gcol("posts", cur.id, "comments"), { uid: S.user.uid, text: t, createdAt: serverTimestamp(), reactions: {} }); cinput.value = ""; cinput.blur();
+        notify("comment", { text: t, href: `#s=${encodeURIComponent(cur.space)}&p=${cur.id}&c=${cref.id}`, where: spaceLabel(cur.space) });
+      }
       catch (x) { toast(niceError(x)); }
       csend.disabled = false;
     }
@@ -1775,7 +1973,7 @@ function postNode(p) {
 
 function commentNode(postId, c, spaceOf, focusReply, col) {
   const ref = gdoc(...(col || ["posts", postId, "comments"]), c.id);
-  const el = h("div", { class: "cm-comment", "data-needs-profiles": true });
+  const el = h("div", { class: "cm-comment", "data-cid": c.id, "data-needs-profiles": true });
   let cur = c, editing = false;
   const react = reactor(ref, () => cur);
   const sheet = () => openSheet({
