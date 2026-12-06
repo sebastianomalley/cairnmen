@@ -1621,3 +1621,7 @@ body.cm-sheet-open { overflow: hidden; }
 :is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-cbox-tools .cm-fmt-b, :is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-cbox-tools .cm-icon-btn { color: #A9B2AC; }
 :is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-cbox-tools .cm-btn { background: #B0713E; border-color: #B0713E; color: #fff; }
 :is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-ctools .cm-more { color: #A9B2AC; }
+/* One bookcase: shelves stack, and a new one starts when the last fills up */
+.cm-bookcase .cm-shelf-row { overflow: visible; flex-wrap: nowrap; }
+.cm-bookcase .cm-shelf + .cm-shelf { margin-top: 0; border-top: 0; border-radius: 0; }
+.cm-bookcase .cm-shelf-detail + .cm-shelf { margin-top: 22px; }

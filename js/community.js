@@ -1298,19 +1298,9 @@ function tbCard(it, opts = {}) {
     if (!confirm("Take this out of the toolbox?")) return;
     try { await deleteDoc(gdoc("toolbox", it.id)); } catch (x) { toast(niceError(x)); }
   } }, "Remove"));
-  if (S.admin) {
-    const libId = opts.library ? it.id : `${S.gid}_${it.id}`;
-    const inLib = opts.library || (opts.libIds && opts.libIds.has(libId));
-    tools.append(inLib
-      ? h("button", { class: "cm-link", onclick: async () => { if (!confirm("Take this out of Cairn picks? It stays in this group's toolbox.")) return; try { await deleteDoc(doc(db, "library", libId)); } catch (x) { toast(niceError(x)); } } }, opts.library ? "Remove from Cairn picks" : "Cairn pick ✓ · Undo")
-      : h("button", { class: "cm-link", onclick: async () => {
-          const { id, ...rest } = it;
-          try { await setDoc(doc(db, "library", libId), { ...rest, sharer: nameOf(it.uid), addedAt: serverTimestamp() }); toast("Now a Cairn pick. Every group will see it ✓"); } catch (x) { toast(niceError(x)); }
-        }, title: "Share this with every Cairn group" }, "Make it a Cairn pick"));
-  }
   const foot = h("p", { class: "cm-tb-by" }, it.kind === "wisdom" ? (it.from ? `From ${it.from} · shared by ${who}` : `From ${who}`) : `Shared by ${who}`,
     Number.isInteger(it.week) && it.week > 0 ? h("span", { class: "cm-tb-week" }, `Week ${String(it.week).padStart(2, "0")}`) : null,
-    (opts.library || (opts.libIds && opts.libIds.has(`${S.gid}_${it.id}`))) ? h("span", { class: "cm-tb-week lib" }, "Cairn pick") : null);
+    null);
   if (it.kind === "book") return card = h("article", { class: "cm-tb-card k-book" },
     opts.noCover ? null : bookCover(it),
     h("div", { class: "cm-tb-body" },
@@ -1465,6 +1455,12 @@ function shelfBook(it, on, pick) {
   b.append(cov);
   return b;
 }
+// How many books fit on one shelf at this screen width (book 88px + 10px gap, inside the case's padding)
+function perShelf() {
+  const main = document.querySelector(".cm-main") || document.body;
+  const w = Math.min(main.clientWidth || innerWidth, 1100) - 18 - 24 - 12;
+  return Math.max(2, Math.floor((w + 10) / 98));
+}
 function renderToolbox() {
   const chips = spaceChips("toolbox");
   const formBox = h("div", {});
@@ -1480,7 +1476,7 @@ function renderToolbox() {
       h("p", { class: "cm-lead" }, "Take what works, and leave the rest here. You might need it later, or the man next to you might need it now.")),
     adds, formBox, shelf));
   setTimeout(() => { const on = chips.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
-  let items = [], libItems = [], picked = null;
+  let items = [], picked = null;
   const socials = new Map();
   S.viewUnsubs.push(() => { socials.forEach(n => n.stop()); socials.clear(); });
   // Section heads in the site's voice: a small copper line and label, then the serif title
@@ -1492,39 +1488,41 @@ function renderToolbox() {
     const live = new Set(items.map(i => i.id));
     for (const [id, n] of socials) if (!live.has(id)) { n.stop(); socials.delete(id); }
     items.forEach(it => { const n = socials.get(it.id); if (n) n.update(it); else socials.set(it.id, tbSocial(it)); });
-    const libIds = new Set(libItems.map(x => x.id));
-    const by = k => items.filter(i => i.kind === k), libBy = k => libItems.filter(i => i.kind === k && !i.id.startsWith(S.gid + "_"));
-    const card = it => tbCard(it, { libIds, social: socials.get(it.id) });
-    const libCard = it => tbCard(it, { library: true, sharer: it.sharer || "a Cairn man" });
+    const by = k => items.filter(i => i.kind === k);
+    const card = it => tbCard(it, { social: socials.get(it.id) });
 
-    // The library: Cairn's picks on the top shelf, the group's own below. Tap a book to open it.
-    // This group's own picks stay on its own shelf (with their comments), tagged; other groups' picks go on the picks shelf
-    const books = by("book"), libBooks = libBy("book");
-    if (!books.find(x => x.id === picked) && !libBooks.find(x => "lib:" + x.id === picked)) picked = books[0] ? books[0].id : null;
-    const pickedItem = books.find(x => x.id === picked) || (libBooks.find(x => "lib:" + x.id === picked));
-    const row = (list, lib) => h("div", { class: "cm-shelf" + (lib ? " k-cairn" : "") + (picked ? " has-pick" : "") },
-      h("div", { class: "cm-shelf-row" }, list.map(it => { const id = lib ? "lib:" + it.id : it.id; return shelfBook(it, picked === id, () => { picked = picked === id ? null : id; paint(); }); })),
-      h("div", { class: "cm-shelf-plank", "aria-hidden": "true" }));
-    const detail = pickedItem ? (picked.startsWith("lib:") ? tbCard(pickedItem, { library: true, sharer: pickedItem.sharer || "a Cairn man", noCover: true }) : tbCard(pickedItem, { libIds, social: socials.get(pickedItem.id), noCover: true })) : null;
+    // The library: one bookcase. When a shelf fills up, the next book starts a new shelf below.
+    const books = by("book");
+    if (!books.find(x => x.id === picked)) picked = books[0] ? books[0].id : null;
+    const pickedItem = books.find(x => x.id === picked);
+    const per = perShelf();
+    const rows = []; for (let i = 0; i < books.length; i += per) rows.push(books.slice(i, i + per));
+    const detail = pickedItem ? tbCard(pickedItem, { social: socials.get(pickedItem.id), noCover: true }) : null;
     if (detail) detail.classList.add("cm-shelf-detail");
+    const shelfRow = list => h("div", { class: "cm-shelf" + (picked ? " has-pick" : "") },
+      h("div", { class: "cm-shelf-row" }, list.map(it => shelfBook(it, picked === it.id, () => { picked = picked === it.id ? null : it.id; paint(); }))),
+      h("div", { class: "cm-shelf-plank", "aria-hidden": "true" }));
+    const caseEl = h("div", { class: "cm-bookcase" },
+      books.length ? rows.flatMap(list => [shelfRow(list), list.includes(pickedItem) ? detail : null])
+        : h("div", { class: "cm-shelf" }, h("div", { class: "cm-shelf-row" }, ghost("book", "First book goes here")), h("div", { class: "cm-shelf-plank", "aria-hidden": "true" })));
     const library = h("section", { class: "cm-tb-sec k-book" }, head("Books passed along", ["The ", h("em", {}, "library")], books.length, "book", "books"),
-      (books.length || libBooks.length) ? h("p", { class: "cm-tb-secnote cm-shelf-hint" }, "Tap a book to open it.") : null,
-      libBooks.length ? [h("p", { class: "cm-shelf-label" }, "Cairn picks · shared with every group"), row(libBooks, true)] : null,
-      libBooks.length ? h("p", { class: "cm-shelf-label" }, "Shared by this group") : null,
-      books.length ? row(books, false) : h("div", { class: "cm-shelf" }, h("div", { class: "cm-shelf-row" }, ghost("book", "First book goes here")), h("div", { class: "cm-shelf-plank", "aria-hidden": "true" })),
-      detail);
+      books.length ? h("p", { class: "cm-tb-secnote cm-shelf-hint" }, "Tap a book to open it.") : null,
+      caseEl);
 
-    const wis = by("wisdom"), libWis = libBy("wisdom");
+    const wis = by("wisdom");
     const wisdom = h("section", { class: "cm-tb-sec k-wisdom" }, head("In our own words", h("em", {}, "Wisdom"), wis.length, "stone", "stones"),
-      h("div", { class: "cm-tb-grid" }, libWis.map(libCard), wis.map(card), (wis.length || libWis.length) ? null : ghost("wisdom", "First stone goes here")));
+      h("div", { class: "cm-tb-grid" }, wis.map(card), wis.length ? null : ghost("wisdom", "First stone goes here")));
 
-    const lks = by("link"), libLks = libBy("link");
+    const lks = by("link");
     const links = h("section", { class: "cm-tb-sec k-link" }, head("Podcasts, videos, articles", ["Listen, watch, ", h("em", {}, "read")], lks.length, "link", "links"),
-      h("div", { class: "cm-tb-list" }, libLks.map(libCard), lks.map(card), (lks.length || libLks.length) ? null : ghost("link", "First link goes here")));
+      h("div", { class: "cm-tb-list" }, lks.map(card), lks.length ? null : ghost("link", "First link goes here")));
     put(shelf, library, wisdom, links);
   };
   S.viewUnsubs.push(onSnapshot(gcol("toolbox"), snap => { items = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt)); paint(); }, err => put(shelf, h("p", { class: "cm-err" }, niceError(err)))));
-  S.viewUnsubs.push(onSnapshot(collection(db, "library"), snap => { libItems = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.addedAt) - tsMs(a.addedAt)); paint(); }, () => {}));
+  // Re-shelve when the screen width changes how many books fit on a shelf
+  let lastPer = perShelf();
+  const onResize = () => { const n = perShelf(); if (n !== lastPer) { lastPer = n; paint(); } };
+  addEventListener("resize", onResize); S.viewUnsubs.push(() => removeEventListener("resize", onResize));
   shelf.setAttribute("data-needs-profiles", ""); shelf.addEventListener("profiles", paint);
 }
 
