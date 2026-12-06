@@ -42,6 +42,11 @@ service cloud.firestore {
     function rateOk(v) { return v is int && v >= -1 && v <= 5; }
     function pickOk(v, opts) { return v == '' || v in opts; }
 
+    // ---------- Jason's Daily key, for signing room passes in his own browser. Only he can read or change it.
+    match /hostkeys/{id} {
+      allow read, write: if isAdmin();
+    }
+
     // ---------- Member list (only Jason manages it). Each record says which groups he's in.
     match /members/{email} {
       allow get: if signedIn() && (email == myEmail() || isAdmin());
@@ -184,6 +189,31 @@ service cloud.firestore {
           && textOk(request.resource.data.href, 240) && request.resource.data.href.matches('^#s=[^ ]*$');
         allow update: if inGroup(gid) && request.auth.uid == uid
           && changed().hasOnly(['read']) && request.resource.data.read is bool;
+      }
+
+      // ---------- Wednesday room: the link and the schedule (Jason sets it), each man's own pass, and RSVPs
+      match /live/{id} {
+        allow get: if inGroup(gid);
+        allow write: if isAdmin() && id == 'config'
+          && request.resource.data.keys().hasOnly(['url', 'day', 'time', 'minutes', 'tz', 'record', 'updatedAt'])
+          && request.resource.data.url is string && request.resource.data.url.matches('^https://[a-z0-9-]+\\.daily\\.co/[A-Za-z0-9_-]+$')
+          && request.resource.data.day is int && request.resource.data.day >= 0 && request.resource.data.day <= 6
+          && textOk(request.resource.data.time, 5) && request.resource.data.minutes is int
+          && textOk(request.resource.data.tz, 40) && request.resource.data.record is bool;
+      }
+      match /passes/{uid} {
+        allow get: if (inGroup(gid) && request.auth.uid == uid) || isAdmin();
+        allow list, write: if isAdmin();
+      }
+      match /rsvp/{day} {
+        function rsvpVal(m) { return !(request.auth.uid in m) || m[request.auth.uid] in ['in', 'out']; }
+        allow read: if inGroup(gid);
+        allow create: if inGroup(gid) && request.resource.data.keys().hasOnly(['men'])
+          && request.resource.data.men is map && request.resource.data.men.keys().hasOnly([request.auth.uid])
+          && rsvpVal(request.resource.data.men);
+        allow update: if inGroup(gid) && changed().hasOnly(['men']) && request.resource.data.men is map
+          && request.resource.data.men.diff(resource.data.men).affectedKeys().hasOnly([request.auth.uid])
+          && rsvpVal(request.resource.data.men);
       }
 
       match /trail/{uid} {

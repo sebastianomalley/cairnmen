@@ -698,6 +698,7 @@ window.addEventListener("hashchange", () => { if (S.profile) render(); });
 function parseHash() {
   const raw = location.hash.slice(1);
   if (raw.startsWith("s=")) { const [id, ...rest] = raw.slice(2).split("&"); const kv = Object.fromEntries(rest.map(x => x.split("="))); return { tab: "spaces", id: decodeURIComponent(id), p: kv.p || "", c: kv.c || "" }; }
+  if (raw === "live") return { tab: "live" };
   if (raw.startsWith("c=")) return { tab: "messages", chat: decodeURIComponent(raw.slice(2)) };
   if (["messages", "members", "you", "host", "new"].includes(raw)) return { tab: raw };
   return { tab: "spaces", id: "general" };
@@ -780,6 +781,7 @@ function render() {
   if (v.tab === "spaces") { S.focus = v.p ? { p: v.p, c: v.c } : null; renderSpaces(v.id); if (S.focus) jumpTo(S.focus); return; }
   if (v.tab === "messages") return v.chat ? renderChat(v.chat) : renderInbox();
   if (v.tab === "new") return renderNewChat();
+  if (v.tab === "live") return renderLive();
   if (v.tab === "members") return renderMembers();
   if (v.tab === "you") return shell("you", h("div", {}, trailCard(), renderProfileForm(false), savedList()));
   if (v.tab === "host" && S.admin) return renderHost();
@@ -1035,6 +1037,7 @@ function renderSpaces(id) {
   const body = h("div", { class: "cm-main" },
     chips,
     space.week ? null : (welcomeTip() || installTip()),
+    space.id === "general" ? liveCard() : null,
     h("header", { class: "cm-space-head" },
       h("p", { class: "eyebrow" }, space.week ? `Week ${String(space.week).padStart(2, "0")}` : "Open to everyone"),
       h("h1", {}, space.name),
@@ -2027,6 +2030,202 @@ function commentNode(postId, c, spaceOf, focusReply, col) {
   return { el, update(nc) { cur = nc; if (!editing) paint(); } };
 }
 
+
+// ---------------------------------------------------------------- WEDNESDAY (the live room)
+// The room lives on Daily. Jason saves the room link, the day and time, and his Daily key in Host.
+// His browser signs a pass for each man (only that man can read his), and one with host controls for him.
+const TZS = [["America/New_York", "ET"], ["America/Chicago", "CT"], ["America/Denver", "MT"], ["America/Los_Angeles", "PT"]];
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const tzParts = (d, tz) => Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", weekday: "short" }).formatToParts(d).map(p => [p.type, p.value]));
+const tzOffset = (d, tz) => { const p = tzParts(d, tz); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(d.getTime() / 1000) * 1000; };
+const zoned = (y, m, d, hh, mm, tz) => { const g = Date.UTC(y, m - 1, d, hh, mm); let t = g - tzOffset(new Date(g), tz); t = g - tzOffset(new Date(t), tz); return new Date(t); };
+// The next gathering (or the one happening now): its start, its end, and a key for its RSVPs
+function nextSession(c) {
+  if (!c || !c.time) return null;
+  const tz = c.tz || "America/New_York", [hh, mm] = c.time.split(":").map(Number), len = (c.minutes || 90) * 60e3;
+  const now = Date.now();
+  for (let k = 0; k < 9; k++) {
+    const p = tzParts(new Date(now + k * 864e5), tz);
+    const start = zoned(+p.year, +p.month, +p.day, hh, mm, tz);
+    if (p.weekday !== DAYS[c.day ?? 3].slice(0, 3)) continue;
+    const end = new Date(start.getTime() + len);
+    if (end.getTime() + 30 * 60e3 < now) continue;
+    return { start, end, key: `${p.year}-${p.month}-${p.day}`, open: now >= start.getTime() - 15 * 60e3 && now <= end.getTime() + 30 * 60e3, live: now >= start.getTime() && now <= end.getTime() };
+  }
+  return null;
+}
+const tzShort = tz => (TZS.find(t => t[0] === tz) || [0, ""])[1];
+const sessionWhen = (sess, tz) => sess.start.toLocaleDateString("en-US", { timeZone: tz, weekday: "short", month: "short", day: "numeric" }) + " · " + sess.start.toLocaleTimeString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }) + " " + tzShort(tz);
+const untilText = ms => { const m = Math.round(ms / 60e3); if (m < 60) return `in ${m} min`; const hr = Math.round(m / 60); if (hr < 36) return `in ${hr} hour${hr === 1 ? "" : "s"}`; const d = Math.round(hr / 24); return `in ${d} days`; };
+
+function liveCard() {
+  const box = h("section", { class: "cm-live", "data-needs-profiles": true, hidden: true });
+  let cfg = null, rs = {}, sess = null, stopRs = null, tick = null;
+  const paint = () => {
+    if (!cfg || !cfg.url) { box.hidden = !S.admin; if (S.admin) put(box, h("div", { class: "cm-live-in" }, h("p", { class: "eyebrow" }, "Wednesday gatherings"), h("h2", {}, "Set up your ", h("em", {}, "room")), h("p", { class: "cm-live-sub" }, "Only you see this. Add the room in Host and the men get a card here with RSVP and a Join button."), h("a", { class: "cm-btn sm", href: "#host" }, "Open Host"))); return; }
+    box.hidden = false;
+    sess = nextSession(cfg);
+    if (!sess) { put(box); box.hidden = true; return; }
+    const tz = cfg.tz || "America/New_York";
+    const men = rs.men || {}, mine = men[S.user.uid] || "";
+    const going = Object.keys(men).filter(u => men[u] === "in");
+    const status = sess.live ? "Live now" : sess.open ? "The room's open" : untilText(sess.start.getTime() - Date.now());
+    const canJoin = sess.open || S.admin;
+    const pick = async v => {
+      const ref = gdoc("rsvp", sess.key);
+      try { if (rs.men) await updateDoc(ref, { ["men." + S.user.uid]: mine === v ? deleteField() : v }); else await setDoc(ref, { men: { [S.user.uid]: v } }); }
+      catch (x) { try { await setDoc(ref, { men: { [S.user.uid]: v } }, { merge: true }); } catch (y) { toast(niceError(y)); } }
+    };
+    const wk = SPACES.find(x => x.week === weekNow());
+    put(box, h("div", { class: "cm-live-in" + (sess.live ? " is-live" : "") },
+      h("div", { class: "cm-live-top" },
+        h("div", {}, h("p", { class: "eyebrow" }, sess.live ? h("span", { class: "cm-live-dot" }) : null, `${DAYS[cfg.day ?? 3]} gathering`),
+          h("h2", {}, sessionWhen(sess, tz)),
+          h("p", { class: "cm-live-sub" }, wk ? `Week ${String(wk.week).padStart(2, "0")} · ${wk.short || wk.name}` : "", wk ? h("span", {}, " · ") : null, h("b", {}, status))),
+        h("button", { type: "button", class: "cm-btn cm-live-join", disabled: !canJoin, onclick: () => go("#live") }, canJoin ? "Join" : "Opens 15 min before")),
+      h("div", { class: "cm-live-rsvp" },
+        h("button", { type: "button", class: "cm-rsvp" + (mine === "in" ? " on" : ""), "aria-pressed": mine === "in" ? "true" : "false", onclick: () => pick("in") }, mine === "in" ? "✓ I'm in" : "I'm in"),
+        h("button", { type: "button", class: "cm-rsvp out" + (mine === "out" ? " on" : ""), "aria-pressed": mine === "out" ? "true" : "false", onclick: () => pick("out") }, "Can't make it"),
+        h("span", { class: "cm-live-who" }, going.slice(0, 8).map(u => avatar(u, 26)), going.length ? h("small", {}, `${going.length} coming`) : h("small", {}, "Be the first to say you're in"))),
+      cfg.record ? h("p", { class: "cm-live-note" }, "Sessions are recorded for the group's recap.") : null));
+  };
+  box.addEventListener("profiles", paint);
+  S.viewUnsubs.push(onSnapshot(gdoc("live", "config"), d => {
+    cfg = d.exists() ? d.data() : null;
+    const s2 = nextSession(cfg);
+    if (stopRs) { stopRs(); stopRs = null; }
+    if (s2) stopRs = onSnapshot(gdoc("rsvp", s2.key), r => { rs = r.exists() ? r.data() : {}; paint(); }, () => {});
+    paint();
+  }, () => {}));
+  tick = setInterval(paint, 60e3);
+  S.viewUnsubs.push(() => { clearInterval(tick); if (stopRs) stopRs(); });
+  return box;
+}
+
+let dailyLib = null;
+const loadDaily = () => dailyLib || (dailyLib = new Promise((ok, no) => {
+  if (window.DailyIframe) return ok(window.DailyIframe);
+  const sc = document.createElement("script"); sc.src = "https://unpkg.com/@daily-co/daily-js"; sc.crossOrigin = "anonymous";
+  sc.onload = () => ok(window.DailyIframe); sc.onerror = () => { dailyLib = null; no(new Error("The video room didn't load. Check your connection and try again.")); };
+  document.head.append(sc);
+}));
+async function renderLive() {
+  const stage = h("div", { class: "cm-stage" }, h("p", { class: "cm-empty" }, "Opening the room…"));
+  shell("spaces", h("div", { class: "cm-main cm-live-page" },
+    h("div", { class: "cm-live-bar" }, h("a", { class: "cm-small-link", href: "#s=general" }, "← Back to Base Camp"), h("p", { class: "eyebrow" }, h("span", { class: "cm-live-dot" }), "The gathering")),
+    stage));
+  document.body.classList.add("cm-in-live");
+  S.viewUnsubs.push(() => document.body.classList.remove("cm-in-live"));
+  try {
+    const [c, pass] = await Promise.all([getDoc(gdoc("live", "config")), getDoc(gdoc("passes", S.user.uid))]);
+    const cfg = c.exists() ? c.data() : null;
+    if (!cfg || !cfg.url) throw new Error("The room isn't set up yet.");
+    if (!pass.exists() || !pass.data().token) throw new Error("Your pass to the room isn't ready yet. Let Jason know and he'll sort it.");
+    const sess = nextSession(cfg);
+    if (!S.admin && !(sess && sess.open)) throw new Error("The room opens 15 minutes before the gathering.");
+    const Daily = await loadDaily();
+    clear(stage);
+    const frame = Daily.createFrame(stage, {
+      showLeaveButton: true, showFullscreenButton: true,
+      iframeStyle: { width: "100%", height: "100%", border: "0", borderRadius: "4px" },
+      theme: { colors: { accent: "#B0713E", accentText: "#FFFFFF", background: "#141C18", backgroundAccent: "#1F2823", baseText: "#EFE8DA", border: "#33413A", mainAreaBg: "#0F1613", mainAreaBgAccent: "#1F2823", mainAreaText: "#EFE8DA", supportiveText: "#A9B2AC" } }
+    });
+    frame.on("left-meeting", () => { go("#s=general"); });
+    S.viewUnsubs.push(() => { try { frame.destroy(); } catch (e) {} });
+    await frame.join({ url: cfg.url, token: pass.data().token, userName: (S.profile && S.profile.name) || nameOf(S.user.uid) });
+  } catch (x) {
+    put(stage, h("div", { class: "cm-note" }, h("p", {}, x.message || niceError(x)), h("a", { class: "cm-btn sm", href: "#s=general" }, "Back to Base Camp")));
+  }
+}
+
+// Passes: a signed token per man, made right here in Jason's browser with his Daily key
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64s = o => b64u(new TextEncoder().encode(JSON.stringify(o)));
+async function signPass(key, claims) {
+  const head = b64s({ alg: "HS256", typ: "JWT" }), body = b64s(claims);
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(head + "." + body));
+  return head + "." + body + "." + b64u(sig);
+}
+const roomOf = url => { try { const u = new URL(url); return /\.daily\.co$/.test(u.hostname) ? u.pathname.replace(/^\/+|\/+$/g, "") : ""; } catch (e) { return ""; } };
+async function makePasses(cfg, secret, only) {
+  const room = roomOf(cfg.url); if (!room || !secret.key || !secret.domain) throw new Error("Add the room link, your Daily key and your domain ID first.");
+  const now = Math.floor(Date.now() / 1000), stay = ((cfg.minutes || 90) + 60) * 60;
+  const uids = only || [...new Set([...Object.keys(S.profiles), S.user.uid])];
+  for (const uid of uids) {
+    const host = uid === S.user.uid && S.admin;
+    const claims = { r: room, d: secret.domain, iat: now, exp: now + 400 * 864e2, u: (S.profiles[uid] && S.profiles[uid].name) || (host && S.profile && S.profile.name) || "Member", ud: uid, o: host, eje: stay, ...(host ? { er: "cloud", sr: !!cfg.record } : {}) };
+    await setDoc(gdoc("passes", uid), { token: await signPass(secret.key, claims), madeAt: serverTimestamp() });
+  }
+  return uids.length;
+}
+function liveSetupCard() {
+  const card = h("div", { class: "cm-card flat cm-livecfg" }, h("h2", {}, "Wednesday room"), h("p", { class: "cm-empty" }, "Loading…"));
+  (async () => {
+    let cfg = {}, secret = {};
+    try { const c = await getDoc(gdoc("live", "config")); if (c.exists()) cfg = c.data(); } catch (e) {}
+    try { const k = await getDoc(doc(db, "hostkeys", "daily")); if (k.exists()) secret = k.data(); } catch (e) {}
+    const url = h("input", { type: "url", placeholder: "https://cairnmen.daily.co/founding", value: cfg.url || "" });
+    const day = h("select", {}, DAYS.map((d, i) => h("option", { value: i, selected: (cfg.day ?? 3) === i }, d)));
+    const time = h("input", { type: "time", value: cfg.time || "19:00" });
+    const mins = h("input", { type: "number", min: 30, max: 240, step: 15, value: cfg.minutes || 90 });
+    const tz = h("select", {}, TZS.map(([z, l]) => h("option", { value: z, selected: (cfg.tz || "America/New_York") === z }, l)));
+    const rec = h("input", { type: "checkbox", checked: cfg.record !== false });
+    const key = h("input", { type: "password", placeholder: secret.key ? "Saved ••••" + secret.key.slice(-4) + " (paste to replace)" : "Paste your Daily API key", autocomplete: "off" });
+    const dom = h("input", { type: "text", placeholder: "Domain ID (looks like 30f866c3-9123-…)", value: secret.domain || "", autocomplete: "off" });
+    const msg = h("p", { class: "cm-err", role: "status" });
+    const find = h("button", { type: "button", class: "cm-link", onclick: async () => {
+      const k = key.value.trim() || secret.key; if (!k) { msg.textContent = "Paste your Daily key first."; return; }
+      msg.textContent = "Looking it up…";
+      try { const r = await fetch("https://api.daily.co/v1/", { headers: { Authorization: "Bearer " + k } }); const j = await r.json(); if (j.domain_id) { dom.value = j.domain_id; msg.textContent = "Found it ✓"; } else msg.textContent = "Daily didn't send it back. Check the key."; }
+      catch (e) { msg.textContent = "Daily wouldn't answer from the browser. Use the Terminal line below instead."; }
+    } }, "Find it for me");
+    const save = h("button", { type: "button", class: "cm-btn sm", onclick: async () => {
+      msg.textContent = "";
+      const u = url.value.trim();
+      if (!roomOf(u)) { msg.textContent = "The room link should look like https://cairnmen.daily.co/your-room"; return; }
+      const next = { url: u, day: +day.value, time: time.value || "19:00", minutes: Math.max(30, Math.min(240, +mins.value || 90)), tz: tz.value, record: rec.checked, updatedAt: serverTimestamp() };
+      const sec = { key: key.value.trim() || secret.key || "", domain: dom.value.trim() };
+      save.disabled = true;
+      try {
+        await setDoc(gdoc("live", "config"), next);
+        if (sec.key && sec.domain) {
+          await setDoc(doc(db, "hostkeys", "daily"), { key: sec.key, domain: sec.domain });
+          secret = sec; key.value = ""; key.placeholder = "Saved ••••" + sec.key.slice(-4) + " (paste to replace)";
+          const n = await makePasses(next, sec);
+          msg.textContent = `Saved ✓ Passes ready for ${n} ${n === 1 ? "man" : "men"}, including yours.`;
+        } else msg.textContent = "Saved ✓ Add your Daily key and domain ID to make the passes.";
+        cfg = next;
+      } catch (x) { msg.textContent = niceError(x); }
+      save.disabled = false;
+    } }, "Save and make passes");
+    const row = (label, ...el) => h("label", { class: "cm-lc-row" }, h("span", {}, label), ...el);
+    put(card, h("h2", {}, "Wednesday room"),
+      h("p", { class: "cm-small" }, "The men see a Wednesday card in Base Camp with RSVP and a Join button that opens 15 minutes early. Each man gets his own pass, so only your group can get in. Yours has the host controls (mute everyone, remove someone, record)."),
+      row("Room link", url),
+      h("div", { class: "cm-lc-grid" }, row("Day", day), row("Starts", time), row("Minutes", mins), row("Time zone", tz)),
+      h("label", { class: "cm-lc-check" }, rec, h("span", {}, "Record each session automatically for the recap (about $1.20 a session on Daily)")),
+      h("p", { class: "cm-label" }, "Your Daily key"), key,
+      h("div", { class: "cm-lc-dom" }, dom, find),
+      h("details", { class: "cm-lc-help" }, h("summary", {}, "Where do I find these?"),
+        h("ol", {},
+          h("li", {}, "Room link: in https://dashboard.daily.co go to Rooms, Create room. Name it after the group, set Privacy to Private, Max participants 15, Recording to Cloud. Copy its link."),
+          h("li", {}, "Daily key: Developers in the dashboard. Only you can read it here. It's never in the website's code."),
+          h("li", {}, "Domain ID: tap Find it for me. If that doesn't work, paste this in your Mac's Terminal with your key in place of KEY, and copy the domain_id it shows."),
+          h("code", {}, 'curl -H "Authorization: Bearer KEY" https://api.daily.co/v1/'))),
+      h("div", { class: "cm-row" }, save), msg);
+    // New men get their pass the next time Jason opens Host
+    if (cfg.url && secret.key && secret.domain) {
+      try {
+        const have = new Set((await getDocs(gcol("passes"))).docs.map(d => d.id));
+        const missing = [...new Set([...Object.keys(S.profiles), S.user.uid])].filter(u => !have.has(u));
+        if (missing.length) { await makePasses(cfg, secret, missing); msg.textContent = `Made passes for ${missing.length} new ${missing.length === 1 ? "man" : "men"} ✓`; }
+      } catch (e) {}
+    }
+  })();
+  return card;
+}
+
 // ---------------------------------------------------------------- MEMBERS
 function renderMembers() {
   const list = h("div", { class: "cm-people", "data-needs-profiles": true });
@@ -2451,6 +2650,7 @@ function renderHost() {
     h("header", { class: "cm-space-head" }, h("p", { class: "eyebrow" }, "Only you see this"), h("h1", {}, "Host ", h("em", {}, "tools")),
       h("p", { class: "cm-lead" }, "You're looking at ", h("b", {}, groupName(S.group)), ". Everything below is for this group only.")),
     reportsCard(),
+    liveSetupCard(),
     pulseCard(),
     groupsCard,
     S.group.finishedAt ? null : weekCard,
