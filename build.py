@@ -240,7 +240,7 @@ PAGES["index.html"] = ("", "Cairn | A gathering of men",
   <div class="c-land-inner">
     <div class="c-biglogo-wrap">{LOGO_BIG}</div>
     <p class="c-land-lede">A place to show up as you are, be heard, and sit alongside other men doing the same.</p>
-    <p class="c-land-sub">Six to eight men. Once a week for twelve weeks. Share, listen, or pass.</p>
+    <p class="c-land-sub">Once a week for twelve weeks. Share or just listen.</p>
     <div class="btn-row c-land-btns">
       <a class="btn btn-stone" href="join/">Get on the list</a>
       <a class="btn btn-line" href="#what">What it is</a>
@@ -253,8 +253,8 @@ PAGES["index.html"] = ("", "Cairn | A gathering of men",
   <div class="wrap split">
     <div class="side"><div class="stick"><p class="eyebrow">What it is</p><h2>A gathering, <em>not a class.</em></h2></div></div>
     <div class="main reveal">
-      <p>Cairn is a small men's group for honest conversation. Six to eight of us meet once a week for twelve weeks and talk about the things that matter... friendship, family, anger, loss, and what we want to make more room for. No judgment, no pressure, no one trying to fix anyone.</p>
-      <p>You can share, listen, or pass. Both are welcome, every time. And if you've never been in a men's group before, you're especially welcome here.</p>
+      <p>Cairn is a small men's group for honest conversation. We meet once a week for twelve weeks and talk about the things that matter... friendship, family, anger, loss, and what we want to make more room for. No judgment, no pressure, no one trying to fix anyone.</p>
+      <p>You can share or just listen. Both are welcome, every time. And if you've never been in a men's group before, you're especially welcome here.</p>
     </div>
   </div>
 </section>
