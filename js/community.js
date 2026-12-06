@@ -1483,7 +1483,10 @@ function renderToolbox() {
   let items = [], libItems = [], picked = null;
   const socials = new Map();
   S.viewUnsubs.push(() => { socials.forEach(n => n.stop()); socials.clear(); });
-  const head = (title, n, word, words) => h("div", { class: "cm-tb-sech" }, h("h2", {}, title), n ? h("small", {}, `${n} ${n === 1 ? word : words}`) : null);
+  // Section heads in the site's voice: a small copper line and label, then the serif title
+  const head = (kicker, title, n, word, words) => h("div", { class: "cm-tb-sech" },
+    h("div", {}, h("p", { class: "eyebrow cm-tb-kick" }, kicker), h("h2", {}, title)),
+    n ? h("small", {}, `${n} ${n === 1 ? word : words}`) : null);
   const ghost = (k, text) => h("button", { type: "button", class: "cm-tb-ghost k-" + k, onclick: () => open(k) }, h("span", { class: "cm-tb-ghost-in" }, text));
   const paint = () => {
     const live = new Set(items.map(i => i.id));
@@ -1498,25 +1501,24 @@ function renderToolbox() {
     const books = by("book"), libBooks = libBy("book");
     if (!books.find(x => x.id === picked) && !libBooks.find(x => "lib:" + x.id === picked)) picked = books[0] ? books[0].id : null;
     const pickedItem = books.find(x => x.id === picked) || (libBooks.find(x => "lib:" + x.id === picked));
-    const row = (list, lib) => h("div", { class: "cm-shelf" + (lib ? " k-cairn" : "") },
+    const row = (list, lib) => h("div", { class: "cm-shelf" + (lib ? " k-cairn" : "") + (picked ? " has-pick" : "") },
       h("div", { class: "cm-shelf-row" }, list.map(it => { const id = lib ? "lib:" + it.id : it.id; return shelfBook(it, picked === id, () => { picked = picked === id ? null : id; paint(); }); })),
       h("div", { class: "cm-shelf-plank", "aria-hidden": "true" }));
     const detail = pickedItem ? (picked.startsWith("lib:") ? tbCard(pickedItem, { library: true, sharer: pickedItem.sharer || "a Cairn man", noCover: true }) : tbCard(pickedItem, { libIds, social: socials.get(pickedItem.id), noCover: true })) : null;
     if (detail) detail.classList.add("cm-shelf-detail");
-    const library = h("section", { class: "cm-tb-sec k-book" }, head("The library", books.length, "book", "books"),
+    const library = h("section", { class: "cm-tb-sec k-book" }, head("Books passed along", ["The ", h("em", {}, "library")], books.length, "book", "books"),
+      (books.length || libBooks.length) ? h("p", { class: "cm-tb-secnote cm-shelf-hint" }, "Tap a book to open it.") : null,
       libBooks.length ? [h("p", { class: "cm-shelf-label" }, "From the Cairn library"), row(libBooks, true)] : null,
-      libBooks.length ? h("p", { class: "cm-shelf-label" }, "Shared by this group") : h("p", { class: "cm-tb-secnote" }, books.length ? "Tap a book to see why it mattered." : "Books the men have passed along."),
+      libBooks.length ? h("p", { class: "cm-shelf-label" }, "Shared by this group") : null,
       books.length ? row(books, false) : h("div", { class: "cm-shelf" }, h("div", { class: "cm-shelf-row" }, ghost("book", "First book goes here")), h("div", { class: "cm-shelf-plank", "aria-hidden": "true" })),
       detail);
 
     const wis = by("wisdom"), libWis = libBy("wisdom");
-    const wisdom = h("section", { class: "cm-tb-sec k-wisdom" }, head("Wisdom", wis.length, "stone", "stones"),
-      h("p", { class: "cm-tb-secnote" }, "Ideas worth keeping, in our own words."),
+    const wisdom = h("section", { class: "cm-tb-sec k-wisdom" }, head("In our own words", h("em", {}, "Wisdom"), wis.length, "stone", "stones"),
       h("div", { class: "cm-tb-grid" }, libWis.map(libCard), wis.map(card), (wis.length || libWis.length) ? null : ghost("wisdom", "First stone goes here")));
 
     const lks = by("link"), libLks = libBy("link");
-    const links = h("section", { class: "cm-tb-sec k-link" }, head("Listen, watch, read", lks.length, "link", "links"),
-      h("p", { class: "cm-tb-secnote" }, "Podcasts, videos and articles that helped."),
+    const links = h("section", { class: "cm-tb-sec k-link" }, head("Podcasts, videos, articles", ["Listen, watch, ", h("em", {}, "read")], lks.length, "link", "links"),
       h("div", { class: "cm-tb-list" }, libLks.map(libCard), lks.map(card), (lks.length || libLks.length) ? null : ghost("link", "First link goes here")));
     put(shelf, library, wisdom, links);
   };
