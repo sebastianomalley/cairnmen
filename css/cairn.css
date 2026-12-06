@@ -1636,3 +1636,47 @@ body.cm-sheet-open { overflow: hidden; }
 /* Comments on dark cards: each one its own stone */
 :is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-cbub { background: rgba(239,232,218,.075); border-color: rgba(239,232,218,.1); border-left: 3px solid #8E9A78; }
 :is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-comment + .cm-comment { margin-top: 8px; }
+/* ================= Dark cards across the app (matches the toolbox) ================= */
+.cm-app :is(.cm-compose, .cm-post, .cm-person, .cm-thread) { background: linear-gradient(165deg, rgba(239,232,218,.075), rgba(239,232,218,.03)); color: #EFE8DA; border: 1px solid rgba(239,232,218,.1); box-shadow: 0 16px 34px -24px rgba(0,0,0,.8); }
+.cm-app .cm-compose { border-top: 3px solid #B0713E; }
+.cm-app .cm-post { border-left: 3px solid #B0713E; }
+.cm-app .cm-thread.unread { border-left: 4px solid #B0713E; }
+.cm-app :is(.cm-post, .cm-person, .cm-thread) :is(b, strong, h3, .cm-name) { color: #F4EFE6; }
+.cm-app :is(.cm-post, .cm-person, .cm-thread, .cm-compose) small, .cm-app .cm-post-head small { color: #8F9A93; }
+.cm-app .cm-post .cm-text, .cm-app .cm-thread .cm-text { color: #E4DED3; }
+.cm-app :is(.cm-post, .cm-compose, .cm-thread) .cm-text a { color: #E8A46A; }
+/* Writing boxes: dark well, cream type */
+.cm-app :is(.cm-compose, .cm-post) .cm-rich, .cm-app .cm-cbox .cm-rich { background: rgba(0,0,0,.22); border-color: rgba(239,232,218,.18); color: #EFE8DA; }
+.cm-app :is(.cm-compose, .cm-post) .cm-rich:focus, .cm-app .cm-cbox .cm-rich:focus { border-color: #B0713E; }
+.cm-app :is(.cm-compose, .cm-post) .cm-rich:empty::before, .cm-app .cm-cbox .cm-rich:empty::before { color: #8F9A93; }
+.cm-app :is(.cm-compose, .cm-post) .cm-fmt-b, .cm-app :is(.cm-compose, .cm-post) .cm-icon-btn { background: transparent; color: #A9B2AC; border-color: rgba(239,232,218,.16); }
+.cm-app :is(.cm-compose, .cm-post) .cm-fmt-b:hover, .cm-app :is(.cm-compose, .cm-post) .cm-icon-btn:hover, .cm-app :is(.cm-compose, .cm-post) .cm-fmt-b.on { color: #D9A36F; }
+.cm-app .cm-compose .cm-ghost, .cm-app .cm-post .cm-ghost { color: #EFE8DA; border-color: rgba(239,232,218,.22); }
+.cm-app :is(.cm-compose, .cm-post) .cm-btn { background: #B0713E; }
+.cm-app :is(.cm-compose, .cm-post) .cm-btn:hover { background: #C98A57; }
+.cm-app :is(.cm-post, .cm-person, .cm-thread) .cm-link { color: #D9A36F; }
+/* Reactions and talk */
+.cm-app .cm-post .cm-social { border-top-color: rgba(239,232,218,.12); }
+.cm-app .cm-post :is(.cm-talk, .cm-react .cm-add) { color: #A9B2AC; }
+.cm-app .cm-post :is(.cm-talk:hover, .cm-talk.open, .cm-react .cm-add:hover) { color: #D9A36F; }
+.cm-app .cm-post .cm-chip { background: rgba(239,232,218,.06); border-color: rgba(239,232,218,.16); color: #EFE8DA; }
+.cm-app .cm-post .cm-chip b { color: #C6CEC9; }
+.cm-app .cm-post .cm-chip.mine { background: rgba(176,113,62,.3); border-color: #B0713E; }
+.cm-app .cm-post .cm-edited { color: #D9A36F; }
+/* Comments: same stone-line bubbles as the toolbox */
+.cm-app .cm-post .cm-cbub { background: rgba(239,232,218,.075); border: 1px solid rgba(239,232,218,.1); border-left: 3px solid #8E9A78; }
+.cm-app .cm-post .cm-cbub .cm-text { color: #EFE8DA; }
+.cm-app .cm-post .cm-cmeta b { color: #F4EFE6; }
+.cm-app .cm-post .cm-cmeta small { color: #86928B; }
+.cm-app .cm-post .cm-comment + .cm-comment { margin-top: 8px; }
+.cm-app .cm-post :is(.cm-ctools .cm-more, .cm-cbox-tools .cm-fmt-b, .cm-cbox-tools .cm-icon-btn) { color: #A9B2AC; }
+.cm-app .cm-post .cm-cbox-tools .cm-btn { background: #B0713E; border-color: #B0713E; color: #fff; }
+/* Link previews in posts */
+.cm-app .cm-post .cm-lcard { background: rgba(0,0,0,.2); border-color: rgba(239,232,218,.12); border-left-color: #6F8FA3; color: #EFE8DA; }
+.cm-app .cm-post .cm-lcard small { color: #8FB0C4; }
+/* Chat: their bubbles go dark too, mine stay copper */
+.cm-app .cm-bub { background: rgba(239,232,218,.09); color: #EFE8DA; border: 1px solid rgba(239,232,218,.1); }
+.cm-app .cm-bub .cm-text a { color: #E8A46A; }
+.cm-app .cm-msg.mine .cm-bub { border: 0; }
+.cm-app :is(.cm-person, .cm-thread) .cm-btn { background: transparent; border: 1px solid #B0713E; color: #EFE8DA; }
+.cm-app :is(.cm-person, .cm-thread) .cm-btn:hover { background: #B0713E; color: #fff; }
