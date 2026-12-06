@@ -2174,11 +2174,11 @@ async function renderLive() {
       blurBtn.classList.toggle("on", blurOn);
     };
     blurBtn.addEventListener("click", () => setBlur(!blurOn));
-    frame.on("joined-meeting", () => {
-      if (mobile || !can) { tip.hidden = !/iPhone|iPad/.test(navigator.userAgent); return; }
-      blurBtn.hidden = false;
-      if (blurOn) setBlur(true);
-    });
+    // Phones can't blur in a browser, so they get the Control Center tip; every computer gets the button right away
+    const phone = mobile || /iPhone|iPad|Android/.test(navigator.userAgent);
+    if (phone) tip.hidden = !/iPhone|iPad/.test(navigator.userAgent); else blurBtn.hidden = false;
+    if (!can && !phone) blurBtn.title = "Works best in Chrome";
+    frame.on("joined-meeting", () => { if (!phone && blurOn) setBlur(true); });
     S.viewUnsubs.push(() => { try { frame.destroy(); } catch (e) {} });
     await frame.join({ url: cfg.url, token: pass.data().token, userName: (S.profile && S.profile.name) || nameOf(S.user.uid) });
   } catch (x) {
