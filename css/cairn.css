@@ -1838,3 +1838,15 @@ body.cm-in-live .cm-main { max-width: 1200px; }
 .cm-lc-help li { margin: 8px 0; }
 .cm-lc-help code { display: block; margin: 8px 0; padding: 10px; background: #1F2823; color: #EFE8DA; border-radius: 3px; font-size: .8rem; overflow-x: auto; white-space: nowrap; }
 .cm-space-live small { color: #E8A46A; }
+/* Above the call: who's talking, and the blur switch */
+.cm-live-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 40px; margin: 0 0 10px; }
+.cm-talking { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; color: #A9B2AC; opacity: 0; transition: opacity .25s; }
+.cm-talking.on { opacity: 1; }
+.cm-talking b { color: #EFE8DA; font-weight: 600; }
+.cm-talk-dot { width: 10px; height: 10px; border-radius: 50%; background: #4ADE80; box-shadow: 0 0 0 3px rgba(74,222,128,.25), 0 0 12px rgba(74,222,128,.7); animation: c-talk 1s ease-in-out infinite alternate; }
+@keyframes c-talk { from { transform: scale(.85); } to { transform: scale(1.1); } }
+.cm-live-right { display: inline-flex; align-items: center; gap: 12px; margin-left: auto; }
+.cm-blur { padding: 9px 14px; border: 1px solid rgba(239,232,218,.25); border-radius: 2px; background: transparent; color: #EFE8DA; font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; transition: all .2s; }
+.cm-blur:hover { border-color: #B0713E; }
+.cm-blur.on { background: rgba(176,113,62,.25); border-color: #B0713E; color: #F4EFE6; }
+.cm-live-tip { font-size: .78rem; color: #8F9A93; max-width: 360px; }

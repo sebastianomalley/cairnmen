@@ -2124,8 +2124,13 @@ function renderGathering() {
 }
 async function renderLive() {
   const stage = h("div", { class: "cm-stage" }, h("p", { class: "cm-empty" }, "Opening the room…"));
+  // Our own strip above the call: who's talking right now, and a blur switch that works on every computer browser
+  const talk = h("span", { class: "cm-talking", "aria-live": "polite" });
+  const blurBtn = h("button", { type: "button", class: "cm-blur", hidden: true }, "Blur my background");
+  const tip = h("small", { class: "cm-live-tip", hidden: true }, "On iPhone, blur from Control Center: swipe down from the top right, tap Video Effects, then Portrait.");
   shell("spaces", h("div", { class: "cm-main cm-live-page" },
     h("div", { class: "cm-live-bar" }, h("a", { class: "cm-small-link", href: "#s=gathering" }, "← Back"), h("p", { class: "eyebrow" }, h("span", { class: "cm-live-dot" }), "The gathering")),
+    h("div", { class: "cm-live-tools" }, talk, h("span", { class: "cm-live-right" }, tip, blurBtn)),
     stage));
   document.body.classList.add("cm-in-live");
   S.viewUnsubs.push(() => document.body.classList.remove("cm-in-live"));
@@ -2144,6 +2149,36 @@ async function renderLive() {
       theme: { colors: { accent: "#B0713E", accentText: "#FFFFFF", background: "#141C18", backgroundAccent: "#1F2823", baseText: "#EFE8DA", border: "#33413A", mainAreaBg: "#0F1613", mainAreaBgAccent: "#1F2823", mainAreaText: "#EFE8DA", supportiveText: "#A9B2AC" } }
     });
     frame.on("left-meeting", () => { go("#s=gathering"); });
+    // Who's talking: a green dot and his name, the moment he starts
+    let quiet = null;
+    frame.on("active-speaker-change", e => {
+      const id = e && e.activeSpeaker && e.activeSpeaker.peerId;
+      const p = Object.values(frame.participants() || {}).find(x => x.session_id === id);
+      clearTimeout(quiet);
+      if (!p) return;
+      put(talk, h("i", { class: "cm-talk-dot" }), h("b", {}, p.local ? "You" : (p.user_name || "Someone")), p.local ? " are talking" : " is talking");
+      talk.classList.add("on");
+    });
+    // Blur: on for any computer browser that can do it, and remembered for next week
+    const can = (Daily.supportedBrowser && Daily.supportedBrowser().supportsVideoProcessing) !== false;
+    const mobile = Daily.supportedBrowser && Daily.supportedBrowser().mobile;
+    let blurOn = false; try { blurOn = localStorage.getItem("cairnBlur") === "1"; } catch (e) {}
+    const setBlur = async on => {
+      blurBtn.disabled = true;
+      try {
+        await frame.updateInputSettings({ video: { processor: on ? { type: "background-blur", config: { strength: 0.7 } } : { type: "none" } } });
+        blurOn = on; try { localStorage.setItem("cairnBlur", on ? "1" : "0"); } catch (e) {}
+      } catch (e) { toast("Blur isn't available in this browser. Try Chrome."); }
+      blurBtn.disabled = false;
+      blurBtn.textContent = blurOn ? "✓ Background blurred" : "Blur my background";
+      blurBtn.classList.toggle("on", blurOn);
+    };
+    blurBtn.addEventListener("click", () => setBlur(!blurOn));
+    frame.on("joined-meeting", () => {
+      if (mobile || !can) { tip.hidden = !/iPhone|iPad/.test(navigator.userAgent); return; }
+      blurBtn.hidden = false;
+      if (blurOn) setBlur(true);
+    });
     S.viewUnsubs.push(() => { try { frame.destroy(); } catch (e) {} });
     await frame.join({ url: cfg.url, token: pass.data().token, userName: (S.profile && S.profile.name) || nameOf(S.user.uid) });
   } catch (x) {
