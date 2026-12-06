@@ -1189,14 +1189,20 @@ function richEditor({ placeholder = "", minRows = 3, max = 1500 } = {}) {
 // Type @ and the men in the group come up: small photo and name. Keep typing to narrow it. Tap one and it becomes @Name.
 const mentionsIn = t => [...new Set([...(t || "").matchAll(/\[@(?:\\.|[^\]\\\n]){1,60}\]\(@([A-Za-z0-9_-]{1,128})\)/g)].map(m => m[1]))];
 function mentionAssist(el, keep, empty) {
-  let pop = null, list = [], idx = 0, at = null;
+  let pop = null, list = [], idx = 0, at = null, dismissed = null;
   const close = () => { if (pop) pop.remove(); pop = null; at = null; };
   const query = () => {
     const sel = getSelection(); if (!sel.rangeCount || !sel.isCollapsed) return null;
     const n = sel.anchorNode; if (!n || n.nodeType !== 3 || !el.contains(n)) return null;
     const before = n.nodeValue.slice(0, sel.anchorOffset);
     const m = /(?:^|[\s(])@([\p{L}'\-]{0,24}(?: [\p{L}'\-]{0,24})?)$/u.exec(before);
-    return m ? { node: n, end: sel.anchorOffset, start: sel.anchorOffset - m[1].length - 1, q: m[1].toLowerCase() } : null;
+    if (m) return { node: n, end: sel.anchorOffset, start: sel.anchorOffset - m[1].length - 1, q: m[1].toLowerCase(), at: true };
+    // No @ needed: a capitalized name (Mike, Mike C) brings up the men it could be. Keep typing and it goes away.
+    const tries = [/(?:^|[\s("'])(\p{Lu}[\p{L}'\-]{1,24} [\p{L}'\-]{0,24})$/u, /(?:^|[\s("'])(\p{Lu}[\p{L}'\-]{1,24})$/u]
+      .map(re => re.exec(before)).filter(Boolean)
+      .map(w => ({ node: n, end: sel.anchorOffset, start: sel.anchorOffset - w[1].length, q: w[1].toLowerCase(), at: false }))
+      .filter(t => !(dismissed && dismissed.node === n && dismissed.start === t.start));
+    return tries.length ? tries : null;
   };
   const choose = uid => {
     if (!at) return;
@@ -1220,16 +1226,18 @@ function mentionAssist(el, keep, empty) {
     pop.style.top = (below + pop.offsetHeight > innerHeight - 8 ? Math.max(8, (rr.top || box.top) - pop.offsetHeight - 6) : below) + "px";
   };
   const update = () => {
-    const q = query();
-    if (!q) return close();
-    at = q;
-    const words = n => (n || "").toLowerCase().split(/\s+/);
-    list = Object.keys(S.profiles).filter(uid => uid !== S.user.uid && S.profiles[uid] && S.profiles[uid].name)
-      .filter(uid => { const nm = S.profiles[uid].name.toLowerCase(); return !q.q || nm.startsWith(q.q) || words(nm).some(w => w.startsWith(q.q)); })
-      .sort((a, b) => nameOf(a).localeCompare(nameOf(b))).slice(0, 8);
+    const found = query();
+    if (!found) return close();
+    for (const q of [].concat(found)) { at = q; find(q); if (list.length) break; }
     if (!list.length) return close();
     idx = Math.min(idx, list.length - 1);
     paint();
+  };
+  const find = q => {
+    const words = n => (n || "").toLowerCase().split(/\s+/);
+    list = Object.keys(S.profiles).filter(uid => uid !== S.user.uid && S.profiles[uid] && S.profiles[uid].name)
+      .filter(uid => { const nm = S.profiles[uid].name.toLowerCase(); return (!q.q && q.at) || (q.q && (nm.startsWith(q.q) || words(nm).some(w => w.startsWith(q.q)))); })
+      .sort((a, b) => nameOf(a).localeCompare(nameOf(b))).slice(0, 8);
   };
   el.addEventListener("input", () => { idx = 0; update(); });
   el.addEventListener("keyup", e => { if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) update(); });
@@ -1238,8 +1246,9 @@ function mentionAssist(el, keep, empty) {
     if (!pop) return;
     if (e.key === "ArrowDown") { e.preventDefault(); e.stopImmediatePropagation(); idx = (idx + 1) % list.length; paint(); }
     else if (e.key === "ArrowUp") { e.preventDefault(); e.stopImmediatePropagation(); idx = (idx - 1 + list.length) % list.length; paint(); }
-    else if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); e.stopImmediatePropagation(); choose(list[idx]); }
-    else if (e.key === "Escape") { e.preventDefault(); close(); }
+    else if (e.key === "Tab" || (e.key === "Enter" && at && at.at)) { e.preventDefault(); e.stopImmediatePropagation(); choose(list[idx]); }
+    else if (e.key === "Escape") { e.preventDefault(); if (at) dismissed = { node: at.node, start: at.start }; close(); }
+    else if (e.key === "Enter") close();
   }, true);
 }
 // ---------------------------------------------------------------- NOTIFICATIONS
