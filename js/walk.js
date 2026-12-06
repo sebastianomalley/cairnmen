@@ -80,17 +80,17 @@ if (box && member) {
           ex.connect(eg); env(eg, t, 1, 0.006, 0.0005); ex.start(t); ex.stop(t + 0.012);
           [1, 1.47, 2.09, 2.56, 3.18, 3.9, 4.7].forEach((m, i) => {
             const f = ac.createBiquadFilter(), g = ac.createGain();
-            f.type = "bandpass"; f.frequency.value = base * m * rnd(0.94, 1.06); f.Q.value = rnd(18, 42);
+            f.type = "bandpass"; f.frequency.value = base * m * rnd(0.94, 1.06); f.Q.value = rnd(16, 34);
             g.gain.value = v * rnd(0.5, 1) * 42 / (1 + i * 0.35);
             eg.connect(f); f.connect(g); g.connect(bus);
           });
           const body = ac.createBiquadFilter(), bg = ac.createGain();
-          body.type = "bandpass"; body.frequency.value = rnd(300, 450); body.Q.value = 4; bg.gain.value = v * 7;
+          body.type = "bandpass"; body.frequency.value = rnd(170, 280); body.Q.value = 3.5; bg.gain.value = v * 16;
           eg.connect(body); body.connect(bg); bg.connect(bus);
-          hiss(t, "highpass", 4200, 0, 0.25 * v, 0.008, bus);
+          hiss(t, "highpass", 3800, 0, 0.12 * v, 0.008, bus);
         };
         hits.forEach(([t, v], k) => {
-          const base = rnd(950, 1450) * r * (k ? 1.05 : 1);
+          const base = rnd(560, 820) * r * (k ? 1.05 : 1);
           strike(t, v, base);
           const chatter = k ? 1 : 1 + Math.floor(Math.random() * 2);
           for (let c = 1; c <= chatter; c++) strike(t + rnd(0.004, 0.016) * c, v * rnd(0.12, 0.3), base * rnd(0.97, 1.03));
