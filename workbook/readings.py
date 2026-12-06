@@ -6,8 +6,7 @@ BS = "https://bookshop.org/a/132116/"
 
 READINGS = {
 "How we show up": {
-  "try": ["Try the name tag experiment. Next time you're at the grocery store, a restaurant, anywhere someone's wearing a name tag, work their name into the conversation. Bonus if you can catch it without them noticing you looked. The end works, like \"Thanks, Mike, have a great day.\" Even better is early, like \"Hey Maria, how's your day going?\" Then pay attention to what comes after, and how it compares to the times you don't use someone's name. Strangers are the point, people who might feel invisible most of their shift. If you come up with your own version, even better.",
-          "If you want, write a few lines on what you hope is different twelve weeks from now.",
+  "try": ["If you want, write a few lines on what you hope is different twelve weeks from now.",
           "Name one storm you've been running from. Just name it. Nothing to fix yet."],
   "items": [("It's Not About the Nail", "Jason Headley", "Watch", "https://www.youtube.com/watch?v=-4EDhdAHrOg", "Two minutes. Funny, and a little too familiar."),
     ("5 Ways to Listen Better", "Julian Treasure, TED", "Watch", "https://www.ted.com/talks/julian_treasure_5_ways_to_listen_better", "Eight minutes on listening. Most of what we do in here starts with it."),
@@ -31,7 +30,8 @@ READINGS = {
     ("Breaking Family Patterns", "Vienna Pharaon, Pulling the Thread", "Listen", "https://omny.fm/shows/pulling-the-thread-with-elise-loehnen/breaking-family-patterns-vienna-pharaon", "A family therapist on spotting the patterns we picked up at home, and loosening their grip."),
   ]},
 "Seen, heard and valued": {
-  "try": ["See if you can help one person feel seen. Bring back the name tag experiment from Week 1, or try your own version. If that doesn't feel like you, maybe something else small does. It might feel awkward the first time, and that's normal. There's a page for it at the back of your workbook.",
+  "try": ["Try the name tag experiment. Next time you're at the grocery store, a restaurant, anywhere someone's wearing a name tag, work their name into the conversation. Bonus if you can catch it without them noticing you looked. The end works, like \"Thanks, Mike, have a great day.\" Even better is early, like \"Hey Maria, how's your day going?\" Then pay attention to what comes after, and how it compares to the times you don't use someone's name. Strangers are the point, people who might feel invisible most of their shift. If you come up with your own version, even better.",
+          "See if you can help one person feel seen. Try the name tag experiment, or your own version. If that doesn't feel like you, maybe something else small does. It might feel awkward the first time, and that's normal. There's a page for it at the back of your workbook.",
           "If it feels right, share something here you usually keep to yourself."],
   "items": [
     ("The Power of Vulnerability", "Brené Brown, TEDxHouston", "Watch", "https://www.ted.com/talks/brene_brown_the_power_of_vulnerability", "20 minutes on why being seen takes courage, and why it's worth it."),
