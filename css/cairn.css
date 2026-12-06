@@ -1735,3 +1735,5 @@ body.cm-sheet-open { overflow: hidden; }
 .cairn .c-poem h2, .c-poem-lede { color: #EFE8DA; }
 .cairn .c-poem h2 em { color: #D9A36F; }
 .c-poem-card { box-shadow: 0 0 80px -10px rgba(217,163,111,.35), 0 30px 60px -30px #000; }
+/* Sticky side headings clear the "Back to the group" bar */
+body:has(.c-memberbar:not([hidden])) .split > .side .stick { top: 84px; }
