@@ -2187,9 +2187,9 @@ function liveSetupCard() {
     const dom = h("input", { type: "text", placeholder: "Domain ID (looks like 30f866c3-9123-…)", value: secret.domain || "", autocomplete: "off" });
     const msg = h("p", { class: "cm-err", role: "status" });
     const find = h("button", { type: "button", class: "cm-link", onclick: async () => {
-      const k = key.value.trim() || secret.key; if (!k) { msg.textContent = "Paste your Daily key first."; return; }
+      const k = key.value.replace(/\s+/g, "") || secret.key; if (!k) { msg.textContent = "Paste your Daily key first."; return; }
       msg.textContent = "Looking it up…";
-      try { const r = await fetch("https://api.daily.co/v1/", { headers: { Authorization: "Bearer " + k } }); const j = await r.json(); if (j.domain_id) { dom.value = j.domain_id; msg.textContent = "Found it ✓"; } else msg.textContent = "Daily didn't send it back. Check the key."; }
+      try { const r = await fetch("https://api.daily.co/v1/", { headers: { Authorization: "Bearer " + k } }); const j = await r.json(); if (j.domain_id) { dom.value = j.domain_id; msg.textContent = "Found it ✓"; } else msg.textContent = `Daily said: ${j.info || j.error || "no domain ID"} (status ${r.status}). Paste the whole key again, all 64 characters.`; }
       catch (e) { msg.textContent = "Daily wouldn't answer from the browser. Use the Terminal line below instead."; }
     } }, "Find it for me");
     const save = h("button", { type: "button", class: "cm-btn sm", onclick: async () => {
@@ -2197,7 +2197,7 @@ function liveSetupCard() {
       const u = url.value.trim();
       if (!roomOf(u)) { msg.textContent = "The room link should look like https://cairnmen.daily.co/your-room"; return; }
       const next = { url: u, day: +day.value, time: time.value || "19:00", minutes: Math.max(30, Math.min(240, +mins.value || 90)), tz: tz.value, record: rec.checked, updatedAt: serverTimestamp() };
-      const sec = { key: key.value.trim() || secret.key || "", domain: dom.value.trim() };
+      const sec = { key: key.value.replace(/\s+/g, "") || secret.key || "", domain: dom.value.trim() };
       save.disabled = true;
       try {
         await setDoc(gdoc("live", "config"), next);
