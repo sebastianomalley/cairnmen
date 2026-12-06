@@ -80,6 +80,7 @@ READINGS = {
   "try": ["When anger comes up, get curious about what's underneath it.",
           "See if you notice a moment you needed to be right more than you needed to understand."],
   "items": [
+    ("Permission to Feel", "Marc Brackett", "Book", "https://bookshop.org/search?keywords=permission+to+feel+marc+brackett", "A Yale emotions researcher on naming what you feel with more than two or three words, and what anger is usually telling you."),
     ("Why We Get Mad, and Why It's Healthy", "Ryan Martin, TEDx", "Watch", "https://www.ted.com/talks/ryan_martin_why_we_get_mad_and_why_it_s_healthy", "An anger researcher on why we need it."),
     ("Why Do We Need Anger?", "Ryan Martin, NPR TED Radio Hour", "Listen", "https://www.npr.org/2019/10/18/769450162/ryan-martin-why-do-we-need-anger", "The same idea if you'd rather listen."),
     ("How to Increase Your Emotional Intelligence & Never Get Angry or Bothered by Anyone", "Dr. Marc Brackett, The Mel Robbins Podcast", "Watch", "https://www.melrobbins.com/episode/episode-415/", "The Yale emotions researcher behind this week's book. Why feelings pile up like a debt, and how naming them changes what you do with them. About an hour, and worth it."),

@@ -28,7 +28,7 @@ CONVERSATIONS = [
    ["A few slow breaths before a hard conversation", "Look at the checkup you've been putting off", "One night with the phone out of the bedroom", "Put one thing that refills you on the calendar, and protect it"],
    ["What my body has been telling me...", "What I reach for when it gets heavy...", "One thing I'd change if I took myself seriously..."]),
   ("What anger tells us", "Think of the last time you got angry. What was underneath it?",
-   ["What's usually underneath my anger", "Ego, and how it shows up when I feel threatened", "Never starting a fight, and knowing I could end one if it came to me... strength I don't have to prove", "Everything on a spectrum... feeling it without letting it drive"],
+   ["What's usually underneath my anger", "Anger has branches... something feels unfair, I feel disrespected, I'm anxious, I'm hurt. Getting good at expressing it isn't the same as knowing what's underneath", "Ego, and how it shows up when I feel threatened", "Never starting a fight, and knowing I could end one if it came to me... strength I don't have to prove", "Everything on a spectrum... feeling it without letting it drive"],
    ["When anger comes up, get curious about what's underneath", "Notice a moment you needed to be right", "Take a walk before answering when you're heated"],
    ["What tends to set me off...", "What's often underneath it...", "Where my ego is protecting something..."]),
   ("Courage and integrity", "Where would you like your words and your actions to line up a little more?",
