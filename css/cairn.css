@@ -2113,3 +2113,10 @@ body.cm-in-live .cm-app { max-width: 1240px; }
 .cm-viewer img { max-width: 100%; max-height: 100%; border-radius: 4px; box-shadow: 0 30px 60px -20px #000; }
 .cm-viewer .cm-x { position: absolute; top: 16px; right: 20px; border: 0; background: none; color: #EFE8DA; font-size: 2rem; cursor: pointer; }
 .cm-cmsg-foot .cm-cmsg-rx .cm-cmsg-add { margin-left: -4px; }
+/* About: a short sign-off line, then one clear door, centered under the signature */
+.c-about-text .c-inside { margin: 30px 0 22px; font-family: var(--serif, "Crimson Text", serif); font-style: italic; font-size: 1.45rem; color: #8A5428; }
+.c-about-join { margin: 44px 0 0; text-align: center; }
+.c-about-join .btn { padding: 16px 44px; }
+.c-about-text .c-inside { color: #D9A36F; }
+.c-about-join .btn { background: #B0713E; color: #fff; }
+.c-about-join .btn:hover { background: #C98A57; color: #fff; }
