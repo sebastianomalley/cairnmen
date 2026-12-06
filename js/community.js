@@ -75,12 +75,14 @@ const put = (el, ...kids) => { clear(el); el.append(...kids.flat(9).filter(k => 
 
 function linkify(text) {
   const frag = document.createDocumentFragment();
-  const re = /((?:https?:\/\/|www\.)[^\s<>"']+)/gi;
+  // Full links, www. links, and plain domains like cairnmen.com all become safe https links
+  const re = /((?:https?:\/\/|www\.)[^\s<>"']+|\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|org|net|io|co|us|edu|gov|app|me|ly|tv|fm|info|biz|uk|ca|ai)\b(?:\/[^\s<>"']*)?)/gi;
   let last = 0, m;
   while ((m = re.exec(text))) {
     if (m.index > last) frag.append(text.slice(last, m.index));
     let url = m[1].replace(/[.,!?)\]]+$/, "");
-    const href = /^www\./i.test(url) ? "https://" + url : url.replace(/^http:\/\//i, "https://");
+    if (!/^(https?:\/\/|www\.)/i.test(url) && text.charAt(m.index - 1) === "@") { continue; }
+    const href = /^https?:\/\//i.test(url) ? url.replace(/^http:\/\//i, "https://") : "https://" + url;
     frag.append(h("a", { href, target: "_blank", rel: "noopener noreferrer nofollow" }, url.replace(/^https?:\/\//i, "").replace(/\/$/, "")));
     last = m.index + url.length;
   }

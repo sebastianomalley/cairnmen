@@ -2069,3 +2069,5 @@ body.cm-in-live .cm-app { max-width: 1240px; }
 .cm-app input.cm-cmsg-edit[type=text] { background: rgba(0,0,0,.3); color: #EFE8DA; border: 1px solid #B0713E; padding: 8px 10px; font-size: .9rem; }
 .cm-cmsg-edited { display: block; margin-top: 3px; font-size: .7rem; font-style: normal; letter-spacing: .04em; color: #7E8A83; }
 .cm-cmsg-edited { text-align: right; margin-top: 4px; }
+.cm-cmsg p a { color: #E8A46A; text-decoration: underline; text-underline-offset: 3px; word-break: break-word; }
+.cm-cmsg p a:hover { color: #FFE2C4; }
