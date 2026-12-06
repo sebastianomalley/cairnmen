@@ -34,8 +34,8 @@ if (box && member) {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!ctx && !AC) return;
-      const ac = ctx || new AC(), t0 = ac.currentTime + 0.06;
-      const out = ac.createGain(); out.gain.value = n >= 12 ? 0.5 : 0.3;
+      const ac = ctx || new AC();
+      const out = ac.createGain(); out.gain.value = n >= 12 ? 0.5 : 0.17;
       const comp = ac.createDynamicsCompressor();
       out.connect(comp); comp.connect(ac.destination);
       const noise = (len) => {
@@ -62,21 +62,28 @@ if (box && member) {
         c.buffer = ir; const g = ac.createGain(); g.gain.value = wet; c.connect(g); g.connect(out); return c;
       };
       const bus = ac.createGain(); bus.connect(out); bus.connect(room(n >= 12 ? 3.4 : 0.9, n >= 12 ? 0.32 : 0.14));
+      // the stone hits, bounces once, and settles (matches the drop animation: contact at 70% and 100% of .62s)
+      const now = ac.currentTime, hits = [[now + 0.434, 1], [now + 0.62, 0.38]];
       if (n === 1) {
         // first stone, landing on earth: dull thud and a little grit
-        tone(t0, 95, 48, 0.2, 0.95, 0.3, bus);
-        hiss(t0, "lowpass", 260, 0, 0.9, 0.22, bus);
-        hiss(t0 + 0.01, "highpass", 2600, 0, 0.08, 0.08, bus);
+        hits.forEach(([t, v]) => {
+          tone(t, 95, 48, 0.2, 0.95 * v, 0.3, bus);
+          hiss(t, "lowpass", 260, 0, 0.9 * v, 0.22, bus);
+          hiss(t + 0.01, "highpass", 2600, 0, 0.08 * v, 0.08, bus);
+        });
       } else {
         // stone on stone: a hard, bright clack made of short, uneven ringing partials
         const r = 1 + (Math.min(n, 12) - 2) * 0.018;
-        [[1180, .5, .07], [1730, .42, .055], [2470, .32, .045], [3290, .22, .035], [640, .3, .05]].forEach(([f, a, d]) => tone(t0, f * r, f * r, 0, a, d, bus, 0.001));
-        hiss(t0, "bandpass", 2200 * r, 1.1, 0.7, 0.03, bus);
-        hiss(t0, "bandpass", 520, 1.2, 0.18, 0.06, bus);
+        hits.forEach(([t, v], k) => {
+          const q = r * (k ? 1.06 : 1);
+          [[1180, .5, .07], [1730, .42, .055], [2470, .32, .045], [3290, .22, .035], [640, .3, .05]].forEach(([f, a, d]) => tone(t, f * q, f * q, 0, a * v, d, bus, 0.001));
+          hiss(t, "bandpass", 2200 * q, 1.1, 0.7 * v, 0.03, bus);
+          hiss(t, "bandpass", 520, 1.2, 0.18 * v, 0.06, bus);
+        });
       }
       if (n >= 12) {
         // frame drum struck with a soft mallet: uneven membrane modes, slow fade, room tail
-        const t1 = t0 + 0.74, f = 66;
+        const t1 = ac.currentTime + 1.36, f = 66;
         hiss(t1, "lowpass", 380, 0, 0.5, 0.09, bus);
         [[1, .85, 3.6], [1.59, .32, 1.9], [2.14, .2, 1.3], [2.3, .14, 1.1], [2.65, .1, .8], [2.92, .07, .6]].forEach(([m, a, d], i) => {
           tone(t1, f * m * 1.025, f * m, 0.12, a, d, bus, 0.004);
@@ -129,7 +136,7 @@ if (box && member) {
       pile.classList.remove("land"); void pile.offsetWidth;
       setTimeout(() => pile.classList.add("land"), 560);
     }
-    if (drop) setTimeout(() => sfx(n), 560);
+    if (drop) sfx(n);
     if (drop && n >= 12) setTimeout(celebrate, 560);
     pile.classList.toggle("whole", n >= 12);
     count.classList.toggle("whole", n >= 12);
