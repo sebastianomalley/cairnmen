@@ -170,6 +170,8 @@ def week_body(i, c, r):
   <div class="wrap">
     <p class="eyebrow">Close the week</p>
     <h2>Lay your <em>stone</em></h2>
+    <div class="c-cairn" aria-hidden="true"></div>
+    <p class="c-cairn-n"></p>
     <p class="c-walk-lede">When this week feels done to you, mark it walked. It adds a stone to your trail. It's just for you, and no one's keeping score.</p>
     <button class="c-walk-btn" type="button" aria-pressed="false"><span class="c-walk-stone" aria-hidden="true"></span><span class="c-walk-label">Mark this week walked</span></button>
     <p class="c-walk-msg" role="status"></p>
@@ -185,12 +187,12 @@ def week_body(i, c, r):
 </section>''' if title == "What anger tells us" else ""
     nread = len(rd["items"]) + len(bt)
     deeper = f'''<section class="sec c-deeper">
-  <div class="wrap">
-    <details class="c-more">
-      <summary><span class="c-more-txt"><span class="c-more-k">If you want more</span><span class="c-more-h">This week's readings{" and books" if bt else ""}</span><span class="c-more-n">{nread} to choose from. Start with whatever pulls at you, or none at all.</span></span><span class="c-more-btn" aria-hidden="true"><span class="c-more-open">Show</span><span class="c-more-close">Hide</span></span></summary>
-      <ul class="c-reads c-more-list">{items}</ul>
+  <div class="wrap split">
+    <div class="side"><div class="stick"><p class="eyebrow">If you want more</p><h2>This week's <em>{"readings and books" if bt else "readings"}</em></h2><p class="side-note">{nread} to choose from. Start with whatever pulls at you, or none at all.</p></div></div>
+    <div class="main reveal">
+      <ul class="c-reads">{items}</ul>
       {"<h3 class='c-more-sub'>For the bookshelf</h3>" + books.week_books(bt, r) if bt else ""}
-    </details>
+    </div>
   </div>
 </section>''' if nread else ""
     return f'''{epi}

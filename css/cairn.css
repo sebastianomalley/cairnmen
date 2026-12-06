@@ -1680,3 +1680,24 @@ body.cm-sheet-open { overflow: hidden; }
 .cm-app .cm-msg.mine .cm-bub { border: 0; }
 .cm-app :is(.cm-person, .cm-thread) .cm-btn { background: transparent; border: 1px solid #B0713E; color: #EFE8DA; }
 .cm-app :is(.cm-person, .cm-thread) .cm-btn:hover { background: #B0713E; color: #fff; }
+/* Your cairn: one stone per week walked */
+.cairn .c-walk h2::after { margin-left: auto; margin-right: auto; background: linear-gradient(90deg, rgba(201,137,90,0), #C9895A 50%, rgba(201,137,90,0)); }
+.c-cairn { display: flex; flex-direction: column-reverse; align-items: center; min-height: 60px; margin: 30px auto 0; padding-bottom: 6px; position: relative; }
+.c-cairn::after { content: ""; position: absolute; bottom: 0; left: 50%; width: 150px; height: 12px; transform: translateX(-50%); background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.55), transparent 70%); z-index: -1; }
+.c-cstone { display: block; flex: none; margin-top: -3px; border-radius: 50% 50% 46% 54% / 60% 62% 40% 40%; transform: translateX(var(--x, 0)) rotate(var(--r, 0deg)); box-shadow: inset 0 -4px 6px rgba(0,0,0,.28), inset 0 3px 4px rgba(255,255,255,.18), 0 3px 5px rgba(0,0,0,.35); }
+.c-cempty { width: 92px; height: 22px; background: transparent !important; border: 1.5px dashed rgba(239,232,218,.3); box-shadow: none; }
+.c-cstone.drop { animation: c-drop .62s cubic-bezier(.35,0,.6,1) both; }
+@keyframes c-drop {
+  0% { transform: translate(var(--x, 0), -140px) rotate(calc(var(--r, 0deg) * -4)); opacity: 0; }
+  20% { opacity: 1; }
+  70% { transform: translate(var(--x, 0), 3px) rotate(var(--r, 0deg)) scale(1.04, .9); }
+  85% { transform: translate(var(--x, 0), -4px) rotate(var(--r, 0deg)); }
+  100% { transform: translate(var(--x, 0), 0) rotate(var(--r, 0deg)); }
+}
+.c-cstone.lift { animation: c-lift .5s ease-in both; }
+@keyframes c-lift { to { transform: translate(var(--x, 0), -70px) rotate(calc(var(--r, 0deg) * -3)); opacity: 0; } }
+.c-cairn.land { animation: c-thud .45s ease-out; }
+@keyframes c-thud { 0% { transform: translateY(0); } 30% { transform: translateY(2px); } 100% { transform: translateY(0); } }
+.c-cairn.land::before { content: ""; position: absolute; bottom: -6px; left: 50%; width: 180px; height: 30px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse, rgba(217,163,111,.45), transparent 70%); animation: c-glow 1.1s ease-out both; pointer-events: none; }
+@keyframes c-glow { from { opacity: 1; transform: translateX(-50%) scale(.6); } to { opacity: 0; transform: translateX(-50%) scale(1.4); } }
+.c-cairn-n { margin: 12px 0 0; font-family: var(--serif); font-style: italic; font-size: 1.15rem; color: #D9A36F; }
