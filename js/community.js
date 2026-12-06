@@ -2189,8 +2189,8 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
   const area = h("div", { class: "cm-area" }, screenBox, grid);
   const shellEl = h("div", { class: "cm-room-in" },
     h("div", { class: "cm-room-top" }, topLeft, recDot, h("span", { class: "cm-room-views" },
-      h("button", { type: "button", class: "cm-vbtn", "data-v": "speaker", title: "Speaker view", "aria-label": "Speaker view", onclick: () => { st.view = "speaker"; layout(); } }, svgIcon('<rect x="3" y="5" width="18" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="14" y="8" width="5" height="4" fill="currentColor"/><rect x="14" y="13" width="5" height="4" fill="none" stroke="currentColor" stroke-width="1.2"/>')),
-      h("button", { type: "button", class: "cm-vbtn", "data-v": "grid", title: "Grid view", "aria-label": "Grid view", onclick: () => { st.view = "grid"; layout(); } }, svgIcon('<rect x="3" y="5" width="18" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M9 5v14M15 5v14" stroke="currentColor" stroke-width="1.4"/>')))),
+      h("button", { type: "button", class: "cm-vbtn", "data-v": "speaker", "data-tip": "Speaker view", "aria-label": "Speaker view", onclick: () => { st.view = "speaker"; layout(); } }, svgIcon('<rect x="3" y="5" width="18" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="14" y="8" width="5" height="4" fill="currentColor"/><rect x="14" y="13" width="5" height="4" fill="none" stroke="currentColor" stroke-width="1.2"/>')),
+      h("button", { type: "button", class: "cm-vbtn", "data-v": "grid", "data-tip": "Grid view", "aria-label": "Grid view", onclick: () => { st.view = "grid"; layout(); } }, svgIcon('<rect x="3" y="5" width="18" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M9 5v14M15 5v14" stroke="currentColor" stroke-width="1.4"/>')))),
     banner, h("div", { class: "cm-room-body" }, area, side), bar);
 
   // ---------- tiles
@@ -2466,13 +2466,13 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
       h("div", { class: "cm-cgroup" },
         h("div", { class: "cm-cwrap" },
           btn(micOn ? "Mute" : "Unmute", micOn ? "mic" : "micOff", !micOn, () => co.setLocalAudio(!micOn), micOn ? "" : " off"),
-          h("button", { type: "button", class: "cm-cmenu-btn", "aria-label": "Mic and speaker options", onclick: () => { micMenu = !micMenu; camMenu = reactMenu = false; if (micMenu) loadDevices().then(paintBar); paintBar(); } }, "▾"),
+          h("button", { type: "button", class: "cm-cmenu-btn", "aria-label": "Mic and speaker options", "data-tip": "Mic and speakers", onclick: () => { micMenu = !micMenu; camMenu = reactMenu = false; if (micMenu) loadDevices().then(paintBar); paintBar(); } }, "▾"),
           micMenu ? h("div", { class: "cm-cmenu" },
             h("small", { class: "cm-cmenu-h" }, "Microphone"), devList("audioinput"),
             canPickSpeaker ? [h("small", { class: "cm-cmenu-h" }, "Speakers"), devList("audiooutput"), h("button", { type: "button", onclick: testSpeakers }, "▸ Play a test sound")] : null) : null),
         h("div", { class: "cm-cwrap" },
           btn(camOn ? "Camera" : "Camera off", camOn ? "cam" : "camOff", !camOn, () => co.setLocalVideo(!camOn), camOn ? "" : " off"),
-          h("button", { type: "button", class: "cm-cmenu-btn", "aria-label": "Camera options", onclick: () => { camMenu = !camMenu; reactMenu = micMenu = false; if (camMenu) loadDevices().then(paintBar); paintBar(); } }, "▾"),
+          h("button", { type: "button", class: "cm-cmenu-btn", "aria-label": "Camera options", "data-tip": "Camera and blur", onclick: () => { camMenu = !camMenu; reactMenu = micMenu = false; if (camMenu) loadDevices().then(paintBar); paintBar(); } }, "▾"),
           camMenu ? h("div", { class: "cm-cmenu" },
             canBlur && !st.noBlur ? [
               h("button", { type: "button", onclick: () => { camMenu = false; setBg(st.bg === "blur" ? "none" : "blur"); } }, st.bg === "blur" ? "✓ Background blurred (tap to turn off)" : "Blur background")] : h("p", {}, isPhone() ? "Blur background isn't available in phone browsers. On iPhone, use Control Center: swipe down from the top right, tap Video Effects, then Portrait." : `Blur background didn't start here${blurHint}. Daily said: ${st.noBlur || "not supported"}.`),
@@ -2522,10 +2522,10 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
   const gear = h("div", { class: "cm-pre-gear", hidden: true });
   var paintPre = () => {
     put(pre,
-      h("button", { type: "button", class: "cm-pre-b" + (st.micOn ? "" : " off"), "aria-label": st.micOn ? "Mute" : "Unmute", title: st.micOn ? "Mic on" : "Mic off", onclick: () => { st.micOn = !st.micOn; try { co.setLocalAudio(st.micOn); } catch (e) {} paintPre(); } }, svgIcon(RI[st.micOn ? "mic" : "micOff"])),
-      h("button", { type: "button", class: "cm-pre-b" + (st.camOff ? " off" : ""), "aria-label": st.camOff ? "Turn camera on" : "Turn camera off", title: st.camOff ? "Camera off" : "Camera on", onclick: () => { st.camOff = !st.camOff; try { co.setLocalVideo(!st.camOff); } catch (e) {} mirrorBox.classList.toggle("off", st.camOff); paintPre(); } }, svgIcon(RI[st.camOff ? "camOff" : "cam"])),
-      canBlur ? h("button", { type: "button", class: "cm-pre-b" + (st.bg === "blur" ? " on" : ""), "aria-label": "Blur background", title: st.bg === "blur" ? "Background blurred" : "Blur background", onclick: () => setBg(st.bg === "blur" ? "none" : "blur") }, svgIcon(RI.blur)) : null,
-      h("button", { type: "button", class: "cm-pre-b" + (gear.hidden ? "" : " on"), "aria-label": "Audio and video settings", title: "Settings", onclick: () => { gear.hidden = !gear.hidden; if (!gear.hidden) loadDevices().then(paintGear); paintPre(); } }, svgIcon(RI.gear)));
+      h("button", { type: "button", class: "cm-pre-b" + (st.micOn ? "" : " off"), "aria-label": st.micOn ? "Mute" : "Unmute", "data-tip": st.micOn ? "Mic on · tap to mute" : "Muted · tap to unmute", onclick: () => { st.micOn = !st.micOn; try { co.setLocalAudio(st.micOn); } catch (e) {} paintPre(); } }, svgIcon(RI[st.micOn ? "mic" : "micOff"])),
+      h("button", { type: "button", class: "cm-pre-b" + (st.camOff ? " off" : ""), "aria-label": st.camOff ? "Turn camera on" : "Turn camera off", "data-tip": st.camOff ? "Camera off · tap to turn on" : "Camera on · tap to turn off", onclick: () => { st.camOff = !st.camOff; try { co.setLocalVideo(!st.camOff); } catch (e) {} mirrorBox.classList.toggle("off", st.camOff); paintPre(); } }, svgIcon(RI[st.camOff ? "camOff" : "cam"])),
+      canBlur ? h("button", { type: "button", class: "cm-pre-b" + (st.bg === "blur" ? " on" : ""), "aria-label": "Blur background", "data-tip": st.bg === "blur" ? "Background blurred · tap to turn off" : "Blur your background", onclick: () => setBg(st.bg === "blur" ? "none" : "blur") }, svgIcon(RI.blur)) : null,
+      h("button", { type: "button", class: "cm-pre-b" + (gear.hidden ? "" : " on"), "aria-label": "Audio and video settings", "data-tip": gear.hidden ? "Camera, mic and speakers" : "Hide settings", onclick: () => { gear.hidden = !gear.hidden; if (!gear.hidden) loadDevices().then(paintGear); paintPre(); } }, svgIcon(RI.gear)));
   };
   const rowEl = (label, ctl, extra) => h("label", { class: "cm-pre-row" }, h("small", {}, label), ctl, extra || null);
   const paintGear = () => put(gear,
@@ -2537,10 +2537,11 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
     h("div", { class: "cm-lobby-off" }, h("b", {}, me.charAt(0).toUpperCase()), h("span", {}, "Camera's off")),
     h("span", { class: "cm-tfoot" }, me), pre);
   put(stage, h("div", { class: "cm-lobby" },
-    h("div", {}, mirrorBox, gear),
+    mirrorBox,
     h("div", { class: "cm-lobby-side" },
       h("p", { class: "eyebrow" }, "The gathering"), h("h2", {}, "Ready to ", h("em", {}, "come in?")),
-      h("button", { type: "button", class: "cm-btn cm-live-join", onclick: async e => { e.target.disabled = true; e.target.textContent = "Joining…"; try { put(stage, shellEl); await joinNow(); } catch (x) { put(stage, h("div", { class: "cm-note" }, h("p", {}, niceError(x)), h("a", { class: "cm-btn sm", href: "#s=gathering" }, "Back"))); } } }, "Join"))));
+      h("button", { type: "button", class: "cm-btn cm-live-join", onclick: async e => { e.target.disabled = true; e.target.textContent = "Joining…"; try { put(stage, shellEl); await joinNow(); } catch (x) { put(stage, h("div", { class: "cm-note" }, h("p", {}, niceError(x)), h("a", { class: "cm-btn sm", href: "#s=gathering" }, "Back"))); } } }, "Join")),
+    gear));
   paintPre(); paintGear();
   try {
     await co.startCamera({ url: st.url, token: st.token });

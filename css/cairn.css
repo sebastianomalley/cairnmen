@@ -2050,3 +2050,15 @@ body.cm-in-live .cm-app { max-width: 1240px; }
 .cm-pre-row small { display: block; margin-bottom: 4px; font-size: .64rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #8F9A93; }
 .cm-pre-row .cm-meter { margin-top: 6px; }
 @media (max-width: 700px) { .cm-lobby-side h2 { font-size: 1.7rem; } .cm-lobby .cm-live-join { width: 100%; } }
+/* Before joining: right side stays put when settings open */
+.cm-lobby { grid-template-columns: minmax(0, 1.7fr) minmax(220px, 1fr); grid-template-rows: auto auto; align-items: start; }
+.cm-lobby > .cm-lobby-vid { grid-column: 1; grid-row: 1; }
+.cm-lobby > .cm-lobby-side { grid-column: 2; grid-row: 1; align-self: center; }
+.cm-lobby > .cm-pre-gear { grid-column: 1; grid-row: 2; margin-top: 0; }
+@media (max-width: 700px) { .cm-lobby > .cm-lobby-side, .cm-lobby > .cm-pre-gear { grid-column: 1; grid-row: auto; } }
+/* Cairn tooltips: what each button does, on hover or keyboard focus */
+[data-tip] { position: relative; }
+[data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translate(-50%, 4px); z-index: 20; padding: 7px 11px; white-space: nowrap; border-radius: 3px; border-top: 2px solid #B0713E; background: #1B2420; color: #EFE8DA; font: 500 .76rem/1.2 var(--sans, "DM Sans", sans-serif); letter-spacing: .01em; box-shadow: 0 10px 24px -10px rgba(0,0,0,.85); opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; }
+[data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); transition-delay: .25s; }
+.cm-room-views [data-tip]::after { bottom: auto; top: calc(100% + 10px); border-top: 0; border-bottom: 2px solid #B0713E; }
+@media (hover: none) { [data-tip]::after { display: none; } }
