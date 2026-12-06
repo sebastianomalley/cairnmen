@@ -2277,6 +2277,7 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
     if (d.t === "hand") { d.on ? st.hands.add(from) : st.hands.delete(from); paintAll(); if (d.on && S.admin) toast(`${d.name || "Someone"} raised his hand`); }
     if (d.t === "react") floatEmoji(from, d.e);
     if (d.t === "chat") { st.chat.push({ id: String(d.id || Math.random()), name: d.name, text: String(d.text || "").slice(0, 1000), at: Date.now(), from, re: d.re || null, rx: {} }); if (st.panel !== "chat") st.unread++; paintSide(); paintBar(); }
+    if (d.t === "chat-edit") { const m = st.chat.find(x => x.id === d.id && x.from === from); if (m) { m.text = String(d.text || "").slice(0, 1000); m.edited = true; if (st.panel === "chat") paintSide(); } }
     if (d.t === "chat-react") { const m = st.chat.find(x => x.id === d.id); if (m) { const who = (m.rx[d.e] = m.rx[d.e] || []); const i = who.indexOf(d.name); d.on ? (i < 0 && who.push(d.name)) : (i >= 0 && who.splice(i, 1)); if (!who.length) delete m.rx[d.e]; if (st.panel === "chat") paintSide(); } }
     if (d.t === "bk" && d.url && d.token) moveTo(d.url, d.token, d.label, d.endsAt);
     if (d.t === "bk-home") goHome();
@@ -2358,9 +2359,16 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
         h("div", { class: "cm-cmsg-top" }, h("b", {}, m.mine ? "You" : m.name),
           h("span", { class: "cm-cmsg-acts" },
             h("button", { type: "button", "aria-label": "React", onclick: () => { st.pick = st.pick === m.id ? "" : m.id; paintSide(); } }, svgIcon(RI.smile)),
-            h("button", { type: "button", "aria-label": "Reply", onclick: () => { st.replyTo = { id: m.id, name: m.mine ? "yourself" : m.name, text: m.text }; paintSide(); } }, svgIcon('<path d="M10 7 5 12l5 5M5.5 12H14a5 5 0 0 1 5 5v1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>')))),
+            h("button", { type: "button", "aria-label": "Reply", onclick: () => { st.replyTo = { id: m.id, name: m.mine ? "yourself" : m.name, text: m.text }; paintSide(); } }, svgIcon('<path d="M10 7 5 12l5 5M5.5 12H14a5 5 0 0 1 5 5v1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>')),
+            m.mine ? h("button", { type: "button", "aria-label": "Edit", onclick: () => { st.editing = st.editing === m.id ? "" : m.id; paintSide(); } }, svgIcon('<path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>')) : null)),
         m.re ? h("div", { class: "cm-cmsg-re" }, h("b", {}, m.re.name), " ", m.re.text) : null,
-        h("p", {}, linkify(m.text)),
+        st.editing === m.id ? (() => {
+          const ed = h("input", { type: "text", class: "cm-cmsg-edit", value: m.text, maxlength: 1000 });
+          const save = () => { const t = ed.value.trim(); if (!t) return; if (t !== m.text) { m.text = t; m.edited = true; send({ t: "chat-edit", id: m.id, text: t }); } st.editing = ""; paintSide(); };
+          ed.addEventListener("keydown", e => { if (e.key === "Enter") save(); if (e.key === "Escape") { st.editing = ""; paintSide(); } });
+          setTimeout(() => { ed.focus(); ed.setSelectionRange(ed.value.length, ed.value.length); }, 0);
+          return h("div", { class: "cm-cmsg-editbox" }, ed, h("div", { class: "cm-row" }, h("button", { type: "button", class: "cm-link", onclick: () => { st.editing = ""; paintSide(); } }, "Cancel"), h("button", { type: "button", class: "cm-btn sm", onclick: save }, "Save")));
+        })() : h("p", {}, linkify(m.text), m.edited ? h("small", { class: "cm-cmsg-edited" }, " (edited)") : null),
         st.pick === m.id ? h("div", { class: "cm-cmsg-pick" }, ROOM_EMOJI.map(e => h("button", { type: "button", onclick: () => react(m, e) }, e))) : null,
         Object.keys(m.rx || {}).length ? h("div", { class: "cm-cmsg-rx" }, Object.entries(m.rx).map(([e, who]) => h("button", { type: "button", class: "cm-chip" + (who.includes(me) ? " mine" : ""), title: who.join(", "), onclick: () => react(m, e) }, e, h("b", {}, who.length)))) : null);
       const list = h("div", { class: "cm-side-list" }, st.chat.length ? st.chat.map(msgEl) : h("p", { class: "cm-empty" }, "Chat here stays in this call."));
