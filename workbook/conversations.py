@@ -1,6 +1,6 @@
 CONVERSATIONS = [
   ("How we show up", "What brought you here, and what would make this a room you can be honest in?",
-   ["What brought each of us here, in a sentence or two", "How we want to be with each other... what stays in the room, asking before advice, and passing whenever you want", "What it's like to sit shoulder to shoulder with other men, if you never have", "The buffalo and the storm... most animals run from it and stay caught in it longer. The buffalo turns and walks straight through. That's why we're here."],
+   ["What brought each of us here, in a sentence or two", "How we want to be with each other... what stays in the room, asking before advice, and passing whenever you want", "What it's like to sit shoulder to shoulder with other men, if you never have", "The buffalo and the storm... most animals run from it and stay caught in it longer. The buffalo turns and walks straight through. That's why we're here. Not to lean, per se, or put all our shit on another man, but to charge through the fucking storm together, shoulder to shoulder, breath to breath."],
    ["Notice what made you want to come", "Write a few lines on what you hope is different in twelve weeks"],
    ["What brought me here...", "What would help me be honest in this room...", "What I hope is different twelve weeks from now..."]),
   ("Play, awe and adventure", "When did you last lose track of time doing something just because it lit you up?",
