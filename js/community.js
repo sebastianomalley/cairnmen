@@ -2137,6 +2137,7 @@ const RI = {
   people: '<circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5M15.5 5.6a3.2 3.2 0 0 1 0 6M17.5 14.8c1.8.6 3 2.2 3.5 4.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
   muteAll: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9.5l5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
   rooms: '<rect x="3.5" y="4.5" width="7" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="4.5" width="7" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="13.5" width="7" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="7" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/>',
+  speaker: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
   rec: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4" fill="currentColor"/>'
 };
 const ROOM_EMOJI = ["👍", "❤️", "🙏", "🔥", "👏", "😂"];
@@ -2166,6 +2167,57 @@ async function renderLive() {
   }
 }
 
+// Heavy blur, done in his own browser: find the person in each frame, keep him sharp,
+// and soften everything behind him far more than Daily's built-in blur goes.
+let segLib = null;
+const loadSeg = () => segLib || (segLib = (async () => {
+  const V = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+  const v = await import(V + "/vision_bundle.mjs");
+  const files = await v.FilesetResolver.forVisionTasks(V + "/wasm");
+  return v.ImageSegmenter.createFromOptions(files, {
+    baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite", delegate: "GPU" },
+    runningMode: "VIDEO", outputConfidenceMasks: true, outputCategoryMask: false
+  });
+})().catch(e => { segLib = null; throw e; }));
+async function heavyBlur(deviceId) {
+  const seg = await loadSeg();
+  const cam = await navigator.mediaDevices.getUserMedia({ video: { ...(deviceId ? { deviceId: { exact: deviceId } } : {}), width: { ideal: 1280 }, height: { ideal: 720 } } });
+  const src = cam.getVideoTracks()[0];
+  const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.srcObject = cam; await v.play();
+  const W = v.videoWidth || 1280, H = v.videoHeight || 720;
+  const mk = (w, hh) => { const c = document.createElement("canvas"); c.width = w; c.height = hh; return [c, c.getContext("2d", { willReadFrequently: true })]; };
+  const [out, o] = mk(W, H), [person, pc] = mk(W, H);
+  const mw = 256, mh = Math.round(256 * H / W);
+  const [small, sm] = mk(mw, mh), [maskC, mc] = mk(mw, mh), [tiny, tc] = mk(40, Math.round(40 * H / W)), [mid, md] = mk(160, Math.round(160 * H / W));
+  const img = mc.createImageData(mw, mh);
+  let run = true, last = -1;
+  const draw = () => {
+    if (!run) return;
+    if (v.readyState >= 2 && v.currentTime !== last) {
+      last = v.currentTime;
+      sm.drawImage(v, 0, 0, mw, mh);
+      try {
+        const r = seg.segmentForVideo(small, performance.now());
+        const m = r.confidenceMasks && r.confidenceMasks[0];
+        if (m) { const f = m.getAsFloat32Array(); for (let i = 0; i < f.length; i++) img.data[i * 4 + 3] = f[i] > .15 ? Math.min(255, f[i] * 300) : 0; mc.putImageData(img, 0, 0); }
+        if (r.close) r.close();
+      } catch (e) {}
+      // Background: shrink way down and stretch back up, twice, for a deep, soft blur
+      tc.drawImage(v, 0, 0, tiny.width, tiny.height);
+      md.imageSmoothingQuality = "high"; md.drawImage(tiny, 0, 0, mid.width, mid.height);
+      o.imageSmoothingQuality = "high"; o.drawImage(mid, -20, -20, W + 40, H + 40);
+      // Him: sharp, cut out by the mask with soft edges
+      pc.clearRect(0, 0, W, H); pc.imageSmoothingQuality = "high"; pc.drawImage(maskC, 0, 0, W, H);
+      pc.globalCompositeOperation = "source-in"; pc.drawImage(v, 0, 0, W, H); pc.globalCompositeOperation = "source-over";
+      o.drawImage(person, 0, 0);
+    }
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(draw); else setTimeout(draw, 33);
+  };
+  draw();
+  const track = out.captureStream(30).getVideoTracks()[0];
+  return { track, stop: () => { run = false; try { src.stop(); track.stop(); } catch (e) {} v.srcObject = null; } };
+}
+
 async function runRoom(stage, Daily, co, cfg, myPass) {
   const me = (S.profile && S.profile.name) || nameOf(S.user.uid);
   const sup = (Daily.supportedBrowser && Daily.supportedBrowser()) || {};
@@ -2174,8 +2226,7 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
   const canShare = !isPhone();
   const st = { where: "main", url: cfg.url, token: myPass, label: "", view: "grid", blur: false, hands: new Set(), talking: new Map(), chat: [], unread: 0, panel: "", rec: false, endsAt: 0, focus: "" };
   // Background: none, blur, or the Cairn backdrop (hides the room completely). Remembered for next week.
-  st.bg = "none"; try { st.bg = localStorage.getItem("cairnBg") === "blur" || localStorage.getItem("cairnBlur") === "1" ? "blur" : "none"; } catch (e) {}
-  st.blur = st.bg !== "none";
+  st.bg = "none"; st.blur = false; // blur starts off each time; he turns it on if he wants it
   const tiles = new Map();
   const grid = h("div", { class: "cm-grid" });
   const screenBox = h("div", { class: "cm-screen", hidden: true });
@@ -2219,7 +2270,7 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
     if (vt !== t.vtrack) { t.vtrack = vt; t.video.srcObject = vt ? new MediaStream([vt]) : null; }
     t.el.classList.toggle("novid", !vt);
     if (!vt) put(t.av, (S.profiles[uid] && S.profiles[uid].photo) ? avatar(uid, 72) : h("b", {}, (nm || "?").charAt(0).toUpperCase()));
-    if (t.audio) { const at = playable(a) ? a.persistentTrack : null; if (at !== t.atrack) { t.atrack = at; t.audio.srcObject = at ? new MediaStream([at]) : null; } }
+    if (t.audio) { const at = playable(a) ? a.persistentTrack : null; if (at !== t.atrack) { t.atrack = at; t.audio.srcObject = at ? new MediaStream([at]) : null; if (st.cur && st.cur.audiooutput && t.audio.setSinkId) t.audio.setSinkId(st.cur.audiooutput).catch(() => {}); } }
     const muted = !(a && (a.state === "playable" || a.state === "sendable")) || (p.local && !p.audio);
     if (t.mic.dataset.m !== String(muted)) { t.mic.dataset.m = String(muted); put(t.mic, muted ? svgIcon(RI.micOff) : null); } t.el.classList.toggle("muted", muted);
     t.hand.hidden = !st.hands.has(p.session_id);
@@ -2408,30 +2459,93 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
   // ---------- the controls
   const btn = (label, icon, on, click, extra) => h("button", { type: "button", class: "cm-cbtn" + (on ? " on" : "") + (extra || ""), onclick: click }, h("span", { class: "cm-cico" }, svgIcon(RI[icon] || "")), h("span", {}, label));
   const setBlur = async on => setBg(on === true ? "blur" : on === false ? "none" : on);
+  // Blur: our own heavy blur first (much stronger than Daily's), Daily's built-in blur if ours can't start
+  const camBack = async () => {
+    const id = st.cur.videoinput || (st.dev.videoinput[0] && st.dev.videoinput[0].deviceId);
+    try { await co.setInputDevicesAsync({ videoSource: id }); } catch (e) { try { await co.setInputDevicesAsync({ videoDeviceId: id }); } catch (x) {} }
+  };
   const setBg = async mode => {
+    if (mode === "blur" && !st.noHeavy) {
+      try {
+        if (st.heavy) st.heavy.stop();
+        st.bgBusy = true; paintLobby(); paintBar();
+        st.heavy = await Promise.race([heavyBlur(st.cur.videoinput), new Promise((_, no) => setTimeout(() => no(new Error("blur took too long to load")), 12000))]);
+        st.bgBusy = false;
+        await co.setInputDevicesAsync({ videoSource: st.heavy.track });
+        st.bg = "blur"; st.blur = true; paintLobby(); paintBar(); return;
+      } catch (e) { console.warn("[Cairn] heavy blur", e); st.bgBusy = false; st.noHeavy = true; if (st.heavy) { st.heavy.stop(); st.heavy = null; } }
+    }
+    if (mode !== "blur" && st.heavy) { st.heavy.stop(); st.heavy = null; await camBack(); st.bg = "none"; st.blur = false; paintLobby(); paintBar(); return; }
     const proc = mode === "blur" ? { type: "background-blur", config: { strength: 1 } } : { type: "none" };
-    try { await co.updateInputSettings({ video: { processor: proc } }); st.bg = mode; st.blur = mode !== "none"; try { localStorage.setItem("cairnBg", mode); } catch (e) {} paintLobby(); }
+    try { await co.updateInputSettings({ video: { processor: proc } }); st.bg = mode; st.blur = mode !== "none"; paintLobby(); }
     catch (e) { console.warn("[Cairn] blur", e); st.noBlur = (e && e.message) || "unknown"; st.blur = false; try { localStorage.setItem("cairnBlur", "0"); } catch (x) {} toast("Blur background didn't start" + blurHint + "."); }
     paintBar();
   };
-  let camMenu = false, reactMenu = false;
+  // ---------- devices: camera, mic, speakers. Remembered for next week.
+  st.dev = { videoinput: [], audioinput: [], audiooutput: [] }; st.cur = {};
+  try { st.cur = JSON.parse(localStorage.getItem("cairnDevices") || "{}"); } catch (e) {}
+  const saveDev = () => { try { localStorage.setItem("cairnDevices", JSON.stringify(st.cur)); } catch (e) {} };
+  const loadDevices = async () => {
+    try {
+      const { devices } = await co.enumerateDevices();
+      st.dev = { videoinput: [], audioinput: [], audiooutput: [] };
+      (devices || []).forEach(d => { if (st.dev[d.kind] && d.deviceId && !st.dev[d.kind].some(x => x.deviceId === d.deviceId)) st.dev[d.kind].push(d); });
+      const inNow = co.getInputDevices ? await co.getInputDevices() : {};
+      if (inNow && inNow.camera && inNow.camera.deviceId) st.cur.videoinput = inNow.camera.deviceId;
+      if (inNow && inNow.mic && inNow.mic.deviceId) st.cur.audioinput = inNow.mic.deviceId;
+    } catch (e) {}
+  };
+  const devName = (d, i) => (d.label || "").replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, "") || (d.kind === "videoinput" ? "Camera " : d.kind === "audioinput" ? "Microphone " : "Speakers ") + (i + 1);
+  const pickDevice = async (kind, id) => {
+    st.cur[kind] = id; saveDev();
+    try {
+      if (kind === "videoinput") { if (st.heavy) { st.heavy.stop(); st.heavy = await heavyBlur(id); await co.setInputDevicesAsync({ videoSource: st.heavy.track }); } else await co.setInputDevicesAsync({ videoDeviceId: id }); }
+      if (kind === "audioinput") await co.setInputDevicesAsync({ audioDeviceId: id });
+      if (kind === "audiooutput") document.querySelectorAll(".cm-room audio, .cm-room-sfx").forEach(a => a.setSinkId && a.setSinkId(id).catch(() => {}));
+    } catch (x) { toast("Couldn't switch to that one. Is it plugged in?"); }
+    paintLobby(); paintBar();
+  };
+  const canPickSpeaker = typeof HTMLMediaElement !== "undefined" && "setSinkId" in HTMLMediaElement.prototype;
+  // A short, soft two-note chime for testing speakers, made right here so there's no file to load
+  const chimeUrl = (() => {
+    const rate = 22050, len = Math.floor(rate * 1.1), buf = new DataView(new ArrayBuffer(44 + len * 2));
+    const w = (o, str) => [...str].forEach((c, i) => buf.setUint8(o + i, c.charCodeAt(0)));
+    w(0, "RIFF"); buf.setUint32(4, 36 + len * 2, true); w(8, "WAVE"); w(12, "fmt "); buf.setUint32(16, 16, true); buf.setUint16(20, 1, true); buf.setUint16(22, 1, true);
+    buf.setUint32(24, rate, true); buf.setUint32(28, rate * 2, true); buf.setUint16(32, 2, true); buf.setUint16(34, 16, true); w(36, "data"); buf.setUint32(40, len * 2, true);
+    for (let i = 0; i < len; i++) { const t = i / rate; const n1 = Math.sin(2 * Math.PI * 523.25 * t) * Math.exp(-4 * t); const n2 = t > .22 ? Math.sin(2 * Math.PI * 783.99 * (t - .22)) * Math.exp(-4 * (t - .22)) : 0; buf.setInt16(44 + i * 2, Math.max(-1, Math.min(1, (n1 + n2) * .32)) * 32767, true); }
+    return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+  })();
+  const testSpeakers = async () => { const a = new Audio(chimeUrl); a.className = "cm-room-sfx"; if (st.cur.audiooutput && a.setSinkId) { try { await a.setSinkId(st.cur.audiooutput); } catch (e) {} } a.play().catch(() => {}); };
+  const devSelect = kind => h("select", { class: "cm-dev", "aria-label": kind, onchange: e => pickDevice(kind, e.target.value) },
+    st.dev[kind].length ? st.dev[kind].map((d, i) => h("option", { value: d.deviceId, selected: d.deviceId === st.cur[kind] }, devName(d, i))) : h("option", {}, "Default"));
+  const devList = kind => st.dev[kind].map((d, i) => h("button", { type: "button", class: "cm-devpick", onclick: () => { camMenu = micMenu = false; pickDevice(kind, d.deviceId); } }, (d.deviceId === st.cur[kind] ? "✓ " : "") + devName(d, i)));
+  // The mic meter: a bar that moves when he talks
+  st.level = 0;
+  co.on("local-audio-level", e => { st.level = (e && e.audioLevel) || 0; const m = document.querySelectorAll(".cm-meter i"); m.forEach(x => x.style.transform = `scaleX(${Math.min(1, st.level * 4)})`); });
+
+  let camMenu = false, reactMenu = false, micMenu = false;
   function paintBar() {
     const lp = (co.participants() || {}).local || {};
     const micOn = !!lp.audio, camOn = !!lp.video, hand = st.hands.has(lp.session_id);
     put(bar,
       h("div", { class: "cm-cgroup" },
-        btn(micOn ? "Mute" : "Unmute", micOn ? "mic" : "micOff", !micOn, () => co.setLocalAudio(!micOn), micOn ? "" : " off"),
+        h("div", { class: "cm-cwrap" },
+          btn(micOn ? "Mute" : "Unmute", micOn ? "mic" : "micOff", !micOn, () => co.setLocalAudio(!micOn), micOn ? "" : " off"),
+          h("button", { type: "button", class: "cm-cmenu-btn", "aria-label": "Mic and speaker options", onclick: () => { micMenu = !micMenu; camMenu = reactMenu = false; if (micMenu) loadDevices().then(paintBar); paintBar(); } }, "▾"),
+          micMenu ? h("div", { class: "cm-cmenu" },
+            h("small", { class: "cm-cmenu-h" }, "Microphone"), devList("audioinput"),
+            canPickSpeaker ? [h("small", { class: "cm-cmenu-h" }, "Speakers"), devList("audiooutput"), h("button", { type: "button", onclick: testSpeakers }, "▸ Play a test sound")] : null) : null),
         h("div", { class: "cm-cwrap" },
           btn(camOn ? "Camera" : "Camera off", camOn ? "cam" : "camOff", !camOn, () => co.setLocalVideo(!camOn), camOn ? "" : " off"),
-          h("button", { type: "button", class: "cm-cmenu-btn", "aria-label": "Camera options", onclick: () => { camMenu = !camMenu; reactMenu = false; paintBar(); } }, "▾"),
+          h("button", { type: "button", class: "cm-cmenu-btn", "aria-label": "Camera options", onclick: () => { camMenu = !camMenu; reactMenu = micMenu = false; if (camMenu) loadDevices().then(paintBar); paintBar(); } }, "▾"),
           camMenu ? h("div", { class: "cm-cmenu" },
             canBlur && !st.noBlur ? [
-              h("button", { type: "button", onclick: () => { camMenu = false; setBg(st.bg === "blur" ? "none" : "blur"); } }, st.bg === "blur" ? "✓ Background blurred (tap to turn off)" : "Blur background")] : h("p", {}, isPhone() ? "Blur background isn't available in phone browsers. On iPhone, use Control Center: swipe down from the top right, tap Video Effects, then Portrait." : `Blur background didn't start here${blurHint}. Daily said: ${st.noBlur || "not supported"}.`),
-            h("button", { type: "button", onclick: () => { camMenu = false; co.cycleCamera && co.cycleCamera(); paintBar(); } }, "Switch camera")) : null)),
+              h("button", { type: "button", onclick: () => { camMenu = false; setBg(st.bg === "blur" ? "none" : "blur"); } }, st.bgBusy ? "Blurring…" : st.bg === "blur" ? "✓ Background blurred (tap to turn off)" : "Blur background")] : h("p", {}, isPhone() ? "Blur background isn't available in phone browsers. On iPhone, use Control Center: swipe down from the top right, tap Video Effects, then Portrait." : `Blur background didn't start here${blurHint}. Daily said: ${st.noBlur || "not supported"}.`),
+            st.dev.videoinput.length > 1 ? [h("small", { class: "cm-cmenu-h" }, "Camera"), devList("videoinput")] : null) : null)),
       h("div", { class: "cm-cgroup" },
         canShare ? btn(lp.screen ? "Stop sharing" : "Share", "share", !!lp.screen, () => lp.screen ? co.stopScreenShare() : co.startScreenShare()) : null,
         btn(hand ? "Lower hand" : "Raise hand", "hand", hand, () => { const on = !hand; on ? st.hands.add(lp.session_id) : st.hands.delete(lp.session_id); send({ t: "hand", on, name: me }); paintAll(); }),
-        h("div", { class: "cm-cwrap" }, btn("React", "smile", reactMenu, () => { reactMenu = !reactMenu; camMenu = false; paintBar(); }),
+        h("div", { class: "cm-cwrap" }, btn("React", "smile", reactMenu, () => { reactMenu = !reactMenu; camMenu = micMenu = false; paintBar(); }),
           reactMenu ? h("div", { class: "cm-cmenu cm-emojis" }, ROOM_EMOJI.map(e => h("button", { type: "button", onclick: () => { reactMenu = false; send({ t: "react", e }); floatEmoji(lp.session_id, e); paintBar(); } }, e))) : null),
         btn("Chat", "chat", st.panel === "chat", () => { st.panel = st.panel === "chat" ? "" : "chat"; paintSide(); paintBar(); }, st.unread ? " dot" : ""),
         btn("People", "people", st.panel === "people", () => { st.panel = st.panel === "people" ? "" : "people"; paintSide(); paintBar(); }),
@@ -2452,34 +2566,56 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
   co.on("left-meeting", () => { if (!moving) go("#s=gathering"); });
 
   async function joinNow() {
-    await co.join({ url: st.url, token: st.token, userName: me, startAudioOff: true });
+    await co.join({ url: st.url, token: st.token, userName: me, startAudioOff: true, startVideoOff: st.camOff === true });
     try { co.startRemoteParticipantsAudioLevelObserver && co.startRemoteParticipantsAudioLevelObserver(150); co.startLocalAudioLevelObserver && co.startLocalAudioLevelObserver(150); } catch (e) {}
     if (st.bg !== "none" && canBlur) setBg(st.bg);
     paintAll();
   }
 
+  S.viewUnsubs.push(() => { if (st.heavy) { st.heavy.stop(); st.heavy = null; } });
   // The mirror follows the camera, so blur and the backdrop show here before he goes in
   function paintLobby() {
     const v = stage.querySelector(".cm-lobby-v"); if (!v) return;
     const lp = (co.participants() || {}).local, vt = lp && lp.tracks && lp.tracks.video && lp.tracks.video.persistentTrack;
     if (vt && (!v.srcObject || v.srcObject.getVideoTracks()[0] !== vt)) { v.muted = true; v.srcObject = new MediaStream([vt]); }
-    const sw = stage.querySelector(".cm-switch input"); if (sw) sw.checked = st.bg === "blur";
+    stage.querySelectorAll(".cm-switch").forEach(l => { if (/Blur/.test(l.textContent) || l.dataset.blur) { l.dataset.blur = "1"; const i = l.querySelector("input"); i.checked = st.bg === "blur" || !!st.bgBusy; i.disabled = !!st.bgBusy; l.lastChild.textContent = st.bgBusy ? "Blurring…" : "Blur background"; } });
   }
   co.on("participant-updated", paintLobby); co.on("track-started", paintLobby); co.on("input-settings-updated", () => setTimeout(paintLobby, 50));
-  // ---------- a quick mirror first, then in
+  // ---------- the mirror: check yourself, pick your gear, then in
+  st.camOff = false;
+  const mirrorV = h("video", { autoplay: true, playsinline: true, class: "cm-lobby-v" });
+  const sw = (label, on, change, cls) => h("label", { class: "cm-switch" + (cls || "") }, h("input", { type: "checkbox", role: "switch", checked: on, onchange: e => change(e.target.checked) }), h("span", { class: "cm-switch-track", "aria-hidden": "true" }), h("span", {}, label));
+  const rowEl = (icon, label, ctl, extra) => h("div", { class: "cm-lrow" }, h("span", { class: "cm-lrow-ico" }, svgIcon(RI[icon])), h("div", { class: "cm-lrow-main" }, h("small", {}, label), ctl, extra || null));
+  const lobbyGear = h("div", { class: "cm-lgear" });
+  const paintGear = () => put(lobbyGear,
+    rowEl("cam", "Camera", devSelect("videoinput")),
+    rowEl("mic", "Microphone", devSelect("audioinput"), h("span", { class: "cm-meter", title: "Talk and watch it move" }, h("i"))),
+    canPickSpeaker ? rowEl("speaker", "Speakers", h("div", { class: "cm-lrow-pair" }, devSelect("audiooutput"), h("button", { type: "button", class: "cm-link", onclick: testSpeakers }, "Test"))) : null,
+    h("div", { class: "cm-lswitches" },
+      sw("Camera on", !st.camOff, on => { st.camOff = !on; co.setLocalVideo(on); mirrorBox.classList.toggle("off", !on); }),
+      canBlur ? sw("Blur background", st.bg === "blur", on => setBg(on ? "blur" : "none")) : null),
+    !canBlur && isPhone() ? h("p", { class: "cm-live-tip" }, "On iPhone, blur from Control Center: swipe down from the top right, tap Video Effects, then Portrait.") : null);
+  const mirrorBox = h("div", { class: "cm-lobby-vid" }, mirrorV, h("div", { class: "cm-lobby-off" }, h("b", {}, me.charAt(0).toUpperCase()), h("span", {}, "Camera's off")), h("span", { class: "cm-tfoot" }, me));
   put(stage, h("div", { class: "cm-lobby" },
-    h("div", { class: "cm-lobby-vid" }, h("video", { autoplay: true, playsinline: true, class: "cm-lobby-v" })),
+    mirrorBox,
     h("div", { class: "cm-lobby-side" },
       h("p", { class: "eyebrow" }, "Before you go in"), h("h2", {}, "Check your ", h("em", {}, "mirror")),
-      h("p", { class: "cm-live-sub" }, "You'll join muted. Unmute when you're ready to talk."),
-      canBlur ? h("label", { class: "cm-switch" }, h("input", { type: "checkbox", role: "switch", checked: st.bg === "blur", onchange: e => setBg(e.target.checked ? "blur" : "none") }), h("span", { class: "cm-switch-track", "aria-hidden": "true" }), h("span", {}, "Blur background")) : (isPhone() ? h("p", { class: "cm-live-tip" }, "On iPhone, blur from Control Center: swipe down from the top right, tap Video Effects, then Portrait.") : null),
-      h("button", { type: "button", class: "cm-btn cm-live-join", onclick: async e => { e.target.disabled = true; e.target.textContent = "Joining…"; try { put(stage, shellEl); await joinNow(); } catch (x) { put(stage, h("div", { class: "cm-note" }, h("p", {}, niceError(x)), h("a", { class: "cm-btn sm", href: "#s=gathering" }, "Back"))); } } }, "Join the room"))));
+      lobbyGear,
+      h("button", { type: "button", class: "cm-btn cm-live-join", onclick: async e => { e.target.disabled = true; e.target.textContent = "Joining…"; try { put(stage, shellEl); await joinNow(); } catch (x) { put(stage, h("div", { class: "cm-note" }, h("p", {}, niceError(x)), h("a", { class: "cm-btn sm", href: "#s=gathering" }, "Back"))); } } }, "Join the room"),
+      h("p", { class: "cm-lobby-note" }, "You'll join muted. Unmute when you're ready to talk."))));
+  paintGear();
   try {
     await co.startCamera({ url: st.url, token: st.token });
-    const lp = co.participants().local, vt = lp && lp.tracks && lp.tracks.video && lp.tracks.video.persistentTrack;
-    const v = stage.querySelector(".cm-lobby-v"); if (v && vt) { v.muted = true; v.srcObject = new MediaStream([vt]); }
+    if (st.cur.videoinput || st.cur.audioinput) { try { await co.setInputDevicesAsync({ ...(st.cur.videoinput ? { videoDeviceId: st.cur.videoinput } : {}), ...(st.cur.audioinput ? { audioDeviceId: st.cur.audioinput } : {}) }); } catch (e) {} }
+    try { co.startLocalAudioLevelObserver && co.startLocalAudioLevelObserver(100); } catch (e) {}
+    await loadDevices(); paintGear(); paintLobby();
     if (st.bg !== "none" && canBlur) setBg(st.bg);
   } catch (e) { /* the mirror is a nice-to-have; joining still works */ }
+  if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+    const onChange = () => loadDevices().then(() => { if (stage.contains(lobbyGear)) paintGear(); paintBar(); });
+    navigator.mediaDevices.addEventListener("devicechange", onChange);
+    S.viewUnsubs.push(() => navigator.mediaDevices.removeEventListener("devicechange", onChange));
+  }
 }
 
 // Passes: a signed token per man, made right here in Jason's browser with his Daily key

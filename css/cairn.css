@@ -2006,3 +2006,30 @@ body.cm-in-live .cm-app { max-width: 1240px; }
 .cm-switch input:checked + .cm-switch-track { background: #B0713E; border-color: #B0713E; }
 .cm-switch input:checked + .cm-switch-track::after { transform: translateX(18px); }
 .cm-switch input:focus-visible + .cm-switch-track { outline: 2px solid #E8A46A; outline-offset: 2px; }
+/* ===== The mirror, polished ===== */
+.cm-lobby { grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); gap: 28px; padding: 24px; background: radial-gradient(ellipse at 0% 0%, rgba(176,113,62,.12), transparent 50%), #141C18; }
+.cm-lobby-vid { position: relative; box-shadow: 0 20px 50px -24px rgba(0,0,0,.9); border: 1px solid rgba(239,232,218,.1); }
+.cm-lobby-vid .cm-tfoot { z-index: 2; }
+.cm-lobby-off { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #A9B2AC; font-size: .85rem; background: #1B2420; }
+.cm-lobby-off b { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: #2C3631; color: #EFE8DA; font-family: var(--serif); font-size: 2.4rem; font-weight: 400; }
+.cm-lobby-vid.off .cm-lobby-off { display: flex; }
+.cm-lobby-vid.off video { visibility: hidden; }
+.cm-lgear { margin: 18px 0 4px; display: grid; gap: 12px; }
+.cm-lrow { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; }
+.cm-lrow-ico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(239,232,218,.06); color: #D9A36F; margin-top: 14px; }
+.cm-lrow-ico svg { width: 18px; height: 18px; }
+.cm-lrow-main small { display: block; margin-bottom: 4px; font-size: .66rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #8F9A93; }
+.cm-lrow-pair { display: flex; gap: 10px; align-items: center; }
+.cm-lrow-pair .cm-dev { flex: 1; }
+.cm-lrow-pair .cm-link { color: #D9A36F; font-size: .85rem; white-space: nowrap; }
+.cm-dev { width: 100%; min-width: 0; padding: 9px 32px 9px 11px; border: 1px solid rgba(239,232,218,.18); border-radius: 3px; background: rgba(0,0,0,.25) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23D9A36F' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 11px center; color: #EFE8DA; font: inherit; font-size: .88rem; appearance: none; -webkit-appearance: none; text-overflow: ellipsis; }
+.cm-dev:focus { outline: 2px solid #B0713E; outline-offset: 1px; }
+.cm-dev option { background: #1B2420; color: #EFE8DA; }
+.cm-meter { display: block; height: 4px; margin-top: 7px; border-radius: 2px; background: rgba(239,232,218,.1); overflow: hidden; }
+.cm-meter i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #8E9A78, #D9A36F 70%, #E8A46A); transform-origin: left; transform: scaleX(0); transition: transform .08s linear; }
+.cm-lswitches { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 4px; padding-top: 12px; border-top: 1px solid rgba(239,232,218,.08); }
+.cm-lswitches .cm-switch { margin: 0; }
+.cm-lobby .cm-live-join { width: 100%; margin-top: 18px; padding: 15px; font-size: .8rem; }
+.cm-lobby-note { margin: 10px 0 0; text-align: center; font-size: .8rem; color: #8F9A93; }
+.cm-cmenu-h { display: block; margin: 8px 10px 2px; font-size: .62rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #8F9A93; }
+.cm-cmenu .cm-devpick { font-size: .84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 280px; }
