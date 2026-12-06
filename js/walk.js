@@ -30,12 +30,12 @@ if (box && member) {
     return el;
   }
   // The twelfth stone: the cairn lights up stone by stone, embers rise, the light opens up
-  function sfx(n) {
+  function sfx(n, ctx) {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      const ac = new AC(), t0 = ac.currentTime + 0.06;
-      const out = ac.createGain(); out.gain.value = n >= 12 ? 0.32 : 0.16;
+      if (!ctx && !AC) return;
+      const ac = ctx || new AC(), t0 = ac.currentTime + 0.06;
+      const out = ac.createGain(); out.gain.value = n >= 12 ? 0.5 : 0.3;
       const comp = ac.createDynamicsCompressor();
       out.connect(comp); comp.connect(ac.destination);
       const noise = (len) => {
@@ -43,35 +43,47 @@ if (box && member) {
         for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         const s = ac.createBufferSource(); s.buffer = b; return s;
       };
-      const env = (g, t, peak, dec) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dec); };
-      const hiss = (t, type, freq, q, peak, dec, len) => {
-        const k = noise(len), f = ac.createBiquadFilter(), g = ac.createGain();
+      const env = (g, t, peak, dec, att = 0.002) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + dec); };
+      const hiss = (t, type, freq, q, peak, dec, dest = out) => {
+        const k = noise(dec + 0.05), f = ac.createBiquadFilter(), g = ac.createGain();
         f.type = type; f.frequency.value = freq; if (q) f.Q.value = q;
-        k.connect(f); f.connect(g); g.connect(out); env(g, t, peak, dec); k.start(t); k.stop(t + len);
+        k.connect(f); f.connect(g); g.connect(dest); env(g, t, peak, dec); k.start(t); k.stop(t + dec + 0.05);
       };
-      const tone = (t, f0, f1, glide, peak, dec) => {
+      const tone = (t, f0, f1, glide, peak, dec, dest = out, att) => {
         const o = ac.createOscillator(), g = ac.createGain();
-        o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + glide);
-        o.connect(g); g.connect(out); env(g, t, peak, dec); o.start(t); o.stop(t + dec + 0.05);
+        o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + glide);
+        o.connect(g); g.connect(dest); env(g, t, peak, dec, att); o.start(t); o.stop(t + dec + 0.05);
       };
+      // a little room, so things ring out instead of stopping dead
+      const room = (secs, wet) => {
+        const c = ac.createConvolver(), len = Math.floor(ac.sampleRate * secs);
+        const ir = ac.createBuffer(2, len, ac.sampleRate);
+        for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+        c.buffer = ir; const g = ac.createGain(); g.gain.value = wet; c.connect(g); g.connect(out); return c;
+      };
+      const bus = ac.createGain(); bus.connect(out); bus.connect(room(n >= 12 ? 3.4 : 0.9, n >= 12 ? 0.32 : 0.14));
       if (n === 1) {
         // first stone, landing on earth: dull thud and a little grit
-        tone(t0, 95, 48, 0.2, 0.9, 0.32);
-        hiss(t0, "lowpass", 220, 0, 0.8, 0.25, 0.3);
-        hiss(t0 + 0.01, "highpass", 2400, 0, 0.12, 0.09, 0.12);
+        tone(t0, 95, 48, 0.2, 0.95, 0.3, bus);
+        hiss(t0, "lowpass", 260, 0, 0.9, 0.22, bus);
+        hiss(t0 + 0.01, "highpass", 2600, 0, 0.08, 0.08, bus);
       } else {
-        // stone on stone, pitch rising a touch as the pile grows
-        const w = Math.min(n, 12);
-        hiss(t0, "bandpass", 360 + w * 12, 1.4, 0.9, 0.22, 0.3);
-        tone(t0, 128 + w * 2, 66, 0.18, 0.8, 0.3);
+        // stone on stone: a hard, bright clack made of short, uneven ringing partials
+        const r = 1 + (Math.min(n, 12) - 2) * 0.018;
+        [[1180, .5, .07], [1730, .42, .055], [2470, .32, .045], [3290, .22, .035], [640, .3, .05]].forEach(([f, a, d]) => tone(t0, f * r, f * r, 0, a, d, bus, 0.001));
+        hiss(t0, "bandpass", 2200 * r, 1.1, 0.7, 0.03, bus);
+        hiss(t0, "bandpass", 520, 1.2, 0.18, 0.06, bus);
       }
       if (n >= 12) {
-        // low drum as the ring opens
-        const t1 = t0 + 0.74;
-        tone(t1, 82, 44, 0.5, 1.0, 2.6);
-        hiss(t1, "lowpass", 260, 0, 0.5, 0.35, 0.4);
+        // frame drum struck with a soft mallet: uneven membrane modes, slow fade, room tail
+        const t1 = t0 + 0.74, f = 66;
+        hiss(t1, "lowpass", 380, 0, 0.5, 0.09, bus);
+        [[1, .85, 3.6], [1.59, .32, 1.9], [2.14, .2, 1.3], [2.3, .14, 1.1], [2.65, .1, .8], [2.92, .07, .6]].forEach(([m, a, d], i) => {
+          tone(t1, f * m * 1.025, f * m, 0.12, a, d, bus, 0.004);
+          if (i === 0) tone(t1, f * 1.004, f * 1.004, 0, a * .35, d * .9, bus, 0.004);
+        });
       }
-      setTimeout(() => ac.close && ac.close(), n >= 12 ? 4000 : 1200);
+      if (!ctx) setTimeout(() => ac.close && ac.close(), n >= 12 ? 6000 : 1500);
     } catch (e) {}
   }
   function celebrate() {
