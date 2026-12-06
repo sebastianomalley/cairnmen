@@ -1730,3 +1730,8 @@ body.cm-sheet-open { overflow: hidden; }
 .c-wheel-dl svg { vertical-align: -3px; margin-right: 8px; color: #B0713E; transition: transform .25s ease; }
 .c-wheel-dl:hover { color: #8A5428; border-color: #B0713E; }
 .c-wheel-dl:hover svg { transform: translateY(2px); }
+/* The closing poem: by the fire */
+.c-poem { background: radial-gradient(ellipse at 50% 30%, #3A2C21, #221A14 70%); color: #EFE8DA; }
+.cairn .c-poem h2, .c-poem-lede { color: #EFE8DA; }
+.cairn .c-poem h2 em { color: #D9A36F; }
+.c-poem-card { box-shadow: 0 0 80px -10px rgba(217,163,111,.35), 0 30px 60px -30px #000; }
