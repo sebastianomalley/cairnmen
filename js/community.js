@@ -2213,10 +2213,10 @@ function liveSetupCard() {
     } }, "Save and make passes");
     const row = (label, ...el) => h("label", { class: "cm-lc-row" }, h("span", {}, label), ...el);
     put(card, h("h2", {}, "Wednesday room"),
-      h("p", { class: "cm-small" }, "The men see a Wednesday card in Base Camp with RSVP and a Join button that opens 15 minutes early. Each man gets his own pass, so only your group can get in. Yours has the host controls (mute everyone, remove someone, record)."),
+      h("p", { class: "cm-small" }, "The men see the gathering card under Gathering (and at the top of Base Camp) with RSVP and a Join button that opens 15 minutes early. Each man gets his own pass, so only your group can get in. Yours has the host controls (mute everyone, remove someone, record)."),
       row("Room link", url),
       h("div", { class: "cm-lc-grid" }, row("Day", day), row("Starts", time), row("Minutes", mins), row("Time zone", tz)),
-      h("label", { class: "cm-lc-check" }, rec, h("span", {}, "Record each session automatically for the recap (about $1.20 a session on Daily)")),
+      h("label", { class: "cm-lc-check" }, rec, h("span", {}, "Record each session automatically for the recap (about $1 to $2 per session, paid to Daily)")),
       h("p", { class: "cm-label" }, "Your Daily key"), key,
       h("div", { class: "cm-lc-dom" }, dom, find),
       h("details", { class: "cm-lc-help" }, h("summary", {}, "Where do I find these?"),
