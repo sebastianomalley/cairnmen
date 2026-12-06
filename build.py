@@ -6,6 +6,7 @@ import os, re, sys, hashlib
 sys.path.insert(0, "workbook")
 from conversations import CONVERSATIONS
 import books
+from notes import FROM_JASON
 from readings import READINGS, BOOKS
 from closing import POEMS, QUOTES
 from wheel import wheel_svg, WHEEL_HOW
@@ -196,7 +197,11 @@ def week_body(i, c, r):
     </div>
   </div>
 </section>''' if nread else ""
+    fj = FROM_JASON.get(title)
+    fromj = ('<section class="sec c-from"><div class="wrap"><article class="c-from-card reveal"><p class="eyebrow">From Jason</p>'
+             + "".join(f'<p>{t}</p>' for t in fj[:-1]) + f'<p class="c-from-q">{fj[-1]}</p></article></div></section>') if fj else ""
     return f'''{epi}
+{fromj}
 <section class="sec c-sand">
   <div class="wrap split">
     <div class="side"><div class="stick"><p class="eyebrow">When we gather</p><h2>What we might <em>talk about</em></h2><p class="side-note">Starting points, not answers. Come at it from wherever you are.</p></div></div>

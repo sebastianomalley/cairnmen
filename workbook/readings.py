@@ -32,7 +32,9 @@ READINGS = {
 "Seen, heard and valued": {
   "try": ["Try the name tag experiment. Next time you're at the grocery store, a restaurant, anywhere someone's wearing a name tag, work their name into the conversation. Bonus if you can catch it without them noticing you looked. The end works, like \"Thanks, Mike, have a great day.\" Even better is early, like \"Hey Maria, how's your day going?\" Then pay attention to what comes after, and how it compares to the times you don't use someone's name. Strangers are the point, people who might feel invisible most of their shift. If you come up with your own version, even better.",
           "See if you can help one person feel seen. Try the name tag experiment, or your own version. If that doesn't feel like you, maybe something else small does. It might feel awkward the first time, and that's normal. There's a page for it at the back of your workbook.",
-          "If it feels right, share something here you usually keep to yourself."],
+          "If it feels right, share something here you usually keep to yourself.",
+          "Catch someone making a small change and celebrate it. A high five, a text, a \"that's fucking awesome.\"",
+          "If someone gave you their time or advice lately, send them a real thank-you card. A small token if you want, ten bucks or less. The card is plenty."],
   "items": [
     ("The Power of Vulnerability", "Brené Brown, TEDxHouston", "Watch", "https://www.ted.com/talks/brene_brown_the_power_of_vulnerability", "20 minutes on why being seen takes courage, and why it's worth it."),
     ("What the World Needs From Men", "Dan Doty, TEDxBozeman", "Watch", "https://www.youtube.com/watch?v=DdAHdbULmNg", "20 minutes on why men need to come together."),
@@ -51,7 +53,8 @@ READINGS = {
 "Body and breath": {
   "try": ["A few slow breaths before a meal, and see what you notice.",
           "Get outside and move however feels right.",
-          "Put one thing that refills you on the calendar this week, and treat it like a meeting you can't miss."],
+          "Put one thing that refills you on the calendar this week, and treat it like a meeting you can't miss.",
+          "If you're up for going deeper, try one class that asks something of your body. Boxing, jiu-jitsu, climbing, whatever calls to you. Just one. Notice how you carry yourself after."],
   "items": [
     ("Physical, Mental, Emotional, and Spiritual Health Are One", "Murray Blehart", "Read", "", "Health is more than the body, and none of it needs religion."),
     ("The History of Fitness", "Lance Dalleck and Len Kravitz, University of New Mexico", "Read", "https://www.unm.edu/~lkravitz/Article%20folder/history.html", "From hunter-gatherers to the modern gym. How far we've drifted from moving every day."),
@@ -107,8 +110,11 @@ READINGS = {
   ]},
 "Letting go": {
   "try": ["A few minutes of stillness. Whatever comes up, let it come and let it go.",
-          "Notice a coincidence that feels like more than chance. No need to explain it."],
+          "Notice a coincidence that feels like more than chance. No need to explain it.",
+          "Next time something's eating at you, move first. Run, walk, lift. Then check in and see if there's still something to fix.",
+          "When something comes up, try just naming it. You don't have to do anything with it yet."],
   "items": [
+    ("The Book of Awakening", "Mark Nepo", "Book", "https://bookshop.org/search?keywords=the+book+of+awakening+mark+nepo", "A short reading for every day of the year. A good way to practice sitting with it, one morning at a time."),
     ("Key to Freedom", "Robina Courtin", "Watch", "https://www.youtube.com/@RobinaCourtinYouTube", "A short documentary about a Buddhist nun teaching meditation to men in prison, and what it means to free your mind wherever you are."),
     ("Why You Need to Get to Know Your Shadow Self", "Psychology Today", "Read", "https://www.psychologytoday.com/us/blog/buddhist-psychology-east-meets-west/202407/why-you-need-to-get-to-know-your-shadow-self", "Jung's shadow, explained plainly."),
     ("Synchronicity", "Psychology Today", "Read", "https://www.psychologytoday.com/us/basics/synchronicity", "Jung's meaningful coincidences, with the believers and the skeptics both heard out."),
