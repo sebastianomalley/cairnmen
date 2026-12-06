@@ -239,7 +239,7 @@ PAGES["index.html"] = ("", "Cairn | A gathering of men",
   <div class="orbs c-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="c-land-inner">
     <div class="c-biglogo-wrap">{LOGO_BIG}</div>
-    <p class="c-land-lede">A place to show up as you are, be heard, and sit alongside other men doing the same.</p>
+    <p class="c-land-lede">Shoulder to shoulder. Breath to breath.</p>
     <p class="c-land-sub">Once a week for twelve weeks. Share or just listen.</p>
     <div class="btn-row c-land-btns">
       <a class="btn btn-stone" href="join/">Get on the list</a>
