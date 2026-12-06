@@ -2368,7 +2368,7 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
           ed.addEventListener("keydown", e => { if (e.key === "Enter") save(); if (e.key === "Escape") { st.editing = ""; paintSide(); } });
           setTimeout(() => { ed.focus(); ed.setSelectionRange(ed.value.length, ed.value.length); }, 0);
           return h("div", { class: "cm-cmsg-editbox" }, ed, h("div", { class: "cm-row" }, h("button", { type: "button", class: "cm-link", onclick: () => { st.editing = ""; paintSide(); } }, "Cancel"), h("button", { type: "button", class: "cm-btn sm", onclick: save }, "Save")));
-        })() : h("p", {}, linkify(m.text), m.edited ? h("small", { class: "cm-cmsg-edited" }, " (edited)") : null),
+        })() : [h("p", {}, linkify(m.text)), m.edited ? h("small", { class: "cm-cmsg-edited" }, "Edited") : null],
         st.pick === m.id ? h("div", { class: "cm-cmsg-pick" }, ROOM_EMOJI.map(e => h("button", { type: "button", onclick: () => react(m, e) }, e))) : null,
         Object.keys(m.rx || {}).length ? h("div", { class: "cm-cmsg-rx" }, Object.entries(m.rx).map(([e, who]) => h("button", { type: "button", class: "cm-chip" + (who.includes(me) ? " mine" : ""), title: who.join(", "), onclick: () => react(m, e) }, e, h("b", {}, who.length)))) : null);
       const list = h("div", { class: "cm-side-list" }, st.chat.length ? st.chat.map(msgEl) : h("p", { class: "cm-empty" }, "Chat here stays in this call."));

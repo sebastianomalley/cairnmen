@@ -2066,3 +2066,5 @@ body.cm-in-live .cm-app { max-width: 1240px; }
 .cm-cmsg-editbox .cm-row { display: flex; justify-content: flex-end; gap: 12px; margin-top: 6px; align-items: center; }
 .cm-cmsg-editbox .cm-link { color: #A9B2AC; font-size: .82rem; }
 .cm-cmsg-edited { color: #8F9A93; font-size: .74rem; font-style: italic; }
+.cm-app input.cm-cmsg-edit[type=text] { background: rgba(0,0,0,.3); color: #EFE8DA; border: 1px solid #B0713E; padding: 8px 10px; font-size: .9rem; }
+.cm-cmsg-edited { display: block; margin-top: 3px; font-size: .7rem; font-style: normal; letter-spacing: .04em; color: #7E8A83; }
