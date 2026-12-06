@@ -72,13 +72,28 @@ if (box && member) {
           hiss(t + 0.01, "highpass", 2600, 0, 0.08 * v, 0.08, bus);
         });
       } else {
-        // stone on stone: a hard, bright clack made of short, uneven ringing partials
-        const r = 1 + (Math.min(n, 12) - 2) * 0.018;
+        // stone on stone: a tiny burst of grit rung through a few uneven resonances,
+        // re-rolled every hit so no two clacks are the same, with a little chatter as the faces settle
+        const r = 1 + (Math.min(n, 12) - 2) * 0.018, rnd = (lo, hi) => lo + Math.random() * (hi - lo);
+        const strike = (t, v, base) => {
+          const ex = noise(0.012), eg = ac.createGain();
+          ex.connect(eg); env(eg, t, 1, 0.006, 0.0005); ex.start(t); ex.stop(t + 0.012);
+          [1, 1.47, 2.09, 2.56, 3.18, 3.9, 4.7].forEach((m, i) => {
+            const f = ac.createBiquadFilter(), g = ac.createGain();
+            f.type = "bandpass"; f.frequency.value = base * m * rnd(0.94, 1.06); f.Q.value = rnd(18, 42);
+            g.gain.value = v * rnd(0.5, 1) * 42 / (1 + i * 0.35);
+            eg.connect(f); f.connect(g); g.connect(bus);
+          });
+          const body = ac.createBiquadFilter(), bg = ac.createGain();
+          body.type = "bandpass"; body.frequency.value = rnd(300, 450); body.Q.value = 4; bg.gain.value = v * 7;
+          eg.connect(body); body.connect(bg); bg.connect(bus);
+          hiss(t, "highpass", 4200, 0, 0.25 * v, 0.008, bus);
+        };
         hits.forEach(([t, v], k) => {
-          const q = r * (k ? 1.06 : 1);
-          [[1180, .5, .07], [1730, .42, .055], [2470, .32, .045], [3290, .22, .035], [640, .3, .05]].forEach(([f, a, d]) => tone(t, f * q, f * q, 0, a * v, d, bus, 0.001));
-          hiss(t, "bandpass", 2200 * q, 1.1, 0.7 * v, 0.03, bus);
-          hiss(t, "bandpass", 520, 1.2, 0.18 * v, 0.06, bus);
+          const base = rnd(950, 1450) * r * (k ? 1.05 : 1);
+          strike(t, v, base);
+          const chatter = k ? 1 : 1 + Math.floor(Math.random() * 2);
+          for (let c = 1; c <= chatter; c++) strike(t + rnd(0.004, 0.016) * c, v * rnd(0.12, 0.3), base * rnd(0.97, 1.03));
         });
       }
       if (n >= 12) {
