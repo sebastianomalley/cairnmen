@@ -1988,3 +1988,4 @@ body.cm-in-live .cm-app { max-width: 1240px; }
 .cm-cmsg-replying b { color: #D9A36F; }
 .cm-cmsg-replying .cm-x { position: static; border: 0; background: none; color: #A9B2AC; font-size: 1.2rem; cursor: pointer; }
 .cm-app .cm-side-send input[type=text] { background: rgba(0,0,0,.25); color: #EFE8DA; border: 1px solid rgba(239,232,218,.18); padding: 9px 10px; font-size: .9rem; }
+.cairn .c-slate .mini-h { color: #D9A36F; }
