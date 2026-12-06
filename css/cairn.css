@@ -1837,3 +1837,4 @@ body.cm-in-live .cm-main { max-width: 1200px; }
 .cm-lc-help summary { cursor: pointer; color: #8A5428; font-weight: 600; }
 .cm-lc-help li { margin: 8px 0; }
 .cm-lc-help code { display: block; margin: 8px 0; padding: 10px; background: #1F2823; color: #EFE8DA; border-radius: 3px; font-size: .8rem; overflow-x: auto; white-space: nowrap; }
+.cm-space-live small { color: #E8A46A; }

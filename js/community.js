@@ -1007,6 +1007,7 @@ function spaceChips(activeId) {
       role: "listitem", href: "#s=" + encodeURIComponent(s.id), "data-sid": s.id,
       class: "cm-space" + (s.id === activeId ? " on" : "") + (s.week && s.week > weekNow() ? " locked" : "")
     }, s.week ? h("small", {}, `Week ${String(s.week).padStart(2, "0")}`) : h("small", { "aria-hidden": "true", style: "visibility:hidden" }, "Week 00"), s.short || s.name),
+      s.id === "general" ? h("a", { role: "listitem", href: "#s=gathering", "data-sid": "gathering", class: "cm-space cm-space-live" + (activeId === "gathering" ? " on" : "") }, h("small", {}, "Live"), "Gathering") : null,
       s.id === "general" ? h("a", { role: "listitem", href: "#s=toolbox", "data-sid": "toolbox", class: "cm-space cm-space-tb" + (activeId === "toolbox" ? " on" : "") }, h("small", {}, "Shared"), "Toolbox") : null]).flat(),
     (S.surveyOpen || S.admin) ? h("a", { role: "listitem", href: "#s=survey", class: "cm-space cm-space-sv" + (activeId === "survey" ? " on" : "") + (S.surveyOpen ? "" : " locked") },
       h("small", {}, "The finish"), "Add your stone") : null);
@@ -1030,6 +1031,7 @@ function hostLockNote(space) {
 function renderSpaces(id) {
   if (id === "survey" && (S.surveyOpen || S.admin)) return renderSurvey();
   if (id === "toolbox") return renderToolbox();
+  if (id === "gathering") return renderGathering();
   const space = SPACES.find(s => s.id === id) || SPACES[0];
   const open = spaceOpen(space);
   const chips = spaceChips(space.id);
@@ -2109,10 +2111,20 @@ const loadDaily = () => dailyLib || (dailyLib = new Promise((ok, no) => {
   sc.onload = () => ok(window.DailyIframe); sc.onerror = () => { dailyLib = null; no(new Error("The video room didn't load. Check your connection and try again.")); };
   document.head.append(sc);
 }));
+// One place, every week: RSVP, then Join when the room opens
+function renderGathering() {
+  const chips = spaceChips("gathering");
+  shell("spaces", h("div", { class: "cm-main" }, chips,
+    h("header", { class: "cm-space-head" },
+      h("p", { class: "eyebrow" }, "Same place every week"), h("h1", {}, "The ", h("em", {}, "gathering")),
+      h("p", { class: "cm-lead" }, "Say if you're in, then tap Join when the room opens, 15 minutes before we start.")),
+    liveCard()));
+  setTimeout(() => { const on = chips.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
+}
 async function renderLive() {
   const stage = h("div", { class: "cm-stage" }, h("p", { class: "cm-empty" }, "Opening the room…"));
   shell("spaces", h("div", { class: "cm-main cm-live-page" },
-    h("div", { class: "cm-live-bar" }, h("a", { class: "cm-small-link", href: "#s=general" }, "← Back to Base Camp"), h("p", { class: "eyebrow" }, h("span", { class: "cm-live-dot" }), "The gathering")),
+    h("div", { class: "cm-live-bar" }, h("a", { class: "cm-small-link", href: "#s=gathering" }, "← Back"), h("p", { class: "eyebrow" }, h("span", { class: "cm-live-dot" }), "The gathering")),
     stage));
   document.body.classList.add("cm-in-live");
   S.viewUnsubs.push(() => document.body.classList.remove("cm-in-live"));
@@ -2130,11 +2142,11 @@ async function renderLive() {
       iframeStyle: { width: "100%", height: "100%", border: "0", borderRadius: "4px" },
       theme: { colors: { accent: "#B0713E", accentText: "#FFFFFF", background: "#141C18", backgroundAccent: "#1F2823", baseText: "#EFE8DA", border: "#33413A", mainAreaBg: "#0F1613", mainAreaBgAccent: "#1F2823", mainAreaText: "#EFE8DA", supportiveText: "#A9B2AC" } }
     });
-    frame.on("left-meeting", () => { go("#s=general"); });
+    frame.on("left-meeting", () => { go("#s=gathering"); });
     S.viewUnsubs.push(() => { try { frame.destroy(); } catch (e) {} });
     await frame.join({ url: cfg.url, token: pass.data().token, userName: (S.profile && S.profile.name) || nameOf(S.user.uid) });
   } catch (x) {
-    put(stage, h("div", { class: "cm-note" }, h("p", {}, x.message || niceError(x)), h("a", { class: "cm-btn sm", href: "#s=general" }, "Back to Base Camp")));
+    put(stage, h("div", { class: "cm-note" }, h("p", {}, x.message || niceError(x)), h("a", { class: "cm-btn sm", href: "#s=gathering" }, "Back")));
   }
 }
 
