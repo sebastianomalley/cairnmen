@@ -234,7 +234,7 @@ PAGES = {}
 
 # ---------------------------------------------------------------- HOME
 PAGES["index.html"] = ("", "Cairn | A gathering of men",
-"Cairn is a small gathering of men, wherever they are. A place to show up as you are, be heard, and sit alongside other men.", " is-home", f'''
+"Cairn is a small gathering of men, wherever they are. Shoulder to shoulder. Breath to breath.", " is-home", f'''
 <section class="c-land">
   <div class="orbs c-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="c-land-inner">
