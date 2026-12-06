@@ -63,7 +63,7 @@ if (box && member) {
       };
       const bus = ac.createGain(); bus.connect(out); bus.connect(room(n >= 12 ? 3.4 : 0.9, n >= 12 ? 0.32 : 0.14));
       // the stone hits, bounces once, and settles (matches the drop animation: contact at 70% and 100% of .62s)
-      const now = ac.currentTime, hits = [[now + 0.434, 1], [now + 0.62, 0.38]];
+      const now = ac.currentTime, soft = n >= 12 ? 0.34 : 1, hits = [[now + 0.434, soft], [now + 0.62, 0.38 * soft]];
       if (n === 1) {
         // first stone, landing on earth: dull thud and a little grit
         hits.forEach(([t, v]) => {
