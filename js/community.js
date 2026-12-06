@@ -1504,7 +1504,7 @@ function renderToolbox() {
     const row = (list, lib) => h("div", { class: "cm-shelf" + (lib ? " k-cairn" : "") + (picked ? " has-pick" : "") },
       h("div", { class: "cm-shelf-row" }, list.map(it => { const id = lib ? "lib:" + it.id : it.id; return shelfBook(it, picked === id, () => { picked = picked === id ? null : id; paint(); }); })),
       h("div", { class: "cm-shelf-plank", "aria-hidden": "true" }));
-    const detail = pickedItem ? (picked.startsWith("lib:") ? tbCard(pickedItem, { library: true, sharer: pickedItem.sharer || "a Cairn man" }) : tbCard(pickedItem, { libIds, social: socials.get(pickedItem.id) })) : null;
+    const detail = pickedItem ? (picked.startsWith("lib:") ? tbCard(pickedItem, { library: true, sharer: pickedItem.sharer || "a Cairn man", noCover: true }) : tbCard(pickedItem, { libIds, social: socials.get(pickedItem.id), noCover: true })) : null;
     if (detail) detail.classList.add("cm-shelf-detail");
     const library = h("section", { class: "cm-tb-sec k-book" }, head("Books passed along", ["The ", h("em", {}, "library")], books.length, "book", "books"),
       (books.length || libBooks.length) ? h("p", { class: "cm-tb-secnote cm-shelf-hint" }, "Tap a book to open it.") : null,
