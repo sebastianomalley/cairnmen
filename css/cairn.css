@@ -1609,3 +1609,15 @@ body.cm-sheet-open { overflow: hidden; }
 .cm-shelf-book.on { transform: translateY(-14px) scale(1.08); z-index: 2; }
 .cm-shelf-book.on .cm-tb-cover { box-shadow: 0 0 0 2px #D9A36F, 0 24px 30px -12px rgba(0,0,0,.95); }
 .cm-shelf-row { padding-top: 28px; }
+/* Comments on the dark toolbox cards: dark bubbles and a dark box, not white */
+:is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-cbub { background: rgba(239,232,218,.06); border-color: rgba(239,232,218,.12); border-left-color: #B0713E; }
+:is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-cbub .cm-text { color: #EFE8DA; }
+:is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-cmeta b { color: #F4EFE6; }
+:is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-cbub .cm-text a { color: #E8A46A; }
+:is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-rich { background: rgba(0,0,0,.25); border-color: rgba(239,232,218,.18); color: #EFE8DA; }
+:is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-rich:focus { border-color: #B0713E; }
+:is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-rich.is-empty::before { color: #8F9A93; }
+:is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-rich a { color: #E8A46A; }
+:is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-cbox-tools .cm-fmt-b, :is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-cbox-tools .cm-icon-btn { color: #A9B2AC; }
+:is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-cbox-tools .cm-btn { background: #B0713E; border-color: #B0713E; color: #fff; }
+:is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-ctools .cm-more { color: #A9B2AC; }
