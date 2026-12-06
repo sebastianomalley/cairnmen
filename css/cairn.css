@@ -1965,3 +1965,26 @@ body.cm-in-live .cm-app { max-width: 1240px; }
 .cm-tmic svg { width: 14px; height: 14px; color: #E8A46A; display: block; }
 .cm-thand { display: grid; place-items: center; padding: 3px 5px; color: #fff; }
 .cm-thand svg { width: 18px; height: 18px; }
+/* In-call chat: react and reply on any message */
+.cm-cmsg { position: relative; padding: 8px 10px; border-radius: 4px; background: rgba(239,232,218,.05); border-left: 3px solid #8E9A78; }
+.cm-cmsg.mine { border-left-color: #B0713E; }
+.cm-cmsg-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cm-cmsg-acts { display: flex; gap: 2px; opacity: .55; transition: opacity .2s; }
+.cm-cmsg:hover .cm-cmsg-acts { opacity: 1; }
+.cm-cmsg-acts button { display: grid; place-items: center; width: 26px; height: 24px; padding: 0; border: 0; border-radius: 3px; background: none; color: #D8D1C4; cursor: pointer; }
+.cm-cmsg-acts button:hover { background: rgba(176,113,62,.25); color: #E8A46A; }
+.cm-cmsg-acts svg { width: 16px; height: 16px; }
+.cm-cmsg-re { margin: 4px 0 2px; padding: 4px 8px; border-left: 2px solid rgba(232,164,106,.6); background: rgba(0,0,0,.2); font-size: .78rem; color: #A9B2AC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-cmsg-re b { color: #D9A36F; }
+.cm-cmsg-pick { display: flex; gap: 2px; margin-top: 6px; padding: 4px; border: 1px solid rgba(239,232,218,.14); border-radius: 4px; background: #1B2420; width: max-content; }
+.cm-cmsg-pick button { border: 0; background: none; font-size: 1.2rem; padding: 3px 5px; border-radius: 3px; cursor: pointer; }
+.cm-cmsg-pick button:hover { background: rgba(176,113,62,.25); }
+.cm-cmsg-rx { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.cm-cmsg-rx .cm-chip { padding: 2px 8px; border: 1px solid rgba(239,232,218,.16); border-radius: 12px; background: rgba(239,232,218,.06); color: #EFE8DA; font-size: .85rem; cursor: pointer; }
+.cm-cmsg-rx .cm-chip b { margin-left: 4px; font-size: .75rem; color: #C6CEC9; }
+.cm-cmsg-rx .cm-chip.mine { border-color: #B0713E; background: rgba(176,113,62,.3); }
+.cm-cmsg-replying { display: flex; align-items: center; gap: 8px; padding: 6px 10px 0; font-size: .78rem; color: #A9B2AC; }
+.cm-cmsg-replying span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-cmsg-replying b { color: #D9A36F; }
+.cm-cmsg-replying .cm-x { position: static; border: 0; background: none; color: #A9B2AC; font-size: 1.2rem; cursor: pointer; }
+.cm-app .cm-side-send input[type=text] { background: rgba(0,0,0,.25); color: #EFE8DA; border: 1px solid rgba(239,232,218,.18); padding: 9px 10px; font-size: .9rem; }

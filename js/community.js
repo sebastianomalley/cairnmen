@@ -2272,7 +2272,8 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
     const d = ev && ev.data || {}, from = ev && ev.fromId;
     if (d.t === "hand") { d.on ? st.hands.add(from) : st.hands.delete(from); paintAll(); if (d.on && S.admin) toast(`${d.name || "Someone"} raised his hand`); }
     if (d.t === "react") floatEmoji(from, d.e);
-    if (d.t === "chat") { st.chat.push({ name: d.name, text: String(d.text || "").slice(0, 1000), at: Date.now(), from }); if (st.panel !== "chat") st.unread++; paintSide(); paintBar(); }
+    if (d.t === "chat") { st.chat.push({ id: String(d.id || Math.random()), name: d.name, text: String(d.text || "").slice(0, 1000), at: Date.now(), from, re: d.re || null, rx: {} }); if (st.panel !== "chat") st.unread++; paintSide(); paintBar(); }
+    if (d.t === "chat-react") { const m = st.chat.find(x => x.id === d.id); if (m) { const who = (m.rx[d.e] = m.rx[d.e] || []); const i = who.indexOf(d.name); d.on ? (i < 0 && who.push(d.name)) : (i >= 0 && who.splice(i, 1)); if (!who.length) delete m.rx[d.e]; if (st.panel === "chat") paintSide(); } }
     if (d.t === "bk" && d.url && d.token) moveTo(d.url, d.token, d.label, d.endsAt);
     if (d.t === "bk-home") goHome();
   });
@@ -2338,11 +2339,29 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
     const head = (t) => h("div", { class: "cm-side-head" }, h("b", {}, t), h("button", { type: "button", class: "cm-x", "aria-label": "Close", onclick: () => { st.panel = ""; paintSide(); paintBar(); } }, "×"));
     if (st.panel === "chat") {
       st.unread = 0;
-      const inp = h("input", { type: "text", placeholder: "Say something to the room", maxlength: 1000 });
-      const go = () => { const t = inp.value.trim(); if (!t) return; send({ t: "chat", name: me, text: t }); st.chat.push({ name: me, text: t, at: Date.now(), mine: true }); inp.value = ""; paintSide(); };
-      inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
-      const list = h("div", { class: "cm-side-list" }, st.chat.length ? st.chat.map(m => h("div", { class: "cm-cmsg" + (m.mine ? " mine" : "") }, h("b", {}, m.mine ? "You" : m.name), h("p", {}, linkify(m.text)))) : h("p", { class: "cm-empty" }, "Chat here stays in this call."));
-      put(side, head("Chat"), list, h("div", { class: "cm-side-send" }, inp, h("button", { type: "button", class: "cm-btn sm", onclick: go }, "Send")));
+      const inp = h("input", { type: "text", placeholder: st.replyTo ? `Reply to ${st.replyTo.name}` : "Say something to the room", maxlength: 1000, value: st.draft || "" });
+      inp.addEventListener("input", () => { st.draft = inp.value; });
+      const go = () => {
+        const t = inp.value.trim(); if (!t) return;
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const re = st.replyTo ? { id: st.replyTo.id, name: st.replyTo.name, text: st.replyTo.text.slice(0, 120) } : null;
+        send({ t: "chat", id, name: me, text: t, re }); st.chat.push({ id, name: me, text: t, at: Date.now(), mine: true, re, rx: {} });
+        st.draft = ""; st.replyTo = null; paintSide();
+      };
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); if (e.key === "Escape" && st.replyTo) { st.replyTo = null; paintSide(); } });
+      const react = (m, e) => { const who = (m.rx[e] = m.rx[e] || []); const on = !who.includes(me); on ? who.push(me) : who.splice(who.indexOf(me), 1); if (!who.length) delete m.rx[e]; send({ t: "chat-react", id: m.id, e, on, name: me }); st.pick = ""; paintSide(); };
+      const msgEl = m => h("div", { class: "cm-cmsg" + (m.mine ? " mine" : "") },
+        h("div", { class: "cm-cmsg-top" }, h("b", {}, m.mine ? "You" : m.name),
+          h("span", { class: "cm-cmsg-acts" },
+            h("button", { type: "button", "aria-label": "React", onclick: () => { st.pick = st.pick === m.id ? "" : m.id; paintSide(); } }, svgIcon(RI.smile)),
+            h("button", { type: "button", "aria-label": "Reply", onclick: () => { st.replyTo = { id: m.id, name: m.mine ? "yourself" : m.name, text: m.text }; paintSide(); } }, svgIcon('<path d="M10 7 5 12l5 5M5.5 12H14a5 5 0 0 1 5 5v1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>')))),
+        m.re ? h("div", { class: "cm-cmsg-re" }, h("b", {}, m.re.name), " ", m.re.text) : null,
+        h("p", {}, linkify(m.text)),
+        st.pick === m.id ? h("div", { class: "cm-cmsg-pick" }, ROOM_EMOJI.map(e => h("button", { type: "button", onclick: () => react(m, e) }, e))) : null,
+        Object.keys(m.rx || {}).length ? h("div", { class: "cm-cmsg-rx" }, Object.entries(m.rx).map(([e, who]) => h("button", { type: "button", class: "cm-chip" + (who.includes(me) ? " mine" : ""), title: who.join(", "), onclick: () => react(m, e) }, e, h("b", {}, who.length)))) : null);
+      const list = h("div", { class: "cm-side-list" }, st.chat.length ? st.chat.map(msgEl) : h("p", { class: "cm-empty" }, "Chat here stays in this call."));
+      const replying = st.replyTo ? h("div", { class: "cm-cmsg-replying" }, h("span", {}, "Replying to ", h("b", {}, st.replyTo.name), ": ", st.replyTo.text.slice(0, 60)), h("button", { type: "button", class: "cm-x", "aria-label": "Cancel reply", onclick: () => { st.replyTo = null; paintSide(); } }, "×")) : null;
+      put(side, head("Chat"), list, replying, h("div", { class: "cm-side-send" }, inp, h("button", { type: "button", class: "cm-btn sm", onclick: go }, "Send")));
       list.scrollTop = list.scrollHeight; setTimeout(() => inp.focus(), 0);
     }
     if (st.panel === "people") {
@@ -2387,7 +2406,7 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
   // ---------- the controls
   const btn = (label, icon, on, click, extra) => h("button", { type: "button", class: "cm-cbtn" + (on ? " on" : "") + (extra || ""), onclick: click }, h("span", { class: "cm-cico" }, svgIcon(RI[icon] || "")), h("span", {}, label));
   const setBlur = async on => {
-    try { await co.updateInputSettings({ video: { processor: on ? { type: "background-blur", config: { strength: 0.7 } } : { type: "none" } } }); st.blur = on; try { localStorage.setItem("cairnBlur", on ? "1" : "0"); } catch (e) {} }
+    try { await co.updateInputSettings({ video: { processor: on ? { type: "background-blur", config: { strength: 1 } } : { type: "none" } } }); st.blur = on; try { localStorage.setItem("cairnBlur", on ? "1" : "0"); } catch (e) {} }
     catch (e) { console.warn("[Cairn] blur", e); st.noBlur = (e && e.message) || "unknown"; st.blur = false; try { localStorage.setItem("cairnBlur", "0"); } catch (x) {} toast("Blur background didn't start" + blurHint + "."); }
     paintBar();
   };
