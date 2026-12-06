@@ -34,6 +34,7 @@ def head(r, title, desc, body=""):
 <html lang="en" class="c-html">
 <head>
 <meta charset="utf-8">
+<script>try{{var D=document.documentElement;if(document.fonts&&document.fonts.load){{D.classList.add("fwait");var R=function(){{D.classList.remove("fwait")}};document.fonts.load('400 1em "Crimson Text"').then(R,R);setTimeout(R,2500)}}}}catch(e){{}}</script>
 <script>try{{if(sessionStorage.getItem("cairnLogo"))document.documentElement.classList.add("logo-seen");sessionStorage.setItem("cairnLogo","1")}}catch(e){{}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#EEE8DC">

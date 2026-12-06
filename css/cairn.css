@@ -1722,8 +1722,8 @@ body.cm-sheet-open { overflow: hidden; }
 .c-ember { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #FFE2C4, #E8A46A 45%, rgba(176,113,62,0) 72%); opacity: 0; animation: c-ember var(--d) cubic-bezier(.15,.6,.35,1) both, c-flicker var(--w) ease-in-out infinite alternate; }
 @keyframes c-ember { 0% { transform: translate(0, 0) scale(.4); opacity: 0; } 12% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; } }
 @keyframes c-flicker { from { filter: brightness(1); } to { filter: brightness(1.6); } }
-.c-cairn-n.whole { font-size: clamp(1.4rem, 3vw, 1.9rem); color: #E8A46A; animation: c-rise 1.2s ease-out 1.2s both; }
-@keyframes c-rise { from { opacity: 0; transform: translateY(10px); letter-spacing: .08em; } to { opacity: 1; transform: none; letter-spacing: 0; } }
+.c-cairn-n.whole { font-size: clamp(1.4rem, 3vw, 1.9rem); color: #E8A46A; animation: c-rise-wide 1.2s ease-out 1.2s both; }
+@keyframes c-rise-wide { from { opacity: 0; transform: translateY(10px); letter-spacing: .08em; } to { opacity: 1; transform: none; letter-spacing: 0; } }
 @media (prefers-reduced-motion: reduce) { .c-cairn-n.whole { animation: none; } }
 /* Save the wheel: quiet, under it */
 .c-wheel-dl { display: table; margin: 18px auto 0; padding: 0 2px 4px; font-size: .74rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #5E6B60; text-decoration: none; border-bottom: 1px solid rgba(176,113,62,.55); transition: color .2s, border-color .2s; }
@@ -2120,3 +2120,6 @@ body.cm-in-live .cm-app { max-width: 1240px; }
 .c-about-text .c-inside { color: #D9A36F; }
 .c-about-join .btn { background: #B0713E; color: #fff; }
 .c-about-join .btn:hover { background: #C98A57; color: #fff; }
+
+/* hold the hero line until its font is in, so it never flashes in a fallback face and then swaps */
+html.fwait .c-land-lede, html.fwait .c-land-sub { visibility: hidden; }
