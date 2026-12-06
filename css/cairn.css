@@ -1625,3 +1625,14 @@ body.cm-sheet-open { overflow: hidden; }
 .cm-bookcase .cm-shelf-row { overflow: visible; flex-wrap: nowrap; }
 .cm-bookcase .cm-shelf + .cm-shelf { margin-top: 0; border-top: 0; border-radius: 0; }
 .cm-bookcase .cm-shelf-detail + .cm-shelf { margin-top: 22px; }
+/* Grounding: books sit on the plank, not pasted on */
+.cm-bookcase .cm-shelf-row { position: relative; }
+.cm-bookcase .cm-shelf-row::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 0; height: 10px; background: radial-gradient(ellipse at 50% 100%, rgba(0,0,0,.55), transparent 70%); pointer-events: none; }
+.cm-shelf-plank { box-shadow: 0 12px 18px -6px rgba(0,0,0,.75), inset 0 3px 5px -1px rgba(0,0,0,.55), inset 0 -1px 0 rgba(255,255,255,.08); }
+/* Plain spines get a little cloth and binding */
+.cm-tb-cover.spine { background-image: linear-gradient(180deg, transparent 10px, rgba(239,232,218,.18) 10px, rgba(239,232,218,.18) 12px, transparent 12px, transparent calc(100% - 12px), rgba(239,232,218,.18) calc(100% - 12px), rgba(239,232,218,.18) calc(100% - 10px), transparent calc(100% - 10px)), repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px), linear-gradient(160deg, #3a4a3f, #1F2823); }
+.cm-shelf-book:nth-child(3n+2) .cm-tb-cover.spine { background-image: linear-gradient(180deg, transparent 10px, rgba(239,232,218,.18) 10px, rgba(239,232,218,.18) 12px, transparent 12px, transparent calc(100% - 12px), rgba(239,232,218,.18) calc(100% - 12px), rgba(239,232,218,.18) calc(100% - 10px), transparent calc(100% - 10px)), repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px), linear-gradient(160deg, #6b4a2e, #3e2a18); }
+.cm-shelf-book:nth-child(3n) .cm-tb-cover.spine { background-image: linear-gradient(180deg, transparent 10px, rgba(239,232,218,.18) 10px, rgba(239,232,218,.18) 12px, transparent 12px, transparent calc(100% - 12px), rgba(239,232,218,.18) calc(100% - 12px), rgba(239,232,218,.18) calc(100% - 10px), transparent calc(100% - 10px)), repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px), linear-gradient(160deg, #4d6b7e, #2b3f4b); }
+/* Comments on dark cards: each one its own stone */
+:is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-cbub { background: rgba(239,232,218,.075); border-color: rgba(239,232,218,.1); border-left: 3px solid #8E9A78; }
+:is(.cm-tb-page .k-wisdom, .cm-tb-page .k-link, .cm-tb-page .cm-shelf-detail) .cm-comment + .cm-comment { margin-top: 8px; }
