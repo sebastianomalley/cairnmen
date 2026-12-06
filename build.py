@@ -296,7 +296,7 @@ PAGES["index.html"] = ("", "Cairn | A gathering of men",
 ''')
 
 # ---------------------------------------------------------------- THE PATH
-OVERLOOK = "Halfway through, we stop at the aid station. In an ultra, it's where you refuel, check in with your crew and get your head right before the next stretch. At the end of Week 6 we take a few minutes to talk about the group itself... what's helped you feel at home, what would make it easier to speak or listen, and how we want to show up for each other in the miles ahead."
+OVERLOOK = "Halfway through, we hit the aid station. In an ultra, nobody settles in there. You refuel, check in with your crew and get back out on the trail. At the end of Week 6 we take a few minutes to talk about the group itself... what's helped you feel at home, what would make it easier to speak or listen, and how we want to show up for each other in the miles ahead."
 COMMIT = "We ask every man to make room for all twelve gatherings and to be there on time. In ultras they say time on feet is what builds you. Same here. That's how trust gets built. Life happens, though. If you have to miss a week, just let me know. We'll be glad to see you when you're back."
 RHYTHM = "About 90 minutes. The room opens ten minutes early to say hi and settle in. We start with a short guided meditation and a one-word check-in, then open the floor... anything worth sharing with the group this week? From there we get into the week's conversation, and we close with a poem."
 OVERLOOK_LI = '<li class="c-overlook"><span class="n"><img src="../img/cairn-men-mark.svg" alt=""></span><div><b>The aid station</b><span>' + OVERLOOK + '</span></div></li>'
