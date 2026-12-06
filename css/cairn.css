@@ -2123,3 +2123,6 @@ body.cm-in-live .cm-app { max-width: 1240px; }
 
 /* hold the hero line until its font is in, so it never flashes in a fallback face and then swaps */
 html.fwait .c-land-lede, html.fwait .c-land-sub { visibility: hidden; }
+/* Hero line: closer to the mark, bigger, brighter, with a beat before the details */
+.c-land-lede { margin: 6px auto 0; max-width: 24ch; font-size: clamp(1.55rem, 3.1vw, 2.05rem); line-height: 1.3; color: #EFE8DA; text-wrap: balance; }
+.c-land-sub { margin-top: 26px; }
