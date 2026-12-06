@@ -197,7 +197,8 @@ service cloud.firestore {
         }
         allow read: if inGroup(gid);
         allow create: if inGroup(gid)
-          && request.resource.data.keys().hasOnly(['kind', 'uid', 'createdAt', 'title', 'authors', 'cover', 'isbn', 'blurb', 'note', 'text', 'from', 'url', 'site', 'thumb'])
+          && request.resource.data.keys().hasOnly(['kind', 'uid', 'createdAt', 'title', 'authors', 'cover', 'isbn', 'blurb', 'note', 'text', 'from', 'url', 'site', 'thumb', 'week'])
+          && (!('week' in request.resource.data) || (request.resource.data.week is int && request.resource.data.week >= 1 && request.resource.data.week <= 20))
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.createdAt == request.time
           && tbOk(request.resource.data);

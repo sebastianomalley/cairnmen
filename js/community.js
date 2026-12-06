@@ -1308,9 +1308,11 @@ function tbCard(it, opts = {}) {
           try { await setDoc(doc(db, "library", libId), { ...rest, sharer: nameOf(it.uid), addedAt: serverTimestamp() }); toast("Added to the Cairn library ✓"); } catch (x) { toast(niceError(x)); }
         } }, "Add to the Cairn library"));
   }
-  const foot = h("p", { class: "cm-tb-by" }, it.kind === "wisdom" ? (it.from ? `From ${it.from} · shared by ${who}` : `From ${who}`) : `Shared by ${who}`);
+  const foot = h("p", { class: "cm-tb-by" }, it.kind === "wisdom" ? (it.from ? `From ${it.from} · shared by ${who}` : `From ${who}`) : `Shared by ${who}`,
+    Number.isInteger(it.week) && it.week > 0 ? h("span", { class: "cm-tb-week" }, `Week ${String(it.week).padStart(2, "0")}`) : null,
+    opts.library ? h("span", { class: "cm-tb-week lib" }, "Cairn library") : null);
   if (it.kind === "book") return card = h("article", { class: "cm-tb-card k-book" },
-    bookCover(it),
+    opts.noCover ? null : bookCover(it),
     h("div", { class: "cm-tb-body" },
       h("h3", {}, it.title), it.authors ? h("p", { class: "cm-tb-auth" }, it.authors) : null,
       it.blurb ? h("p", { class: "cm-tb-blurb" }, it.blurb) : null,
@@ -1389,7 +1391,8 @@ function tbForm(kind, done) {
   const err = h("p", { class: "cm-err", role: "status" });
   const save = async (data, btn) => {
     btn.disabled = true; err.textContent = "";
-    try { await addDoc(gcol("toolbox"), { kind, uid: S.user.uid, createdAt: serverTimestamp(), ...data }); toast("In the toolbox ✓"); done(); }
+    const wk = S.group.finishedAt ? 0 : Math.min(weekNow(), weekSpaces().length);
+    try { await addDoc(gcol("toolbox"), { kind, uid: S.user.uid, createdAt: serverTimestamp(), ...data, ...(wk >= 1 ? { week: wk } : {}) }); toast("In the toolbox ✓"); done(); }
     catch (x) { err.textContent = niceError(x); btn.disabled = false; }
   };
   if (kind === "wisdom") {
@@ -1452,36 +1455,70 @@ function tbForm(kind, done) {
   return h("div", { class: "cm-tb-form k-book" }, q, results, picked, h("button", { class: "cm-link", onclick: done }, "Cancel"), err);
 }
 
+// A book standing on the shelf: its cover, or a spine with the title running up it
+function shelfBook(it, on, pick) {
+  const b = h("button", { type: "button", class: "cm-shelf-book" + (on ? " on" : ""), "aria-pressed": on ? "true" : "false", "aria-label": it.title + (it.authors ? " by " + it.authors : ""), onclick: pick });
+  const cov = bookCover(it);
+  if (cov.classList.contains("blank")) { put(cov, h("span", { class: "cm-spine-t" }, it.title || "")); cov.classList.add("spine"); }
+  const watch = new MutationObserver(() => { const bl = b.querySelector(".cm-tb-cover.blank:not(.spine)"); if (bl) { put(bl, h("span", { class: "cm-spine-t" }, it.title || "")); bl.classList.add("spine"); } });
+  watch.observe(b, { childList: true, subtree: true });
+  b.append(cov);
+  return b;
+}
 function renderToolbox() {
   const chips = spaceChips("toolbox");
   const formBox = h("div", {});
   const adds = h("div", { class: "cm-tb-adds" });
-  const open = kind => { put(adds); put(formBox, tbForm(kind, close)); };
+  const open = kind => { put(adds); put(formBox, tbForm(kind, close)); formBox.scrollIntoView({ block: "nearest", behavior: "smooth" }); };
   const close = () => { put(formBox); put(adds, addBtns()); };
-  const addBtns = () => [["book", "Share a book"], ["wisdom", "Share some wisdom"], ["link", "Share a link"]].map(([k, l]) => h("button", { class: "cm-tb-add k-" + k, onclick: () => open(k) }, h("span", { class: "cm-tb-dot", "aria-hidden": "true" }), l));
+  const addBtns = () => [["book", "A book"], ["wisdom", "Wisdom"], ["link", "A link"]].map(([k, l]) => h("button", { class: "cm-tb-add k-" + k, onclick: () => open(k) }, h("b", { "aria-hidden": "true" }, "+"), " ", l));
   put(adds, addBtns());
-  const lib = h("div", {}), shelf = h("div", {});
-  shell("spaces", h("div", { class: "cm-main" }, chips,
+  const shelf = h("div", {});
+  shell("spaces", h("div", { class: "cm-main cm-tb-page" }, chips,
     h("header", { class: "cm-space-head" },
       h("p", { class: "eyebrow" }, "Shared by the group"), h("h1", {}, "The ", h("em", {}, "toolbox")),
       h("p", { class: "cm-lead" }, "Take what works, and leave the rest here. You might need it later, or the man next to you might need it now.")),
-    adds, formBox, lib, shelf));
+    adds, formBox, shelf));
   setTimeout(() => { const on = chips.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
-  let items = [], libItems = [];
+  let items = [], libItems = [], picked = null;
   const socials = new Map();
   S.viewUnsubs.push(() => { socials.forEach(n => n.stop()); socials.clear(); });
+  const head = (title, n, word, words) => h("div", { class: "cm-tb-sech" }, h("h2", {}, title), n ? h("small", {}, `${n} ${n === 1 ? word : words}`) : null);
+  const ghost = (k, text) => h("button", { type: "button", class: "cm-tb-ghost k-" + k, onclick: () => open(k) }, h("span", { class: "cm-tb-ghost-in" }, text));
   const paint = () => {
     const live = new Set(items.map(i => i.id));
     for (const [id, n] of socials) if (!live.has(id)) { n.stop(); socials.delete(id); }
     items.forEach(it => { const n = socials.get(it.id); if (n) n.update(it); else socials.set(it.id, tbSocial(it)); });
     const libIds = new Set(libItems.map(x => x.id));
-    put(lib, libItems.length ? h("section", { class: "cm-tb-sec k-library" }, h("h2", {}, "From the Cairn ", h("em", {}, "library")), h("p", { class: "cm-tb-secnote" }, "The best of what every group has shared."),
-      h("div", { class: "cm-tb-grid" }, libItems.map(it => tbCard(it, { library: true, sharer: it.sharer || "a Cairn man" })))) : null);
-    put(shelf, ...Object.entries(TB_KINDS).map(([k, meta]) => {
-      const mine = items.filter(i => i.kind === k);
-      return h("section", { class: "cm-tb-sec k-" + k }, h("h2", {}, meta.label), h("p", { class: "cm-tb-secnote" }, meta.note),
-        mine.length ? h("div", { class: "cm-tb-grid" }, mine.map(it => tbCard(it, { libIds, social: socials.get(it.id) }))) : h("p", { class: "cm-empty" }, "Nothing here yet."));
-    }));
+    const by = k => items.filter(i => i.kind === k), libBy = k => libItems.filter(i => i.kind === k);
+    const card = it => tbCard(it, { libIds, social: socials.get(it.id) });
+    const libCard = it => tbCard(it, { library: true, sharer: it.sharer || "a Cairn man" });
+
+    // The library: Cairn's picks on the top shelf, the group's own below. Tap a book to open it.
+    const books = by("book"), libBooks = libBy("book");
+    if (!books.find(x => x.id === picked) && !libBooks.find(x => "lib:" + x.id === picked)) picked = books[0] ? books[0].id : null;
+    const pickedItem = books.find(x => x.id === picked) || (libBooks.find(x => "lib:" + x.id === picked));
+    const row = (list, lib) => h("div", { class: "cm-shelf" + (lib ? " k-cairn" : "") },
+      h("div", { class: "cm-shelf-row" }, list.map(it => { const id = lib ? "lib:" + it.id : it.id; return shelfBook(it, picked === id, () => { picked = picked === id ? null : id; paint(); }); })),
+      h("div", { class: "cm-shelf-plank", "aria-hidden": "true" }));
+    const detail = pickedItem ? (picked.startsWith("lib:") ? tbCard(pickedItem, { library: true, sharer: pickedItem.sharer || "a Cairn man", noCover: true }) : tbCard(pickedItem, { libIds, social: socials.get(pickedItem.id), noCover: true })) : null;
+    if (detail) detail.classList.add("cm-shelf-detail");
+    const library = h("section", { class: "cm-tb-sec k-book" }, head("The library", books.length, "book", "books"),
+      libBooks.length ? [h("p", { class: "cm-shelf-label" }, "From the Cairn library"), row(libBooks, true)] : null,
+      libBooks.length ? h("p", { class: "cm-shelf-label" }, "Shared by this group") : h("p", { class: "cm-tb-secnote" }, books.length ? "Tap a book to see why it mattered." : "Books the men have passed along."),
+      books.length ? row(books, false) : h("div", { class: "cm-shelf" }, h("div", { class: "cm-shelf-row" }, ghost("book", "First book goes here")), h("div", { class: "cm-shelf-plank", "aria-hidden": "true" })),
+      detail);
+
+    const wis = by("wisdom"), libWis = libBy("wisdom");
+    const wisdom = h("section", { class: "cm-tb-sec k-wisdom" }, head("Wisdom", wis.length, "stone", "stones"),
+      h("p", { class: "cm-tb-secnote" }, "Ideas worth keeping, in our own words."),
+      h("div", { class: "cm-tb-grid" }, libWis.map(libCard), wis.map(card), (wis.length || libWis.length) ? null : ghost("wisdom", "First stone goes here")));
+
+    const lks = by("link"), libLks = libBy("link");
+    const links = h("section", { class: "cm-tb-sec k-link" }, head("Listen, watch, read", lks.length, "link", "links"),
+      h("p", { class: "cm-tb-secnote" }, "Podcasts, videos and articles that helped."),
+      h("div", { class: "cm-tb-list" }, libLks.map(libCard), lks.map(card), (lks.length || libLks.length) ? null : ghost("link", "First link goes here")));
+    put(shelf, library, wisdom, links);
   };
   S.viewUnsubs.push(onSnapshot(gcol("toolbox"), snap => { items = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt)); paint(); }, err => put(shelf, h("p", { class: "cm-err" }, niceError(err)))));
   S.viewUnsubs.push(onSnapshot(collection(db, "library"), snap => { libItems = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.addedAt) - tsMs(a.addedAt)); paint(); }, () => {}));

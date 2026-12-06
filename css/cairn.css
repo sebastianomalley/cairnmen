@@ -1485,3 +1485,65 @@ body.cm-sheet-open { overflow: hidden; }
 .cm-tb-cover.blank { display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box; border-left: 3px solid #B0713E; }
 .cm-tb-cover.blank span { font-family: var(--serif); font-size: .78rem; line-height: 1.15; color: #EFE8DA; }
 .cm-tb-hit .cm-tb-cover.sm { width: 38px; height: 56px; box-shadow: none; }
+
+/* ================= Toolbox, take two: a shelf, stones and a list ================= */
+/* Add buttons in the site's own angled shape */
+.cm-tb-page .cm-tb-adds { gap: 8px; margin: 0 0 30px; }
+.cm-tb-page .cm-tb-add { border: 0; border-radius: 0; padding: 12px 20px; clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); background: rgba(239,232,218,.06); color: #EFE8DA; font-size: .72rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; box-shadow: inset 0 -2px 0 var(--c); transition: background .2s; }
+.cm-tb-page .cm-tb-add:hover { background: rgba(239,232,218,.12); }
+.cm-tb-page .cm-tb-add b { color: var(--c); font-size: .95rem; font-weight: 500; }
+.cm-tb-add.k-book { --c: #D9A36F; } .cm-tb-add.k-wisdom { --c: #9DB58C; } .cm-tb-add.k-link { --c: #8FB0C4; }
+@media (max-width: 420px) { .cm-tb-page .cm-tb-add { padding: 11px 14px; letter-spacing: .12em; } }
+/* Section heads with a count */
+.cm-tb-sech { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.cm-tb-sech h2 { margin: 0; }
+.cm-tb-sech small { font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: #8F9A93; }
+.cm-tb-page .cm-tb-sec h2::before { display: none; }
+.cm-tb-page .cm-tb-sec { margin: 0 0 44px; }
+/* The shelf */
+.cm-shelf-label { margin: 12px 0 0; font-size: .68rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #D9A36F; }
+.cm-shelf { margin: 10px 0 0; }
+.cm-shelf-row { display: flex; gap: 16px; align-items: flex-end; overflow-x: auto; padding: 16px 10px 0; scrollbar-width: none; }
+.cm-shelf-row::-webkit-scrollbar { display: none; }
+.cm-shelf-plank { height: 13px; background: linear-gradient(#6b4a2e, #4a321f); border-radius: 2px; box-shadow: 0 12px 18px -6px rgba(0,0,0,.75), inset 0 2px 0 rgba(255,255,255,.12); }
+.cm-shelf.k-cairn .cm-shelf-plank { background: linear-gradient(#B0713E, #7d4c26); }
+.cm-shelf-book { flex: none; padding: 0; border: 0; background: none; cursor: pointer; transition: transform .3s cubic-bezier(.2,.7,.2,1); }
+.cm-shelf-book .cm-tb-cover { display: block; width: 88px; height: 132px; border-radius: 2px 4px 4px 2px; box-shadow: inset 3px 0 0 rgba(255,255,255,.12), 0 10px 16px -8px rgba(0,0,0,.85); }
+.cm-shelf-book:hover { transform: translateY(-4px); }
+.cm-shelf-book.on { transform: translateY(-12px); }
+.cm-shelf-book.on .cm-tb-cover { outline: 2px solid #D9A36F; outline-offset: 2px; }
+.cm-tb-cover.spine { display: flex; align-items: center; justify-content: center; padding: 10px 6px; background: linear-gradient(160deg, #3a4a3f, #1F2823); border-left: 4px solid #B0713E; }
+.cm-shelf-book:nth-child(3n+2) .cm-tb-cover.spine { background: linear-gradient(160deg, #6b4a2e, #3e2a18); border-left-color: #D9A36F; }
+.cm-shelf-book:nth-child(3n) .cm-tb-cover.spine { background: linear-gradient(160deg, #4d6b7e, #2b3f4b); border-left-color: #8FB0C4; }
+.cm-spine-t { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--serif); font-size: .9rem; line-height: 1.1; color: #EFE8DA; max-height: 116px; overflow: hidden; text-align: center; }
+.cm-shelf-detail { margin-top: 18px; border-left: 0 !important; border-top: 3px solid #B0713E; }
+/* Empty spots that invite */
+.cm-tb-ghost { display: grid; place-items: center; padding: 0; border: 1.5px dashed rgba(239,232,218,.28); background: rgba(239,232,218,.03); color: #A9B2AC; font: inherit; font-size: .84rem; cursor: pointer; border-radius: 3px; transition: border-color .2s, color .2s; }
+.cm-tb-ghost:hover { border-color: var(--c, #D9A36F); color: #EFE8DA; }
+.cm-tb-ghost.k-book { --c: #D9A36F; width: 88px; height: 132px; flex: none; text-align: center; padding: 8px; line-height: 1.25; }
+.cm-tb-ghost.k-wisdom { --c: #9DB58C; width: 100%; min-height: 92px; font-family: var(--serif); font-size: 1.1rem; }
+.cm-tb-ghost.k-link { --c: #8FB0C4; width: 100%; min-height: 64px; }
+/* Wisdom as stones: dark, carved, no white boxes */
+.cm-tb-page .k-wisdom .cm-tb-card { background: linear-gradient(165deg, rgba(239,232,218,.07), rgba(239,232,218,.02)); color: #EFE8DA; border-left: 3px solid #7E9A6B; padding: 20px 20px 12px 22px; }
+.cm-tb-page .k-wisdom .cm-tb-quote { color: #F4EFE6; font-size: 1.35rem; }
+.cm-tb-page .k-wisdom .cm-tb-by { color: #9DB58C; }
+/* Links as a list */
+.cm-tb-list { border-top: 1px solid rgba(239,232,218,.12); }
+.cm-tb-list .cm-tb-ghost { margin-top: 12px; }
+.cm-tb-page .k-link .cm-tb-card { background: none; color: #EFE8DA; border: 0; border-bottom: 1px solid rgba(239,232,218,.12); border-radius: 0; padding: 16px 0 10px; }
+.cm-tb-page .k-link .cm-tb-card h3 { color: #F4EFE6; }
+.cm-tb-page .k-link .cm-tb-kind { color: #8FB0C4; } .cm-tb-page .k-link .cm-tb-kind span { color: #8F9A93; }
+.cm-tb-page .k-link .cm-tb-blurb, .cm-tb-page .k-link .cm-tb-note { color: #C9C2B4; }
+.cm-tb-page .k-link .cm-tb-by { color: #8FB0C4; }
+.cm-tb-page .k-link .cm-tb-go { color: #8FB0C4; }
+/* Shared bits on the dark cards */
+.cm-tb-page .k-wisdom .cm-tb-tools .cm-link, .cm-tb-page .k-link .cm-tb-tools .cm-link { color: #D9A36F; }
+.cm-tb-page .k-wisdom .cm-social, .cm-tb-page .k-link .cm-social { border-top-color: rgba(239,232,218,.12); }
+.cm-tb-page .k-wisdom .cm-talk, .cm-tb-page .k-link .cm-talk, .cm-tb-page .k-wisdom .cm-react .cm-add, .cm-tb-page .k-link .cm-react .cm-add { color: #A9B2AC; }
+.cm-tb-page .k-wisdom .cm-talk:hover, .cm-tb-page .k-link .cm-talk:hover, .cm-tb-page .k-wisdom .cm-talk.open, .cm-tb-page .k-link .cm-talk.open { color: #D9A36F; }
+.cm-tb-page .k-wisdom .cm-react .cm-chip b, .cm-tb-page .k-link .cm-react .cm-chip b { color: #C6CEC9; }
+.cm-tb-page .k-wisdom .cm-edited, .cm-tb-page .k-link .cm-edited { color: #D9A36F; }
+.cm-tb-page .k-wisdom .cm-cmeta small, .cm-tb-page .k-link .cm-cmeta small { color: #86928B; }
+/* Week tags */
+.cm-tb-week { display: inline-block; margin-left: 8px; padding: 1px 7px; border: 1px solid currentColor; border-radius: 2px; font-size: .62rem; letter-spacing: .14em; opacity: .85; }
+.cm-tb-week.lib { color: #D9A36F; }
