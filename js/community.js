@@ -2162,7 +2162,7 @@ async function signPass(key, claims) {
 const roomOf = url => { try { const u = new URL(url); return /\.daily\.co$/.test(u.hostname) ? u.pathname.replace(/^\/+|\/+$/g, "") : ""; } catch (e) { return ""; } };
 async function makePasses(cfg, secret, only) {
   const room = roomOf(cfg.url); if (!room || !secret.key || !secret.domain) throw new Error("Add the room link, your Daily key and your domain ID first.");
-  const now = Math.floor(Date.now() / 1000), stay = ((cfg.minutes || 90) + 60) * 60;
+  const now = Math.floor(Date.now() / 1000), stay = ((cfg.minutes || 90) + 30) * 60;
   const uids = only || [...new Set([...Object.keys(S.profiles), S.user.uid])];
   for (const uid of uids) {
     const host = uid === S.user.uid && S.admin;
