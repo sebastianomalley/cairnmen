@@ -103,7 +103,7 @@ for i, (title, opener, themes, further, qs) in enumerate(CONVERSATIONS, 1):
       + area("A stone I laid this week...", 1.0) + f'<p class="aside">{ASIDE[title]}</p></section>')
     if i == 6:
         P.append('<section class="page" id="overlook"><div class="aid">' + aid_scene() + '<div class="aidtxt"><div class="anum">MILE 6 &middot; HALFWAY</div><div class="atitle">The aid station</div><div class="atag">Refuel &middot; Regroup &middot; Keep going</div></div></div>'
-          '<p class="lead">In an ultra, nobody settles in at the aid station. You refuel, check in with your crew and get back out on the trail. Halfway through, we do the same.</p>'
+          '<p class="lead">In an ultra, you don\'t stop at the aid station. You keep moving... refuel, check in with your crew and get back out on the trail. Halfway through, we do the same.</p>'
           + area("What's helped me feel at home here so far...", 1.6)
           + area("What would make it easier to speak, or to listen, in the second half...", 1.6)
           + area("How I want to show up for these men in the miles ahead...", 1.6) + '</section>')
