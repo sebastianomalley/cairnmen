@@ -2173,7 +2173,10 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
   const blurHint = sup.supportsVideoProcessing === false ? " (this browser reports it can't run video effects; in Chrome, turn on Settings › System › Use graphics acceleration)" : "";
   const canShare = !isPhone();
   const st = { where: "main", url: cfg.url, token: myPass, label: "", view: "grid", blur: false, hands: new Set(), talking: new Map(), chat: [], unread: 0, panel: "", rec: false, endsAt: 0, focus: "" };
-  try { st.blur = localStorage.getItem("cairnBlur") === "1"; } catch (e) {}
+  // Background: none, blur, or the Cairn backdrop (hides the room completely). Remembered for next week.
+  st.bg = "none"; try { st.bg = localStorage.getItem("cairnBg") || (localStorage.getItem("cairnBlur") === "1" ? "blur" : "none"); } catch (e) {}
+  st.blur = st.bg !== "none";
+  const BG_URL = new URL("../img/room-bg.jpg", location.href).href;
   const tiles = new Map();
   const grid = h("div", { class: "cm-grid" });
   const screenBox = h("div", { class: "cm-screen", hidden: true });
@@ -2405,8 +2408,10 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
 
   // ---------- the controls
   const btn = (label, icon, on, click, extra) => h("button", { type: "button", class: "cm-cbtn" + (on ? " on" : "") + (extra || ""), onclick: click }, h("span", { class: "cm-cico" }, svgIcon(RI[icon] || "")), h("span", {}, label));
-  const setBlur = async on => {
-    try { await co.updateInputSettings({ video: { processor: on ? { type: "background-blur", config: { strength: 1 } } : { type: "none" } } }); st.blur = on; try { localStorage.setItem("cairnBlur", on ? "1" : "0"); } catch (e) {} }
+  const setBlur = async on => setBg(on === true ? "blur" : on === false ? "none" : on);
+  const setBg = async mode => {
+    const proc = mode === "blur" ? { type: "background-blur", config: { strength: 1 } } : mode === "cairn" ? { type: "background-image", config: { source: BG_URL } } : { type: "none" };
+    try { await co.updateInputSettings({ video: { processor: proc } }); st.bg = mode; st.blur = mode !== "none"; try { localStorage.setItem("cairnBg", mode); } catch (e) {} paintLobby(); }
     catch (e) { console.warn("[Cairn] blur", e); st.noBlur = (e && e.message) || "unknown"; st.blur = false; try { localStorage.setItem("cairnBlur", "0"); } catch (x) {} toast("Blur background didn't start" + blurHint + "."); }
     paintBar();
   };
@@ -2421,7 +2426,10 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
           btn(camOn ? "Camera" : "Camera off", camOn ? "cam" : "camOff", !camOn, () => co.setLocalVideo(!camOn), camOn ? "" : " off"),
           h("button", { type: "button", class: "cm-cmenu-btn", "aria-label": "Camera options", onclick: () => { camMenu = !camMenu; reactMenu = false; paintBar(); } }, "▾"),
           camMenu ? h("div", { class: "cm-cmenu" },
-            canBlur && !st.noBlur ? h("button", { type: "button", onclick: () => { camMenu = false; setBlur(!st.blur); } }, st.blur ? "✓ Background blurred" : "Blur background") : h("p", {}, isPhone() ? "Blur background isn't available in phone browsers. On iPhone, use Control Center: swipe down from the top right, tap Video Effects, then Portrait." : `Blur background didn't start here${blurHint}. Daily said: ${st.noBlur || "not supported"}.`),
+            canBlur && !st.noBlur ? [
+              h("button", { type: "button", onclick: () => { camMenu = false; setBg(st.bg === "blur" ? "none" : "blur"); } }, (st.bg === "blur" ? "✓ " : "") + "Blur background"),
+              h("button", { type: "button", onclick: () => { camMenu = false; setBg(st.bg === "cairn" ? "none" : "cairn"); } }, (st.bg === "cairn" ? "✓ " : "") + "Cairn backdrop (hides your room)"),
+              st.bg !== "none" ? h("button", { type: "button", onclick: () => { camMenu = false; setBg("none"); } }, "No effect") : null] : h("p", {}, isPhone() ? "Blur background isn't available in phone browsers. On iPhone, use Control Center: swipe down from the top right, tap Video Effects, then Portrait." : `Blur background didn't start here${blurHint}. Daily said: ${st.noBlur || "not supported"}.`),
             h("button", { type: "button", onclick: () => { camMenu = false; co.cycleCamera && co.cycleCamera(); paintBar(); } }, "Switch camera")) : null)),
       h("div", { class: "cm-cgroup" },
         canShare ? btn(lp.screen ? "Stop sharing" : "Share", "share", !!lp.screen, () => lp.screen ? co.stopScreenShare() : co.startScreenShare()) : null,
@@ -2449,23 +2457,32 @@ async function runRoom(stage, Daily, co, cfg, myPass) {
   async function joinNow() {
     await co.join({ url: st.url, token: st.token, userName: me, startAudioOff: true });
     try { co.startRemoteParticipantsAudioLevelObserver && co.startRemoteParticipantsAudioLevelObserver(150); co.startLocalAudioLevelObserver && co.startLocalAudioLevelObserver(150); } catch (e) {}
-    if (st.blur && canBlur) setBlur(true);
+    if (st.bg !== "none" && canBlur) setBg(st.bg);
     paintAll();
   }
 
+  // The mirror follows the camera, so blur and the backdrop show here before he goes in
+  function paintLobby() {
+    const v = stage.querySelector(".cm-lobby-v"); if (!v) return;
+    const lp = (co.participants() || {}).local, vt = lp && lp.tracks && lp.tracks.video && lp.tracks.video.persistentTrack;
+    if (vt && (!v.srcObject || v.srcObject.getVideoTracks()[0] !== vt)) { v.muted = true; v.srcObject = new MediaStream([vt]); }
+    stage.querySelectorAll(".cm-seg button").forEach(b => b.classList.toggle("on", b.dataset.bg === st.bg));
+  }
+  co.on("participant-updated", paintLobby); co.on("track-started", paintLobby); co.on("input-settings-updated", () => setTimeout(paintLobby, 50));
   // ---------- a quick mirror first, then in
   put(stage, h("div", { class: "cm-lobby" },
     h("div", { class: "cm-lobby-vid" }, h("video", { autoplay: true, playsinline: true, class: "cm-lobby-v" })),
     h("div", { class: "cm-lobby-side" },
       h("p", { class: "eyebrow" }, "Before you go in"), h("h2", {}, "Check your ", h("em", {}, "mirror")),
       h("p", { class: "cm-live-sub" }, "You'll join muted. Unmute when you're ready to talk."),
-      canBlur ? h("label", { class: "cm-lobby-blur" }, h("input", { type: "checkbox", checked: st.blur, onchange: e => setBlur(e.target.checked) }), h("span", {}, "Blur my background")) : (isPhone() ? h("p", { class: "cm-live-tip" }, "On iPhone, blur from Control Center: swipe down from the top right, tap Video Effects, then Portrait.") : null),
+      canBlur ? h("div", { class: "cm-lobby-bg" }, h("small", {}, "Background"), h("div", { class: "cm-seg" },
+        [["none", "As is"], ["blur", "Blur"], ["cairn", "Cairn backdrop"]].map(([m, l]) => h("button", { type: "button", "data-bg": m, class: st.bg === m ? "on" : "", onclick: () => setBg(m) }, l)))) : (isPhone() ? h("p", { class: "cm-live-tip" }, "On iPhone, blur from Control Center: swipe down from the top right, tap Video Effects, then Portrait.") : null),
       h("button", { type: "button", class: "cm-btn cm-live-join", onclick: async e => { e.target.disabled = true; e.target.textContent = "Joining…"; try { put(stage, shellEl); await joinNow(); } catch (x) { put(stage, h("div", { class: "cm-note" }, h("p", {}, niceError(x)), h("a", { class: "cm-btn sm", href: "#s=gathering" }, "Back"))); } } }, "Join the room"))));
   try {
     await co.startCamera({ url: st.url, token: st.token });
     const lp = co.participants().local, vt = lp && lp.tracks && lp.tracks.video && lp.tracks.video.persistentTrack;
     const v = stage.querySelector(".cm-lobby-v"); if (v && vt) { v.muted = true; v.srcObject = new MediaStream([vt]); }
-    if (st.blur && canBlur) setBlur(true);
+    if (st.bg !== "none" && canBlur) setBg(st.bg);
   } catch (e) { /* the mirror is a nice-to-have; joining still works */ }
 }
 

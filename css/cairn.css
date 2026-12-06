@@ -1989,3 +1989,12 @@ body.cm-in-live .cm-app { max-width: 1240px; }
 .cm-cmsg-replying .cm-x { position: static; border: 0; background: none; color: #A9B2AC; font-size: 1.2rem; cursor: pointer; }
 .cm-app .cm-side-send input[type=text] { background: rgba(0,0,0,.25); color: #EFE8DA; border: 1px solid rgba(239,232,218,.18); padding: 9px 10px; font-size: .9rem; }
 .cairn .c-slate .mini-h { color: #D9A36F; }
+/* Lobby background choice: on-brand segmented buttons */
+.cm-lobby-bg { margin: 16px 0; }
+.cm-lobby-bg small { display: block; margin-bottom: 8px; font-size: .7rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #A9B2AC; }
+.cm-seg { display: inline-flex; border: 1px solid rgba(239,232,218,.22); border-radius: 3px; overflow: hidden; }
+.cm-seg button { padding: 9px 14px; border: 0; border-right: 1px solid rgba(239,232,218,.14); background: transparent; color: #EFE8DA; font: inherit; font-size: .85rem; cursor: pointer; transition: background .2s; }
+.cm-seg button:last-child { border-right: 0; }
+.cm-seg button:hover { background: rgba(176,113,62,.18); }
+.cm-seg button.on { background: #B0713E; color: #fff; }
+.cm-app input[type=checkbox] { accent-color: #B0713E; }
