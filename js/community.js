@@ -1188,6 +1188,8 @@ function richEditor({ placeholder = "", minRows = 3, max = 1500 } = {}) {
 }
 // Type @ and the men in the group come up: small photo and name. Keep typing to narrow it. Tap one and it becomes @Name.
 const mentionsIn = t => [...new Set([...(t || "").matchAll(/\[@(?:\\.|[^\]\\\n]){1,60}\]\(@([A-Za-z0-9_-]{1,128})\)/g)].map(m => m[1]))];
+// First names that are also everyday words only come up with a capital letter
+const EVERYDAY = new Set("will grant hunter chase mark bill pat rich art frank guy jack ray rob miles wade chip gene dean drew max jay lane reed cliff dale glen rusty chance earl don sonny young august hope sky king price rocky major bishop parker gray grey cash brook carter mason taylor".split(" "));
 function mentionAssist(el, keep, empty) {
   let pop = null, list = [], idx = 0, at = null, dismissed = null;
   const close = () => { if (pop) pop.remove(); pop = null; at = null; };
@@ -1198,9 +1200,11 @@ function mentionAssist(el, keep, empty) {
     const m = /(?:^|[\s(])@([\p{L}'\-]{0,24}(?: [\p{L}'\-]{0,24})?)$/u.exec(before);
     if (m) return { node: n, end: sel.anchorOffset, start: sel.anchorOffset - m[1].length - 1, q: m[1].toLowerCase(), at: true };
     // No @ needed: a capitalized name (Mike, Mike C) brings up the men it could be. Keep typing and it goes away.
-    const tries = [/(?:^|[\s("'])(\p{Lu}[\p{L}'\-]{1,24} [\p{L}'\-]{0,24})$/u, /(?:^|[\s("'])(\p{Lu}[\p{L}'\-]{1,24})$/u]
-      .map(re => re.exec(before)).filter(Boolean)
-      .map(w => ({ node: n, end: sel.anchorOffset, start: sel.anchorOffset - w[1].length, q: w[1].toLowerCase(), at: false }))
+    // Lowercase works too, once the whole first name is there ("thanks mike"), so ordinary words never set it off
+    const tries = [[/(?:^|[\s("'])(\p{Lu}[\p{L}'\-]{1,24} [\p{L}'\-]{0,24})$/u, false], [/(?:^|[\s("'])(\p{Lu}[\p{L}'\-]{1,24})$/u, false],
+      [/(?:^|[\s("'])(\p{Ll}[\p{L}'\-]{1,24} [\p{L}'\-]{0,24})$/u, true], [/(?:^|[\s("'])(\p{Ll}[\p{L}'\-]{1,24})$/u, true]]
+      .map(([re, exact]) => { const w = re.exec(before); return w && { w, exact }; }).filter(Boolean)
+      .map(({ w, exact }) => ({ node: n, end: sel.anchorOffset, start: sel.anchorOffset - w[1].length, q: w[1].toLowerCase(), at: false, exact }))
       .filter(t => !(dismissed && dismissed.node === n && dismissed.start === t.start));
     return tries.length ? tries : null;
   };
@@ -1236,7 +1240,15 @@ function mentionAssist(el, keep, empty) {
   const find = q => {
     const words = n => (n || "").toLowerCase().split(/\s+/);
     list = Object.keys(S.profiles).filter(uid => uid !== S.user.uid && S.profiles[uid] && S.profiles[uid].name)
-      .filter(uid => { const nm = S.profiles[uid].name.toLowerCase(); return (!q.q && q.at) || (q.q && (nm.startsWith(q.q) || words(nm).some(w => w.startsWith(q.q)))); })
+      .filter(uid => {
+        const nm = S.profiles[uid].name.toLowerCase();
+        if (q.exact) {
+          const [first, rest = null] = q.q.split(" "), fn = words(nm)[0];
+          if (first !== fn || EVERYDAY.has(fn)) return false;
+          return rest === null || words(nm).slice(1).some(w => w.startsWith(rest));
+        }
+        return (!q.q && q.at) || (q.q && (nm.startsWith(q.q) || words(nm).some(w => w.startsWith(q.q))));
+      })
       .sort((a, b) => nameOf(a).localeCompare(nameOf(b))).slice(0, 8);
   };
   el.addEventListener("input", () => { idx = 0; update(); });
