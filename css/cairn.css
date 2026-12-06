@@ -1873,7 +1873,7 @@ body.cm-in-live .cm-main { max-width: 1200px; }
 .cm-tile.novid .cm-tav { display: grid; }
 .cm-tav b { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: #2C3631; color: #EFE8DA; font-family: var(--serif); font-size: 2rem; }
 /* The man talking: a clear green outline, like Zoom */
-.cm-tile.talking { outline-color: #4ADE80; box-shadow: 0 0 0 1px #4ADE80, 0 0 24px -4px rgba(74,222,128,.6); }
+.cm-tile.talking { outline-color: #E8A46A; box-shadow: 0 0 0 1px #E8A46A, 0 0 26px -4px rgba(232,164,106,.65); }
 .cm-tfoot { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 3px; background: rgba(10,14,12,.65); color: #F4EFE6; font-size: .8rem; font-weight: 600; }
 .cm-thand { position: absolute; top: 8px; left: 8px; padding: 2px 7px; border-radius: 3px; background: #B0713E; font-size: 1rem; }
 .cm-tmore { position: absolute; top: 6px; right: 6px; padding: 2px 8px; border: 0; border-radius: 3px; background: rgba(10,14,12,.6); color: #EFE8DA; cursor: pointer; opacity: 0; transition: opacity .2s; }
