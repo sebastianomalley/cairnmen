@@ -182,7 +182,7 @@ def week_body(i, c, r):
     wheel = f'''<section class="sec c-wheel">
   <div class="wrap split">
     <div class="side"><div class="stick"><p class="eyebrow">A tool for this week</p><h2>The feelings <em>wheel</em></h2><p class="side-note">{WHEEL_HOW}</p></div></div>
-    <div class="main reveal"><div class="c-wheelbox">{wheel_svg()}</div></div>
+    <div class="main reveal"><div class="c-wheelbox">{wheel_svg()}</div><a class="c-wheel-dl" href="{r}files/cairn-feelings-wheel.png" download="Cairn feelings wheel.png"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Save the wheel</a></div>
   </div>
 </section>''' if title == "What anger tells us" else ""
     nread = len(rd["items"]) + len(bt)
@@ -358,7 +358,7 @@ PAGES["resources/index.html"] = ("resources/", "Resources | Cairn",
   <div class="wrap split">
     <div class="side"><div class="stick"><p class="eyebrow">Tools to keep handy</p><h2>The feelings <em>wheel</em></h2><p class="side-note">{WHEEL_HOW}</p>
       <p class="side-note">When you&rsquo;ve found the feeling, the <a href="https://www.cnvc.org/store/feelings-and-needs-inventory" target="_blank" rel="noopener">Feelings and Needs Inventory</a> from the Center for Nonviolent Communication can help you see what you might need. It&rsquo;s free.</p></div></div>
-    <div class="main reveal"><div class="c-wheelbox">{wheel_svg()}</div></div>
+    <div class="main reveal"><div class="c-wheelbox">{wheel_svg()}</div><a class="c-wheel-dl" href="../files/cairn-feelings-wheel.png" download="Cairn feelings wheel.png"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Save the wheel</a></div>
   </div>
 </section>''')
 
