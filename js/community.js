@@ -1083,13 +1083,40 @@ function bookCover(it, small) {
   if (httpsOnly(it.cover)) tries.push(it.cover);
   if (it.isbn) tries.push(`https://covers.openlibrary.org/b/isbn/${it.isbn}-M.jpg?default=false`);
   const blank = () => h("div", { class: "cm-tb-cover blank" + (small ? " sm" : ""), "aria-hidden": "true" }, small ? null : h("span", {}, it.title || ""));
-  if (!tries.length) return blank();
-  let k = 0;
-  const img = h("img", { class: "cm-tb-cover" + (small ? " sm" : ""), alt: "", loading: "lazy", src: tries[0] });
-  img.addEventListener("error", () => { k++; if (k < tries.length) img.src = tries[k]; else img.replaceWith(blank()); });
+  let k = 0, looked = false;
+  const img = h("img", { class: "cm-tb-cover" + (small ? " sm" : ""), alt: "", loading: "lazy" });
+  // Out of covers for this edition? Look for another edition of the same book that has one.
+  const another = async () => {
+    if (looked || !it.title) return img.replaceWith(blank());
+    looked = true;
+    const u = await otherEditionCover(it.title, it.authors);
+    if (u) img.src = u; else img.replaceWith(blank());
+  };
+  img.addEventListener("error", () => { k++; if (k < tries.length) img.src = tries[k]; else another(); });
   // Some covers load as a tiny placeholder instead of failing
   img.addEventListener("load", () => { if (img.naturalWidth < 20) img.dispatchEvent(new Event("error")); });
+  if (tries.length) img.src = tries[0]; else another();
   return img;
+}
+// The main cover for a title and author, from any edition that has one. Remembered on this device.
+const coverMemo = new Map();
+function otherEditionCover(title, authors) {
+  const key = "cairnCover:" + (title + "|" + (authors || "")).toLowerCase();
+  if (coverMemo.has(key)) return coverMemo.get(key);
+  const job = (async () => {
+    try { const c = localStorage.getItem(key); if (c !== null) return c; } catch (e) {}
+    let found = "";
+    try {
+      const q = "https://openlibrary.org/search.json?limit=5&fields=cover_i&title=" + encodeURIComponent(title.split(":")[0]) + (authors ? "&author=" + encodeURIComponent(authors.split(",")[0]) : "");
+      const j = await (await fetch(q)).json();
+      const d = (j.docs || []).find(x => x.cover_i);
+      if (d) found = `https://covers.openlibrary.org/b/id/${Number(d.cover_i)}-M.jpg`;
+    } catch (e) { return ""; }
+    try { localStorage.setItem(key, found); } catch (e) {}
+    return found;
+  })();
+  coverMemo.set(key, job);
+  return job;
 }
 function bookLinks(it) {
   if (it.isbn) return h("span", { class: "cm-tb-links" },
