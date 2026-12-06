@@ -1039,7 +1039,7 @@ function renderSpaces(id) {
   const body = h("div", { class: "cm-main" },
     chips,
     space.week ? null : (welcomeTip() || installTip()),
-    space.id === "general" ? liveCard() : null,
+    space.id === "general" ? liveCard(true) : null,
     h("header", { class: "cm-space-head" },
       h("p", { class: "eyebrow" }, space.week ? `Week ${String(space.week).padStart(2, "0")}` : "Open to everyone"),
       h("h1", {}, space.name),
@@ -2060,14 +2060,15 @@ const tzShort = tz => (TZS.find(t => t[0] === tz) || [0, ""])[1];
 const sessionWhen = (sess, tz) => sess.start.toLocaleDateString("en-US", { timeZone: tz, weekday: "short", month: "short", day: "numeric" }) + " · " + sess.start.toLocaleTimeString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }) + " " + tzShort(tz);
 const untilText = ms => { const m = Math.round(ms / 60e3); if (m < 60) return `in ${m} min`; const hr = Math.round(m / 60); if (hr < 36) return `in ${hr} hour${hr === 1 ? "" : "s"}`; const d = Math.round(hr / 24); return `in ${d} days`; };
 
-function liveCard() {
+function liveCard(onlyOpen) {
   const box = h("section", { class: "cm-live", "data-needs-profiles": true, hidden: true });
   let cfg = null, rs = {}, sess = null, stopRs = null, tick = null;
   const paint = () => {
+    if ((!cfg || !cfg.url) && onlyOpen) { box.hidden = true; return; }
     if (!cfg || !cfg.url) { box.hidden = !S.admin; if (S.admin) put(box, h("div", { class: "cm-live-in" }, h("p", { class: "eyebrow" }, "Wednesday gatherings"), h("h2", {}, "Set up your ", h("em", {}, "room")), h("p", { class: "cm-live-sub" }, "Only you see this. Add the room in Host and the men get a card here with RSVP and a Join button."), h("a", { class: "cm-btn sm", href: "#host" }, "Open Host"))); return; }
     box.hidden = false;
     sess = nextSession(cfg);
-    if (!sess) { put(box); box.hidden = true; return; }
+    if (!sess || (onlyOpen && !sess.open)) { put(box); box.hidden = true; return; }
     const tz = cfg.tz || "America/New_York";
     const men = rs.men || {}, mine = men[S.user.uid] || "";
     const going = Object.keys(men).filter(u => men[u] === "in");
