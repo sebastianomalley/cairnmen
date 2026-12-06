@@ -2122,18 +2122,19 @@ function renderGathering() {
     liveCard()));
   setTimeout(() => { const on = chips.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
 }
+// Cairn's own room, on Daily's video engine. We draw every tile ourselves, so the man talking
+// gets a green outline, blur sits in the camera menu, and the host has mute-all and breakouts.
+const ROOM_EMOJI = ["👍", "❤️", "🙏", "🔥", "👏", "😂"];
+const isPhone = () => /iPhone|iPad|Android/.test(navigator.userAgent);
 async function renderLive() {
-  const stage = h("div", { class: "cm-stage" }, h("p", { class: "cm-empty" }, "Opening the room…"));
-  // Our own strip above the call: who's talking right now, and a blur switch that works on every computer browser
-  const talk = h("span", { class: "cm-talking", "aria-live": "polite" });
-  const blurBtn = h("button", { type: "button", class: "cm-blur", hidden: true }, "Blur my background");
-  const tip = h("small", { class: "cm-live-tip", hidden: true }, "On iPhone, blur from Control Center: swipe down from the top right, tap Video Effects, then Portrait.");
+  const stage = h("div", { class: "cm-room" }, h("p", { class: "cm-empty" }, "Opening the room…"));
   shell("spaces", h("div", { class: "cm-main cm-live-page" },
     h("div", { class: "cm-live-bar" }, h("a", { class: "cm-small-link", href: "#s=gathering" }, "← Back"), h("p", { class: "eyebrow" }, h("span", { class: "cm-live-dot" }), "The gathering")),
-    h("div", { class: "cm-live-tools" }, talk, h("span", { class: "cm-live-right" }, tip, blurBtn)),
     stage));
   document.body.classList.add("cm-in-live");
   S.viewUnsubs.push(() => document.body.classList.remove("cm-in-live"));
+  let co = null;
+  S.viewUnsubs.push(() => { if (co) { try { co.leave(); co.destroy(); } catch (e) {} co = null; } });
   try {
     const [c, pass] = await Promise.all([getDoc(gdoc("live", "config")), getDoc(gdoc("passes", S.user.uid))]);
     const cfg = c.exists() ? c.data() : null;
@@ -2142,48 +2143,294 @@ async function renderLive() {
     const sess = nextSession(cfg);
     if (!S.admin && !(sess && sess.open)) throw new Error("The room opens 15 minutes before the gathering.");
     const Daily = await loadDaily();
-    clear(stage);
-    const frame = Daily.createFrame(stage, {
-      showLeaveButton: true, showFullscreenButton: true,
-      iframeStyle: { width: "100%", height: "100%", border: "0", borderRadius: "4px" },
-      theme: { colors: { accent: "#B0713E", accentText: "#FFFFFF", background: "#141C18", backgroundAccent: "#1F2823", baseText: "#EFE8DA", border: "#33413A", mainAreaBg: "#0F1613", mainAreaBgAccent: "#1F2823", mainAreaText: "#EFE8DA", supportiveText: "#A9B2AC" } }
-    });
-    frame.on("left-meeting", () => { go("#s=gathering"); });
-    // Who's talking: a green dot and his name, the moment he starts
-    let quiet = null;
-    frame.on("active-speaker-change", e => {
-      const id = e && e.activeSpeaker && e.activeSpeaker.peerId;
-      const p = Object.values(frame.participants() || {}).find(x => x.session_id === id);
-      clearTimeout(quiet);
-      if (!p) return;
-      put(talk, h("i", { class: "cm-talk-dot" }), h("b", {}, p.local ? "You" : (p.user_name || "Someone")), p.local ? " are talking" : " is talking");
-      talk.classList.add("on");
-    });
-    // Blur: on for any computer browser that can do it, and remembered for next week
-    const can = (Daily.supportedBrowser && Daily.supportedBrowser().supportsVideoProcessing) !== false;
-    const mobile = Daily.supportedBrowser && Daily.supportedBrowser().mobile;
-    let blurOn = false; try { blurOn = localStorage.getItem("cairnBlur") === "1"; } catch (e) {}
-    const setBlur = async on => {
-      blurBtn.disabled = true;
-      try {
-        await frame.updateInputSettings({ video: { processor: on ? { type: "background-blur", config: { strength: 0.7 } } : { type: "none" } } });
-        blurOn = on; try { localStorage.setItem("cairnBlur", on ? "1" : "0"); } catch (e) {}
-      } catch (e) { toast("Blur isn't available in this browser. Try Chrome."); }
-      blurBtn.disabled = false;
-      blurBtn.textContent = blurOn ? "✓ Background blurred" : "Blur my background";
-      blurBtn.classList.toggle("on", blurOn);
-    };
-    blurBtn.addEventListener("click", () => setBlur(!blurOn));
-    // Phones can't blur in a browser, so they get the Control Center tip; every computer gets the button right away
-    const phone = mobile || /iPhone|iPad|Android/.test(navigator.userAgent);
-    if (phone) tip.hidden = !/iPhone|iPad/.test(navigator.userAgent); else blurBtn.hidden = false;
-    if (!can && !phone) blurBtn.title = "Works best in Chrome";
-    frame.on("joined-meeting", () => { if (!phone && blurOn) setBlur(true); });
-    S.viewUnsubs.push(() => { try { frame.destroy(); } catch (e) {} });
-    await frame.join({ url: cfg.url, token: pass.data().token, userName: (S.profile && S.profile.name) || nameOf(S.user.uid) });
+    co = Daily.createCallObject({ subscribeToTracksAutomatically: true });
+    S.liveCo = co;
+    await runRoom(stage, Daily, co, cfg, pass.data().token);
   } catch (x) {
     put(stage, h("div", { class: "cm-note" }, h("p", {}, x.message || niceError(x)), h("a", { class: "cm-btn sm", href: "#s=gathering" }, "Back")));
   }
+}
+
+async function runRoom(stage, Daily, co, cfg, myPass) {
+  const me = (S.profile && S.profile.name) || nameOf(S.user.uid);
+  const sup = (Daily.supportedBrowser && Daily.supportedBrowser()) || {};
+  const canBlur = !isPhone() && sup.supportsVideoProcessing !== false;
+  const canShare = !isPhone();
+  const st = { where: "main", url: cfg.url, token: myPass, label: "", view: "grid", blur: false, hands: new Set(), talking: new Map(), chat: [], unread: 0, panel: "", rec: false, endsAt: 0, focus: "" };
+  try { st.blur = localStorage.getItem("cairnBlur") === "1"; } catch (e) {}
+  const tiles = new Map();
+  const grid = h("div", { class: "cm-grid" });
+  const screenBox = h("div", { class: "cm-screen", hidden: true });
+  const banner = h("div", { class: "cm-room-banner", hidden: true });
+  const topLeft = h("span", { class: "cm-room-where" });
+  const recDot = h("span", { class: "cm-rec", hidden: true }, h("i"), "Recording");
+  const bar = h("div", { class: "cm-controls" });
+  const side = h("aside", { class: "cm-side", hidden: true });
+  const area = h("div", { class: "cm-area" }, screenBox, grid);
+  const shellEl = h("div", { class: "cm-room-in" },
+    h("div", { class: "cm-room-top" }, topLeft, recDot, h("span", { class: "cm-room-views" },
+      h("button", { type: "button", class: "cm-vbtn", title: "Grid", onclick: () => { st.view = "grid"; layout(); } }, "Grid"),
+      h("button", { type: "button", class: "cm-vbtn", title: "Speaker", onclick: () => { st.view = "speaker"; layout(); } }, "Speaker"))),
+    banner, h("div", { class: "cm-room-body" }, area, side), bar);
+
+  // ---------- tiles
+  const tileFor = p => {
+    let t = tiles.get(p.session_id);
+    if (!t) {
+      const video = h("video", { autoplay: true, playsinline: true }); video.muted = true;
+      const audio = p.local ? null : h("audio", { autoplay: true });
+      const name = h("span", { class: "cm-tname" });
+      const mic = h("span", { class: "cm-tmic" });
+      const hand = h("span", { class: "cm-thand", hidden: true }, "✋");
+      const host = S.admin && !p.local ? h("button", { type: "button", class: "cm-tmore", "aria-label": "Options", onclick: e => { e.stopPropagation(); tileMenu(p.session_id, t.el); } }, "•••") : null;
+      const av = h("span", { class: "cm-tav" });
+      const el = h("div", { class: "cm-tile" + (p.local ? " me" : ""), onclick: () => { st.focus = p.session_id; if (st.view === "speaker") layout(); } }, av, video, audio, h("div", { class: "cm-tfoot" }, mic, name), hand, host);
+      t = { el, video, audio, name, mic, hand, av, vtrack: null, atrack: null };
+      tiles.set(p.session_id, t);
+    }
+    return t;
+  };
+  const playable = tr => tr && (tr.state === "playable" || tr.state === "sendable") && tr.persistentTrack;
+  const paintTile = p => {
+    const t = tileFor(p);
+    const uid = p.user_id || "";
+    const nm = p.local ? me + " (you)" : (p.user_name || nameOf(uid));
+    t.name.textContent = nm;
+    const v = p.tracks && p.tracks.video, a = p.tracks && p.tracks.audio;
+    const vt = playable(v) ? v.persistentTrack : null;
+    if (vt !== t.vtrack) { t.vtrack = vt; t.video.srcObject = vt ? new MediaStream([vt]) : null; }
+    t.el.classList.toggle("novid", !vt);
+    if (!vt) put(t.av, (S.profiles[uid] && S.profiles[uid].photo) ? avatar(uid, 72) : h("b", {}, (nm || "?").charAt(0).toUpperCase()));
+    if (t.audio) { const at = playable(a) ? a.persistentTrack : null; if (at !== t.atrack) { t.atrack = at; t.audio.srcObject = at ? new MediaStream([at]) : null; } }
+    const muted = !(a && (a.state === "playable" || a.state === "sendable")) || (p.local && !p.audio);
+    t.mic.textContent = muted ? "🔇" : ""; t.el.classList.toggle("muted", muted);
+    t.hand.hidden = !st.hands.has(p.session_id);
+    t.el.classList.toggle("owner", !!p.owner);
+  };
+  const paintAll = () => {
+    const ps = co.participants() || {};
+    const live = new Set(Object.values(ps).map(p => p.session_id));
+    for (const [id, t] of tiles) if (!live.has(id)) { t.el.remove(); tiles.delete(id); }
+    Object.values(ps).forEach(paintTile);
+    // A shared screen takes the big spot
+    const sharer = Object.values(ps).find(p => playable(p.tracks && p.tracks.screenVideo));
+    if (sharer) {
+      const tr = sharer.tracks.screenVideo.persistentTrack;
+      let v = screenBox.querySelector("video");
+      if (!v) { v = h("video", { autoplay: true, playsinline: true }); v.muted = true; screenBox.append(v, h("span", { class: "cm-tname" })); }
+      if (!v.srcObject || v.srcObject.getVideoTracks()[0] !== tr) v.srcObject = new MediaStream([tr]);
+      screenBox.querySelector(".cm-tname").textContent = (sharer.local ? "You are" : (sharer.user_name || "Someone") + " is") + " sharing";
+      screenBox.hidden = false;
+    } else { screenBox.hidden = true; clear(screenBox); }
+    layout(); paintBar();
+  };
+  const layout = () => {
+    const ids = [...tiles.keys()];
+    const n = ids.length;
+    shellEl.classList.toggle("speaker", st.view === "speaker" && n > 1);
+    shellEl.classList.toggle("sharing", !screenBox.hidden);
+    shellEl.querySelectorAll(".cm-vbtn").forEach(b => b.classList.toggle("on", b.textContent.toLowerCase() === st.view));
+    const big = st.view === "speaker" ? (tiles.has(st.focus) ? st.focus : ids.find(id => st.talking.has(id)) || st.lastSpeaker || ids.find(id => !tiles.get(id).el.classList.contains("me")) || ids[0]) : null;
+    ids.forEach(id => { const t = tiles.get(id); t.el.classList.toggle("big", id === big); if (t.el.parentNode !== grid) grid.append(t.el); });
+    const cols = n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4;
+    grid.style.setProperty("--cols", innerWidth < 600 ? Math.min(cols, 2) : cols);
+  };
+  addEventListener("resize", layout); S.viewUnsubs.push(() => removeEventListener("resize", layout));
+
+  // ---------- who's talking: green outline while the voice is up
+  const setTalk = (id, on) => {
+    const t = tiles.get(id); if (!t) return;
+    if (on) { clearTimeout(st.talking.get(id)); st.talking.set(id, setTimeout(() => { st.talking.delete(id); t.el.classList.remove("talking"); if (st.view === "speaker") layout(); }, 700)); if (!t.el.classList.contains("talking")) { t.el.classList.add("talking"); st.lastSpeaker = id; if (st.view === "speaker") layout(); } }
+  };
+  co.on("active-speaker-change", e => { const id = e && e.activeSpeaker && e.activeSpeaker.peerId; if (id) setTalk(id, true); });
+  co.on("remote-participants-audio-level", e => { Object.entries((e && e.participantsAudioLevel) || {}).forEach(([id, lv]) => { if (lv > 0.04) setTalk(id, true); }); });
+  co.on("local-audio-level", e => { const p = co.participants().local; if (e && e.audioLevel > 0.04 && p && p.audio) setTalk(p.session_id, true); });
+
+  // ---------- messages between us: hands, reactions, chat, breakout passes
+  const send = (data, to) => { try { co.sendAppMessage(data, to || "*"); } catch (e) {} };
+  const floatEmoji = (id, e) => {
+    const t = tiles.get(id); const host = t ? t.el : grid;
+    const f = h("span", { class: "cm-float" }, e); host.append(f); setTimeout(() => f.remove(), 2600);
+  };
+  co.on("app-message", ev => {
+    const d = ev && ev.data || {}, from = ev && ev.fromId;
+    if (d.t === "hand") { d.on ? st.hands.add(from) : st.hands.delete(from); paintAll(); if (d.on && S.admin) toast(`${d.name || "Someone"} raised his hand`); }
+    if (d.t === "react") floatEmoji(from, d.e);
+    if (d.t === "chat") { st.chat.push({ name: d.name, text: String(d.text || "").slice(0, 1000), at: Date.now(), from }); if (st.panel !== "chat") st.unread++; paintSide(); paintBar(); }
+    if (d.t === "bk" && d.url && d.token) moveTo(d.url, d.token, d.label, d.endsAt);
+    if (d.t === "bk-home") goHome();
+  });
+
+  // ---------- breakouts: Jason signs a pass for each man to his small room and sends it only to him
+  const bkRef = gdoc("live", "breakout");
+  S.viewUnsubs.push(onSnapshot(bkRef, d => {
+    const b = d.exists() ? d.data() : {};
+    if (st.where !== "main" && !b.on) goHome();
+    st.endsAt = b.on ? (b.endsAt || 0) : 0;
+    paintBanner();
+  }, () => {}));
+  const paintBanner = () => {
+    const left = st.endsAt ? Math.max(0, Math.round((st.endsAt - Date.now()) / 1000)) : 0;
+    if (st.where !== "main") { banner.hidden = false; put(banner, h("b", {}, st.label), left ? ` · back to the main room in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "", h("button", { type: "button", class: "cm-link", onclick: goHome }, "Back to main room")); if (st.endsAt && left === 0) goHome(); }
+    else if (S.admin && st.endsAt) { banner.hidden = false; put(banner, h("b", {}, "Breakouts are on"), ` · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} left`, h("button", { type: "button", class: "cm-link", onclick: endBreakouts }, "Bring everyone back")); if (left === 0) endBreakouts(); }
+    else banner.hidden = true;
+    topLeft.textContent = st.where === "main" ? "Main room" : st.label;
+  };
+  const tick = setInterval(paintBanner, 1000); S.viewUnsubs.push(() => clearInterval(tick));
+  let moving = false;
+  async function moveTo(url, token, label, endsAt) {
+    if (moving) return; moving = true;
+    try { await co.leave(); } catch (e) {}
+    tiles.forEach(t => t.el.remove()); tiles.clear(); st.hands.clear(); st.chat = [];
+    st.where = url === cfg.url ? "main" : "breakout"; st.url = url; st.token = token; st.label = label || ""; if (endsAt) st.endsAt = endsAt;
+    await joinNow(); moving = false; paintBanner();
+  }
+  function goHome() { if (st.where === "main") return; moveTo(cfg.url, myPass, "Main room"); }
+  async function startBreakouts(rooms, minutes) {
+    const sec = (await getDoc(doc(db, "hostkeys", "daily"))).data() || {};
+    if (!sec.key || !sec.domain) throw new Error("Save your Daily key in Host first.");
+    const base = roomOf(cfg.url), endsAt = Date.now() + minutes * 60e3;
+    const now = Math.floor(Date.now() / 1000);
+    for (let i = 0; i < rooms.length; i++) {
+      const name = `${base}-b${i + 1}`;
+      try {
+        await fetch("https://api.daily.co/v1/rooms", { method: "POST", headers: { Authorization: "Bearer " + sec.key, "Content-Type": "application/json" },
+          body: JSON.stringify({ name, privacy: "private", properties: { max_participants: 20, start_audio_off: true } }) });
+      } catch (e) { /* already there is fine */ }
+    }
+    await setDoc(bkRef, { on: true, endsAt, rooms: rooms.length, updatedAt: serverTimestamp() });
+    const domainUrl = cfg.url.replace(/\/[^/]+$/, "");
+    for (let i = 0; i < rooms.length; i++) for (const p of rooms[i]) {
+      const token = await signPass(sec.key, { r: `${base}-b${i + 1}`, d: sec.domain, iat: now, exp: now + minutes * 60 + 3600, u: p.user_name || "Member", ud: p.user_id || "", o: false, eje: minutes * 60 + 120 });
+      send({ t: "bk", url: `${domainUrl}/${base}-b${i + 1}`, token, label: `Room ${i + 1}`, endsAt }, p.session_id);
+    }
+    st.bkRooms = rooms.length; st.bkSec = sec; toast(`${rooms.length} breakout rooms open for ${minutes} min ✓`);
+  }
+  async function endBreakouts() { try { await setDoc(bkRef, { on: false, endsAt: 0, rooms: 0, updatedAt: serverTimestamp() }); } catch (x) { toast(niceError(x)); } }
+  async function visitRoom(i) {
+    const sec = st.bkSec || (await getDoc(doc(db, "hostkeys", "daily"))).data() || {};
+    const base = roomOf(cfg.url), now = Math.floor(Date.now() / 1000);
+    const token = await signPass(sec.key, { r: `${base}-b${i}`, d: sec.domain, iat: now, exp: now + 7200, u: me, ud: S.user.uid, o: true, eje: 7200 });
+    moveTo(cfg.url.replace(/\/[^/]+$/, "") + `/${base}-b${i}`, token, `Room ${i}`);
+  }
+
+  // ---------- the side panel: chat, people (and host tools), breakouts
+  const paintSide = () => {
+    side.hidden = !st.panel;
+    shellEl.classList.toggle("has-side", !!st.panel);
+    if (!st.panel) return;
+    const head = (t) => h("div", { class: "cm-side-head" }, h("b", {}, t), h("button", { type: "button", class: "cm-x", "aria-label": "Close", onclick: () => { st.panel = ""; paintSide(); paintBar(); } }, "×"));
+    if (st.panel === "chat") {
+      st.unread = 0;
+      const inp = h("input", { type: "text", placeholder: "Say something to the room", maxlength: 1000 });
+      const go = () => { const t = inp.value.trim(); if (!t) return; send({ t: "chat", name: me, text: t }); st.chat.push({ name: me, text: t, at: Date.now(), mine: true }); inp.value = ""; paintSide(); };
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+      const list = h("div", { class: "cm-side-list" }, st.chat.length ? st.chat.map(m => h("div", { class: "cm-cmsg" + (m.mine ? " mine" : "") }, h("b", {}, m.mine ? "You" : m.name), h("p", {}, linkify(m.text)))) : h("p", { class: "cm-empty" }, "Chat here stays in this call."));
+      put(side, head("Chat"), list, h("div", { class: "cm-side-send" }, inp, h("button", { type: "button", class: "cm-btn sm", onclick: go }, "Send")));
+      list.scrollTop = list.scrollHeight; setTimeout(() => inp.focus(), 0);
+    }
+    if (st.panel === "people") {
+      const ps = Object.values(co.participants() || {});
+      put(side, head(`In the room · ${ps.length}`),
+        S.admin ? h("div", { class: "cm-side-host" }, h("button", { type: "button", class: "cm-btn sm", onclick: muteAll }, "Mute everyone"), h("button", { type: "button", class: "cm-ghost", onclick: () => { st.panel = "breakout"; paintSide(); } }, "Breakouts")) : null,
+        h("div", { class: "cm-side-list" }, ps.map(p => h("div", { class: "cm-person-row" },
+          h("span", {}, st.hands.has(p.session_id) ? "✋ " : "", p.local ? me + " (you)" : (p.user_name || "Someone"), p.owner ? h("small", {}, " host") : null),
+          S.admin && !p.local ? h("span", { class: "cm-prow-tools" },
+            h("button", { type: "button", class: "cm-link", onclick: () => co.updateParticipant(p.session_id, { setAudio: false }) }, "Mute"),
+            h("button", { type: "button", class: "cm-link", onclick: () => { if (confirm(`Remove ${p.user_name || "him"} from the call?`)) co.updateParticipant(p.session_id, { eject: true }); } }, "Remove")) : null))));
+    }
+    if (st.panel === "breakout" && S.admin) {
+      const men = Object.values(co.participants() || {}).filter(p => !p.local);
+      let count = Math.min(Math.max(2, Math.round(men.length / 3)), 6), mins = 10, plan = [];
+      const shuffle = () => { const a = men.slice().sort(() => Math.random() - .5); plan = Array.from({ length: count }, () => []); a.forEach((p, i) => plan[i % count].push(p)); draw(); };
+      const body = h("div", { class: "cm-side-list" });
+      const draw = () => put(body,
+        h("label", { class: "cm-bk-row" }, "Rooms", h("select", { onchange: e => { count = +e.target.value; shuffle(); } }, [2, 3, 4, 5, 6].map(n => h("option", { value: n, selected: n === count }, n)))),
+        h("label", { class: "cm-bk-row" }, "Minutes", h("select", { onchange: e => { mins = +e.target.value; } }, [5, 10, 15, 20, 30].map(n => h("option", { value: n, selected: n === mins }, n)))),
+        plan.map((r, i) => h("div", { class: "cm-bk-room" }, h("b", {}, `Room ${i + 1}`), r.length ? r.map(p => h("button", { type: "button", class: "cm-bk-man", title: "Tap to move to the next room", onclick: () => { plan[i] = plan[i].filter(x => x !== p); plan[(i + 1) % count].push(p); draw(); } }, p.user_name || "Someone")) : h("small", {}, "Nobody yet"))),
+        h("div", { class: "cm-row" },
+          h("button", { type: "button", class: "cm-ghost", onclick: shuffle }, "Shuffle"),
+          h("button", { type: "button", class: "cm-btn sm", disabled: !men.length, onclick: async e => { e.target.disabled = true; try { await startBreakouts(plan.filter(r => r.length), mins); st.panel = ""; paintSide(); paintBar(); } catch (x) { toast(x.message || niceError(x)); e.target.disabled = false; } } }, "Open the rooms")),
+        st.endsAt ? h("div", { class: "cm-bk-visit" }, h("small", {}, "Drop in on a room"), Array.from({ length: st.bkRooms || 0 }, (_, i) => h("button", { type: "button", class: "cm-ghost", onclick: () => visitRoom(i + 1) }, `Room ${i + 1}`)), h("button", { type: "button", class: "cm-link", onclick: endBreakouts }, "Bring everyone back")) : null,
+        men.length ? null : h("p", { class: "cm-empty" }, "Breakouts open once the men are in the room."));
+      put(side, head("Breakout rooms"), body);
+      shuffle();
+    }
+  };
+  // Host menu on a man's tile: mute him or remove him
+  function tileMenu(id, el) {
+    const old = el.querySelector(".cm-cmenu"); if (old) return old.remove();
+    const p = Object.values(co.participants() || {}).find(x => x.session_id === id) || {};
+    const m = h("div", { class: "cm-cmenu cm-tilemenu", onclick: e => e.stopPropagation() },
+      h("button", { type: "button", onclick: () => { co.updateParticipant(id, { setAudio: false }); m.remove(); } }, "Mute " + (p.user_name || "him")),
+      h("button", { type: "button", onclick: () => { m.remove(); if (confirm(`Remove ${p.user_name || "him"} from the call?`)) co.updateParticipant(id, { eject: true }); } }, "Remove from the call"));
+    el.append(m);
+  }
+  async function muteAll() { try { co.updateParticipants({ "*": { setAudio: false } }); toast("Everyone's muted ✓"); } catch (x) { toast(niceError(x)); } }
+
+  // ---------- the controls
+  const btn = (label, icon, on, click, extra) => h("button", { type: "button", class: "cm-cbtn" + (on ? " on" : "") + (extra || ""), onclick: click }, h("span", { class: "cm-cico" }, icon), h("span", {}, label));
+  const setBlur = async on => {
+    try { await co.updateInputSettings({ video: { processor: on ? { type: "background-blur", config: { strength: 0.7 } } : { type: "none" } } }); st.blur = on; try { localStorage.setItem("cairnBlur", on ? "1" : "0"); } catch (e) {} }
+    catch (e) { toast("Blur isn't available in this browser. Chrome works best."); }
+    paintBar();
+  };
+  let camMenu = false, reactMenu = false;
+  function paintBar() {
+    const lp = (co.participants() || {}).local || {};
+    const micOn = !!lp.audio, camOn = !!lp.video, hand = st.hands.has(lp.session_id);
+    put(bar,
+      h("div", { class: "cm-cgroup" },
+        btn(micOn ? "Mute" : "Unmute", micOn ? "🎙" : "🔇", !micOn, () => co.setLocalAudio(!micOn), micOn ? "" : " off"),
+        h("div", { class: "cm-cwrap" },
+          btn(camOn ? "Camera" : "Camera off", camOn ? "📷" : "🚫", !camOn, () => co.setLocalVideo(!camOn), camOn ? "" : " off"),
+          h("button", { type: "button", class: "cm-cmenu-btn", "aria-label": "Camera options", onclick: () => { camMenu = !camMenu; reactMenu = false; paintBar(); } }, "▾"),
+          camMenu ? h("div", { class: "cm-cmenu" },
+            canBlur ? h("button", { type: "button", onclick: () => { camMenu = false; setBlur(!st.blur); } }, st.blur ? "✓ Background blurred" : "Blur my background") : h("p", {}, isPhone() ? "On iPhone, blur from Control Center: swipe down from the top right, tap Video Effects, then Portrait." : "Blur isn't available in this browser. Chrome works best."),
+            h("button", { type: "button", onclick: () => { camMenu = false; co.cycleCamera && co.cycleCamera(); paintBar(); } }, "Switch camera")) : null)),
+      h("div", { class: "cm-cgroup" },
+        canShare ? btn(lp.screen ? "Stop sharing" : "Share", "🖥", !!lp.screen, () => lp.screen ? co.stopScreenShare() : co.startScreenShare()) : null,
+        btn(hand ? "Lower hand" : "Raise hand", "✋", hand, () => { const on = !hand; on ? st.hands.add(lp.session_id) : st.hands.delete(lp.session_id); send({ t: "hand", on, name: me }); paintAll(); }),
+        h("div", { class: "cm-cwrap" }, btn("React", "😊", reactMenu, () => { reactMenu = !reactMenu; camMenu = false; paintBar(); }),
+          reactMenu ? h("div", { class: "cm-cmenu cm-emojis" }, ROOM_EMOJI.map(e => h("button", { type: "button", onclick: () => { reactMenu = false; send({ t: "react", e }); floatEmoji(lp.session_id, e); paintBar(); } }, e))) : null),
+        btn("Chat", "💬", st.panel === "chat", () => { st.panel = st.panel === "chat" ? "" : "chat"; paintSide(); paintBar(); }, st.unread ? " dot" : ""),
+        btn("People", "👥", st.panel === "people", () => { st.panel = st.panel === "people" ? "" : "people"; paintSide(); paintBar(); }),
+        S.admin && st.where === "main" ? btn("Mute all", "🔕", false, muteAll) : null,
+        S.admin && st.where === "main" ? btn("Breakouts", "▦", st.panel === "breakout", () => { st.panel = st.panel === "breakout" ? "" : "breakout"; paintSide(); paintBar(); }) : null,
+        S.admin && st.where === "main" ? btn(st.rec ? "Stop rec" : "Record", "⏺", st.rec, () => { try { st.rec ? co.stopRecording() : co.startRecording(); } catch (x) { toast(niceError(x)); } }) : null),
+      h("div", { class: "cm-cgroup" }, btn("Leave", "⎋", false, () => { co.leave(); go("#s=gathering"); }, " leave")));
+  }
+
+  co.on("participant-joined", paintAll); co.on("participant-updated", paintAll); co.on("participant-left", paintAll);
+  co.on("track-started", paintAll); co.on("track-stopped", paintAll);
+  co.on("recording-started", () => { st.rec = true; recDot.hidden = false; paintBar(); });
+  co.on("recording-stopped", () => { st.rec = false; recDot.hidden = true; paintBar(); });
+  co.on("error", e => toast((e && e.errorMsg) || "The room hit a snag. Try leaving and joining again."));
+  // If this computer can't run the blur, say so plainly instead of pretending it worked
+  co.on("nonfatal-error", e => { if (e && /video-processor/.test(e.type || "")) { st.blur = false; try { localStorage.setItem("cairnBlur", "0"); } catch (x) {} paintBar(); toast("Blur couldn't start on this computer. In Chrome it usually works."); } });
+  co.on("left-meeting", () => { if (!moving) go("#s=gathering"); });
+
+  async function joinNow() {
+    await co.join({ url: st.url, token: st.token, userName: me, startAudioOff: true });
+    try { co.startRemoteParticipantsAudioLevelObserver && co.startRemoteParticipantsAudioLevelObserver(150); co.startLocalAudioLevelObserver && co.startLocalAudioLevelObserver(150); } catch (e) {}
+    if (st.blur && canBlur) setBlur(true);
+    paintAll();
+  }
+
+  // ---------- a quick mirror first, then in
+  put(stage, h("div", { class: "cm-lobby" },
+    h("div", { class: "cm-lobby-vid" }, h("video", { autoplay: true, playsinline: true, class: "cm-lobby-v" })),
+    h("div", { class: "cm-lobby-side" },
+      h("p", { class: "eyebrow" }, "Before you go in"), h("h2", {}, "Check your ", h("em", {}, "mirror")),
+      h("p", { class: "cm-live-sub" }, "You'll join muted. Unmute when you're ready to talk."),
+      canBlur ? h("label", { class: "cm-lobby-blur" }, h("input", { type: "checkbox", checked: st.blur, onchange: e => setBlur(e.target.checked) }), h("span", {}, "Blur my background")) : (isPhone() ? h("p", { class: "cm-live-tip" }, "On iPhone, blur from Control Center: swipe down from the top right, tap Video Effects, then Portrait.") : null),
+      h("button", { type: "button", class: "cm-btn cm-live-join", onclick: async e => { e.target.disabled = true; e.target.textContent = "Joining…"; try { put(stage, shellEl); await joinNow(); } catch (x) { put(stage, h("div", { class: "cm-note" }, h("p", {}, niceError(x)), h("a", { class: "cm-btn sm", href: "#s=gathering" }, "Back"))); } } }, "Join the room"))));
+  try {
+    await co.startCamera({ url: st.url, token: st.token });
+    const lp = co.participants().local, vt = lp && lp.tracks && lp.tracks.video && lp.tracks.video.persistentTrack;
+    const v = stage.querySelector(".cm-lobby-v"); if (v && vt) { v.muted = true; v.srcObject = new MediaStream([vt]); }
+    if (st.blur && canBlur) setBlur(true);
+  } catch (e) { /* the mirror is a nice-to-have; joining still works */ }
 }
 
 // Passes: a signed token per man, made right here in Jason's browser with his Daily key

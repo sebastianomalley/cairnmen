@@ -194,6 +194,9 @@ service cloud.firestore {
       // ---------- Wednesday room: the link and the schedule (Jason sets it), each man's own pass, and RSVPs
       match /live/{id} {
         allow get: if inGroup(gid);
+        allow write: if isAdmin() && id == 'breakout'
+          && request.resource.data.keys().hasOnly(['on', 'endsAt', 'rooms', 'updatedAt'])
+          && request.resource.data.on is bool && request.resource.data.endsAt is int && request.resource.data.rooms is int;
         allow write: if isAdmin() && id == 'config'
           && request.resource.data.keys().hasOnly(['url', 'day', 'time', 'minutes', 'tz', 'record', 'updatedAt'])
           && request.resource.data.url is string && request.resource.data.url.matches('^https://[a-z0-9-]+\\.daily\\.co/[A-Za-z0-9_-]+$')
