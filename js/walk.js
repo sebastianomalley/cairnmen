@@ -30,7 +30,40 @@ if (box && member) {
     return el;
   }
   // The twelfth stone: the cairn lights up stone by stone, embers rise, the light opens up
+  function boom() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ac = new AC(), t0 = ac.currentTime + 0.06;
+      const out = ac.createGain(); out.gain.value = 0.32;
+      const comp = ac.createDynamicsCompressor();
+      out.connect(comp); comp.connect(ac.destination);
+      const noise = (len) => {
+        const b = ac.createBuffer(1, Math.floor(ac.sampleRate * len), ac.sampleRate), d = b.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const s = ac.createBufferSource(); s.buffer = b; return s;
+      };
+      const env = (g, t, peak, dec) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dec); };
+      // stone on stone
+      const k = noise(0.3), kf = ac.createBiquadFilter(), kg = ac.createGain();
+      kf.type = "bandpass"; kf.frequency.value = 420; kf.Q.value = 1.4;
+      k.connect(kf); kf.connect(kg); kg.connect(out); env(kg, t0, 0.9, 0.22); k.start(t0); k.stop(t0 + 0.3);
+      const th = ac.createOscillator(), tg = ac.createGain();
+      th.frequency.setValueAtTime(150, t0); th.frequency.exponentialRampToValueAtTime(70, t0 + 0.18);
+      th.connect(tg); tg.connect(out); env(tg, t0, 0.8, 0.3); th.start(t0); th.stop(t0 + 0.35);
+      // low drum as the ring opens
+      const t1 = t0 + 0.74;
+      const dr = ac.createOscillator(), dg = ac.createGain();
+      dr.frequency.setValueAtTime(82, t1); dr.frequency.exponentialRampToValueAtTime(44, t1 + 0.5);
+      dr.connect(dg); dg.connect(out); env(dg, t1, 1.0, 2.6); dr.start(t1); dr.stop(t1 + 2.7);
+      const sk = noise(0.4), sf = ac.createBiquadFilter(), sg = ac.createGain();
+      sf.type = "lowpass"; sf.frequency.value = 260;
+      sk.connect(sf); sf.connect(sg); sg.connect(out); env(sg, t1, 0.5, 0.35); sk.start(t1); sk.stop(t1 + 0.4);
+      setTimeout(() => ac.close && ac.close(), 4000);
+    } catch (e) {}
+  }
   function celebrate() {
+    boom();
     if (navigator.vibrate) try { navigator.vibrate([18, 60, 18, 60, 40]); } catch (e) {}
     if (calm) return;
     pile.classList.remove("lit"); void pile.offsetWidth; pile.classList.add("lit");
