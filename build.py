@@ -4,7 +4,7 @@
 # Run: python3 build.py
 import os, re, sys, hashlib
 sys.path.insert(0, "workbook")
-from conversations import CONVERSATIONS
+from conversations import CONVERSATIONS, WEEK_ID
 import books
 from notes import FROM_JASON
 from readings import READINGS, BOOKS
@@ -21,6 +21,12 @@ WORKBOOK = "files/cairn-workbook-r8m4.pdf"
 FORM_KEY = "19f84a20-0e99-46cd-95c0-8a7e95db971e"
 
 def slug(t): return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
+def wid(t): return WEEK_ID.get(t, slug(t))
+def booklink(titles, r):
+    if not titles: return ""
+    ls = [f'<a href="{r}resources/#{books.bslug(t)}">{t}</a>' for t in titles]
+    joined = ls[0] if len(ls) == 1 else ", ".join(ls[:-1]) + " and " + ls[-1]
+    return f'<p class="c-booklink">{"The book" if len(ls) == 1 else "Books"} for this week {"is" if len(ls) == 1 else "are"} in the <a href="{r}resources/#books">library</a>. {joined}.</p>'
 def ver(*fs): return hashlib.md5(b"".join(open(f, "rb").read() for f in fs)).hexdigest()[:8]
 V = ver("css/style.css", "css/cairn.css"); J = ver("js/main.js")
 WALK_V = ver("js/walk.js", "js/firebase-config.js")
@@ -186,14 +192,14 @@ def week_body(i, c, r):
     <div class="side"><div class="stick"><p class="eyebrow">A tool for this week</p><h2>The feelings <em>wheel</em></h2><p class="side-note">{WHEEL_HOW}</p></div></div>
     <div class="main reveal"><div class="c-wheelbox">{wheel_svg()}</div><a class="c-wheel-dl" href="{r}files/cairn-feelings-wheel.png" download="Cairn feelings wheel.png"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Save the wheel</a></div>
   </div>
-</section>''' if title == "What anger tells us" else ""
-    nread = len(rd["items"]) + len(bt)
+</section>''' if title == "Anger" else ""
+    nread = len(rd["items"])
     deeper = f'''<section class="sec c-deeper">
   <div class="wrap split">
-    <div class="side"><div class="stick"><p class="eyebrow">If you want more</p><h2>This week's <em>{"readings and books" if bt else "readings"}</em></h2><p class="side-note">{nread} to choose from. Start with whatever pulls at you, or none at all.</p></div></div>
+    <div class="side"><div class="stick"><p class="eyebrow">If you want more</p><h2>This week's <em>readings</em></h2><p class="side-note">A few to choose from. Start with whatever pulls at you, or none at all.</p></div></div>
     <div class="main reveal">
       <ul class="c-reads">{items}</ul>
-      {"<h3 class='c-more-sub'>For the bookshelf</h3>" + books.week_books(bt, r) if bt else ""}
+      {booklink(bt, r)}
     </div>
   </div>
 </section>''' if nread else ""
@@ -214,7 +220,7 @@ def week_body(i, c, r):
     <h2>A few <em>questions</em></h2>
     <div class="steps three reveal">{"".join(f'<div class="step"><p class="c-q">{q}</p></div>' for q in qs)}</div>
     <p class="c-note">There's space for these on pages {6+2*i+(2 if i>6 else 0)} and {7+2*i+(2 if i>6 else 0)} of your workbook. <a href="{r}{WORKBOOK}" download style="color:inherit">Download it here</a>.</p>
-    {SHARE(slug(c[0]), r)}
+    {SHARE(wid(c[0]), r)}
   </div>
 </section>
 <section class="sec c-moss">
@@ -480,18 +486,18 @@ def weeknav_btn(n, way):
     t = CONVERSATIONS[n - 1][0]
     lab = "Previous" if way == "prev" else "Next"
     arrow = '<span class="wn-arrow" aria-hidden="true">' + ("&larr;" if way == "prev" else "&rarr;") + '</span>'
-    return (f'<a class="wn wn-{way}" href="../{slug(t)}/">' + (arrow if way == "prev" else "")
+    return (f'<a class="wn wn-{way}" href="../{wid(t)}/">' + (arrow if way == "prev" else "")
             + f'<span class="wn-txt"><small><span class="wn-lab">{lab} &middot; </span>Week {n:02d}</small><b>{t}</b></span>' + (arrow if way == "next" else "") + '</a>')
 
 def week(i, title, opener, themes, further, qs):
     r = "../../"
     prev_ = weeknav_btn(i - 1, "prev")
     next_ = weeknav_btn(i + 1, "next")
-    back = f'<div class="c-memberbar" hidden><div class="wrap"><a href="{r}community/#s={slug(title)}">&larr; Back to Week {i:02d} in the group</a></div></div>\n'
+    back = f'<div class="c-memberbar" hidden><div class="wrap"><a href="{r}community/#s={wid(title)}">&larr; Back to Week {i:02d} in the group</a></div></div>\n'
     return head(r, f"{title} | Cairn", opener) + header(r, None) + back + page_hero(f"Week {i:02d} of {N:02d}", title, opener) + week_body(i, (title, opener, themes, further, qs), r) + f'<nav class="c-weeknav"><div class="wrap">{prev_}{next_}</div></nav>\n' + footer(r)
 
 for i, c in enumerate(CONVERSATIONS, 1):
-    write(f"w/{slug(c[0])}/index.html", week(i, *c))
+    write(f"w/{wid(c[0])}/index.html", week(i, *c))
 
 # ---------------------------------------------------------------- EDITIONS
 # Every version of the program content gets a permanent snapshot under e/{edition}/.
@@ -500,7 +506,7 @@ for i, c in enumerate(CONVERSATIONS, 1):
 import json as _json, shutil as _shutil
 _spaces = [{"id": "general", "name": "Base Camp", "short": "Base Camp", "blurb": "Whatever's on your mind. Wins, rough days, a question, a photo from the trail. No topic needed."}]
 for _i, _c in enumerate(CONVERSATIONS, 1):
-    _spaces.append({"id": slug(_c[0]), "name": _c[0], "short": _c[0], "week": _i, "blurb": _c[1]})
+    _spaces.append({"id": wid(_c[0]), "name": _c[0], "short": _c[0], "week": _i, "blurb": _c[1]})
 _content = _json.dumps(_spaces) + "".join(week_body(i, c, "../../") for i, c in enumerate(CONVERSATIONS, 1))
 EDITION = hashlib.md5(_content.encode() + open(WORKBOOK, "rb").read()).hexdigest()[:8]
 _ed = f"e/{EDITION}"
@@ -509,12 +515,12 @@ if not os.path.exists(f"{_ed}/spaces.json"):
         r = "../../../../"
         prev_ = weeknav_btn(i - 1, "prev")
         next_ = weeknav_btn(i + 1, "next")
-        back = f'<div class="c-memberbar" hidden><div class="wrap"><a href="{r}community/#s={slug(title)}">&larr; Back to Week {i:02d} in the group</a></div></div>\n'
+        back = f'<div class="c-memberbar" hidden><div class="wrap"><a href="{r}community/#s={wid(title)}">&larr; Back to Week {i:02d} in the group</a></div></div>\n'
         return (head(r, f"{title} | Cairn", opener).replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1) + header(r, None) + back
                 + page_hero(f"Week {i:02d} of {N:02d}", title, opener) + week_body(i, (title, opener, themes, further, qs), r).replace(r + WORKBOOK, "../../workbook.pdf")
                 + f'<nav class="c-weeknav"><div class="wrap">{prev_}{next_}</div></nav>\n' + footer(r))
     for i, c in enumerate(CONVERSATIONS, 1):
-        write(f"{_ed}/w/{slug(c[0])}/index.html", _frozen_week(i, *c))
+        write(f"{_ed}/w/{wid(c[0])}/index.html", _frozen_week(i, *c))
     _shutil.copyfile(WORKBOOK, f"{_ed}/workbook.pdf")
     write(f"{_ed}/spaces.json", _json.dumps(_spaces))
     print("edition: saved new snapshot", EDITION)
@@ -534,9 +540,9 @@ for i, c in enumerate(CONVERSATIONS, 1):
       <div><p class="mini-h">Things to try on</p><ul class="fit-list one">{"".join(f"<li>{t}</li>" for t in rd["try"])}</ul></div>
       <div><p class="mini-h">Read, watch or listen</p><ul class="c-reads">{"".join(item(*x) for x in rd["items"])}</ul></div>
     </div>
-    {('<p class="mini-h">Go deeper</p>' + books.week_books(BOOKS.get(c[0], []), "../")) if BOOKS.get(c[0]) else ""}
-    {SHARE(slug(c[0]), "../")}
-    <p><a class="btn btn-line" href="../w/{slug(c[0])}/">The full week, with questions</a></p>
+    {booklink(BOOKS.get(c[0], []), "../")}
+    {SHARE(wid(c[0]), "../")}
+    <p><a class="btn btn-line" href="../w/{wid(c[0])}/">The full week, with questions</a></p>
   </div>
 </article>''')
 blocks.insert(6, '<aside class="c-overlook-band"><div class="wrap"><p class="eyebrow">Halfway</p><h2>The aid <em>station.</em></h2><p>' + OVERLOOK + '</p><p class="c-overlook-q">What&rsquo;s helped you feel at home in this group? What would make the second half even better?</p></div></aside>')

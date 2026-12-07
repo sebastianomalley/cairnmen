@@ -2132,3 +2132,6 @@ html.fwait .c-land-lede, html.fwait .c-land-sub { visibility: hidden; }
 .c-from-card .eyebrow { color: #D9A36F; }
 .c-from-card p:not(.eyebrow) { font-family: var(--serif); font-size: clamp(1.12rem, 1.6vw, 1.28rem); line-height: 1.6; margin: 0 0 1.05em; }
 .c-from-card .c-from-q { font-style: italic; color: #E8A46A; margin-top: 1.4em; }
+/* One quiet line pointing to this week's books in the library */
+.c-booklink { margin-top: 26px; font-size: .98rem; opacity: .85; }
+.c-booklink a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
