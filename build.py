@@ -41,6 +41,8 @@ def head(r, title, desc, body=""):
 <html lang="en" class="c-html">
 <head>
 <meta charset="utf-8">
+<script>try{{var H=document.documentElement;H.classList.add("pl");var go=function(){{H.classList.remove("pl")}};addEventListener("load",go);addEventListener("pageshow",function(e){{if(e.persisted)go()}});setTimeout(go,2500)}}catch(e){{}}</script>
+<style>html.pl body{{opacity:0}}body{{transition:opacity .35s ease}}</style>
 <script>try{{var D=document.documentElement;if(document.fonts&&document.fonts.load){{D.classList.add("fwait");var R=function(){{D.classList.remove("fwait")}};document.fonts.load('400 1em "Crimson Text"').then(R,R);setTimeout(R,2500)}}}}catch(e){{}}</script>
 <script>try{{if(sessionStorage.getItem("cairnLogo"))document.documentElement.classList.add("logo-seen");sessionStorage.setItem("cairnLogo","1")}}catch(e){{}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -364,7 +366,7 @@ PAGES["resources/index.html"] = ("resources/", "Resources | Cairn",
 # ---------------------------------------------------------------- ABOUT
 PAGES["about/index.html"] = ("about/", "About | Cairn",
 "Jason O'Malley on who he is and why he started Cairn, a gathering of men.", "", '''<section class="c-who">
-  <div class="c-who-photo"><img src="../img/jason.jpg" alt="Jason O'Malley, smiling, with a grey beard" width="900" height="900"></div>
+  <div class="c-who-photo"><img src="../img/jason.jpg" alt="Jason O'Malley, smiling, with a grey beard" width="900" height="900" fetchpriority="high" decoding="sync"></div>
   <div class="c-who-title"><h1>Who <em>am I?</em></h1></div>
 </section>
 <section class="sec c-about-sec">
@@ -403,7 +405,7 @@ PAGES["about/index.html"] = ("about/", "About | Cairn",
 
 PAGES["story/index.html"] = ("about/", "Jason's story | Cairn",
 "The full story of how Jason O'Malley got here, and why he started Cairn.", "", '''<section class="c-who">
-  <div class="c-who-photo"><img src="../img/jason.jpg" alt="Jason O'Malley, smiling, with a grey beard" width="900" height="900"></div>
+  <div class="c-who-photo"><img src="../img/jason.jpg" alt="Jason O'Malley, smiling, with a grey beard" width="900" height="900" fetchpriority="high" decoding="sync"></div>
   <div class="c-who-title"><h1>Who <em>am I?</em></h1></div>
 </section>
 <section class="sec c-about-sec">
