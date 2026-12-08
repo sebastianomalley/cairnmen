@@ -1,6 +1,7 @@
 // The "Mark this week walked" button at the bottom of each week's page.
 // Only shows for a signed-in member. It's the one place a week gets marked walked.
 const box = document.querySelector(".c-walk");
+const TOTAL = +((box && box.dataset.total) || 10);
 let member = false;
 try { member = localStorage.getItem("cairnMember") === "1"; } catch (e) {}
 if (box && member) {
@@ -29,13 +30,13 @@ if (box && member) {
     el.style.cssText = `width:${w}px;height:${ht}px;background:${tones[k % tones.length]};--x:${lean[k % lean.length]}px;--r:${(k % 2 ? -1 : 1) * (2 + k % 3)}deg`;
     return el;
   }
-  // The twelfth stone: the cairn lights up stone by stone, embers rise, the light opens up
+  // The last stone: the cairn lights up stone by stone, embers rise, the light opens up
   function sfx(n, ctx) {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!ctx && !AC) return;
       const ac = ctx || new AC();
-      const out = ac.createGain(); out.gain.value = n >= 12 ? 0.5 : 0.17;
+      const out = ac.createGain(); out.gain.value = n >= TOTAL ? 0.5 : 0.17;
       const comp = ac.createDynamicsCompressor();
       out.connect(comp); comp.connect(ac.destination);
       const noise = (len) => {
@@ -61,9 +62,9 @@ if (box && member) {
         for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
         c.buffer = ir; const g = ac.createGain(); g.gain.value = wet; c.connect(g); g.connect(out); return c;
       };
-      const bus = ac.createGain(); bus.connect(out); bus.connect(room(n >= 12 ? 3.4 : 0.9, n >= 12 ? 0.32 : 0.14));
+      const bus = ac.createGain(); bus.connect(out); bus.connect(room(n >= TOTAL ? 3.4 : 0.9, n >= TOTAL ? 0.32 : 0.14));
       // the stone hits, bounces once, and settles (matches the drop animation: contact at 70% and 100% of .62s)
-      const now = ac.currentTime, soft = n >= 12 ? 0.34 : 1, hits = [[now + 0.434, soft], [now + 0.62, 0.38 * soft]];
+      const now = ac.currentTime, soft = n >= TOTAL ? 0.34 : 1, hits = [[now + 0.434, soft], [now + 0.62, 0.38 * soft]];
       if (n === 1) {
         // first stone, landing on earth: dull thud and a little grit
         hits.forEach(([t, v]) => {
@@ -74,7 +75,7 @@ if (box && member) {
       } else {
         // stone on stone: a tiny burst of grit rung through a few uneven resonances,
         // re-rolled every hit so no two clacks are the same, with a little chatter as the faces settle
-        const r = 1 + (Math.min(n, 12) - 2) * 0.018, rnd = (lo, hi) => lo + Math.random() * (hi - lo);
+        const r = 1 + (Math.min(n, TOTAL) - 2) * 0.018, rnd = (lo, hi) => lo + Math.random() * (hi - lo);
         const strike = (t, v, base) => {
           const ex = noise(0.012), eg = ac.createGain();
           ex.connect(eg); env(eg, t, 1, 0.006, 0.0005); ex.start(t); ex.stop(t + 0.012);
@@ -96,7 +97,7 @@ if (box && member) {
           for (let c = 1; c <= chatter; c++) strike(t + rnd(0.004, 0.016) * c, v * rnd(0.12, 0.3), base * rnd(0.97, 1.03));
         });
       }
-      if (n >= 12) {
+      if (n >= TOTAL) {
         // frame drum struck with a soft mallet: uneven membrane modes, slow fade, room tail
         const t1 = ac.currentTime + 1.36, f = 66;
         hiss(t1, "lowpass", 380, 0, 0.5, 0.09, bus);
@@ -105,7 +106,7 @@ if (box && member) {
           if (i === 0) tone(t1, f * 1.004, f * 1.004, 0, a * .35, d * .9, bus, 0.004);
         });
       }
-      if (!ctx) setTimeout(() => ac.close && ac.close(), n >= 12 ? 6000 : 1500);
+      if (!ctx) setTimeout(() => ac.close && ac.close(), n >= TOTAL ? 6000 : 1500);
     } catch (e) {}
   }
   function celebrate() {
@@ -152,10 +153,10 @@ if (box && member) {
       setTimeout(() => pile.classList.add("land"), 560);
     }
     if (drop) sfx(n);
-    if (drop && n >= 12) setTimeout(celebrate, 560);
-    pile.classList.toggle("whole", n >= 12);
-    count.classList.toggle("whole", n >= 12);
-    count.textContent = n >= 12 ? "Twelve stones. You walked the whole path." : n ? (n === 1 ? "Your first stone" : `${n} stones on your cairn`) : "Your cairn starts here";
+    if (drop && n >= TOTAL) setTimeout(celebrate, 560);
+    pile.classList.toggle("whole", n >= TOTAL);
+    count.classList.toggle("whole", n >= TOTAL);
+    count.textContent = n >= TOTAL ? "Ten stones. You walked the whole path." : n ? (n === 1 ? "Your first stone" : `${n} stones on your cairn`) : "Your cairn starts here";
   }
   onAuthStateChanged(auth, user => {
     if (!user) return;

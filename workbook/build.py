@@ -33,7 +33,7 @@ P.append('''<section class="cover">
   <div class="ctag">A GATHERING OF MEN</div>
   <div class="crule"></div>
   <div class="ctitle">The Path</div>
-  <div class="csub">Twelve conversations for a small group of men</div>
+  <div class="csub">Ten conversations for a small group of men</div>
   <div class="ced">Founding Group &middot; Program Workbook</div>
   <div class="cfoot">EST. 2026 &middot; CAIRNMEN.COM</div>
 </section>''')
@@ -52,7 +52,7 @@ P.append('''<section class="page welcome">
   </div>
   <p>I&rsquo;m really glad you&rsquo;re here. Saying yes to something like this takes guts.</p>
   <p>Most of us were never taught how to talk about what&rsquo;s going on inside, or we learned it wasn&rsquo;t safe to. I know I did. So the fact that you&rsquo;re holding this means something.</p>
-  <p>Over the next twelve weeks we&rsquo;ll talk about how we show up, play and adventure, where we come from, who we are underneath it all, being seen, friendship, our bodies, anger, courage, love, letting go, and what death can teach us about living. Each conversation builds on the last, and each one brings us a little closer.</p>
+  <p>Over the next ten weeks we&rsquo;ll talk about how we run, where we come from, what we feel, what scares us, our bodies, the outdoors, telling the truth, love, power, and what we want to leave behind. Each conversation builds on the last, and each one brings us a little closer.</p>
   <p>This workbook is yours. Each week gets two pages. The left page is for when we meet, with the question we&rsquo;ll start with and room for notes. The right page is for the days after, once it&rsquo;s had time to settle. Write in it before we meet, during, or a few days later. Scribble, skip pages, whatever helps.</p>
   <p>Don&rsquo;t feel buried by any of it. The readings and the things to try are invitations, not homework, and not getting to everything is fine. The real work happens when you show up... for yourself, for the group, and for the men next to you.</p>
   <p>Wherever you are right now is exactly where you&rsquo;re supposed to be. You&rsquo;re perfect as you are, and as you&rsquo;re not. And to be alive means to take the next step.</p>
@@ -89,7 +89,7 @@ P.append('<section class="page" id="start"><div class="eyebrow">Before we start<
   + area("How I'm doing right now, honestly...", 1.6)
   + area("What brought me here...", 1.6)
   + area("What I'm hoping for, if anything...", 1.6) + '</section>')
-P.append('<section class="page" id="trail"><div class="eyebrow">The trail</div><h1>Where we&rsquo;re <em>headed.</em></h1><p class="lead">Twelve conversations, with a stop halfway to catch our breath.</p><div class="map">' + trail_map([c[0] for c in CONVERSATIONS]) + '</div></section>')
+P.append('<section class="page" id="trail"><div class="eyebrow">The trail</div><h1>Where we&rsquo;re <em>headed.</em></h1><p class="lead">Ten conversations, with a stop halfway to catch our breath.</p><div class="map">' + trail_map([c[0] for c in CONVERSATIONS]) + '</div></section>')
 for i, (title, opener, themes, further, qs) in enumerate(CONVERSATIONS, 1):
     bridge, follow, reflect, tryit = WORKBOOK[title]
     P.append(f'<section class="page" id="w{i}"><div class="band"><div class="bnum">WEEK {i:02d}</div><div class="btitle">{title}</div>{progress(i)}</div>'
@@ -101,17 +101,17 @@ for i, (title, opener, themes, further, qs) in enumerate(CONVERSATIONS, 1):
       + area(reflect, 4.6).replace('<div class="q">', '<div class="q big">')
       + '<div class="tryit"><div class="mini">If you want to try something</div>' + checks(tryit if isinstance(tryit, list) else [tryit]) + '</div>'
       + area("A stone I laid this week...", 1.0) + f'<p class="aside">{ASIDE[title]}</p></section>')
-    if i == 6:
-        P.append('<section class="page" id="overlook"><div class="aid">' + aid_scene() + '<div class="aidtxt"><div class="anum">MILE 6 &middot; HALFWAY</div><div class="atitle">The aid station</div><div class="atag">Refuel &middot; Regroup &middot; Keep going</div></div></div>'
+    if i == len(CONVERSATIONS) // 2:
+        P.append('<section class="page" id="overlook"><div class="aid">' + aid_scene() + '<div class="aidtxt"><div class="anum">MILE 5 &middot; HALFWAY</div><div class="atitle">The aid station</div><div class="atag">Refuel &middot; Regroup &middot; Keep going</div></div></div>'
           '<p class="lead">In an ultra, you don\'t stop at the aid station. You keep moving... refuel, check in with your crew and get back out on the trail. Halfway through, we do the same.</p>'
           + area("What's helped me feel at home here so far...", 1.6)
           + area("What would make it easier to speak, or to listen, in the second half...", 1.6)
           + area("How I want to show up for these men in the miles ahead...", 1.6) + '</section>')
         P.append('<section class="page"><div class="aid slim">' + aid_scene(slim=True) + '<div class="aidtxt"><div class="anum">HALFWAY &middot; THE AID STATION</div></div></div><h2>Looking back <em>down the trail.</em></h2>'
-          + area("A moment from these six weeks that stayed with me...", 2.4)
+          + area("A moment from these five weeks that stayed with me...", 2.4)
           + area("Notes", 3.6) + '</section>')
 P.append('<section class="page" id="lookback"><div class="eyebrow">Looking back</div><h1>What I&rsquo;m <em>carrying forward.</em></h1><p class="lead">Read your first pages again, and flip back through your notes, before you write.</p>'
-  + area("What I've learned over these twelve weeks, about myself and about the men next to me...", 1.0)
+  + area("What I've learned over these ten weeks, about myself and about the men next to me...", 1.0)
   + area("What's shifted in how I see myself, and the people in my life...", 1.0)
   + area("What I want to keep doing, and what I'm making more room for...", 1.0)
   + area("The support I'll need going forward, and who I'll reach out to...", 1.0)
@@ -297,7 +297,7 @@ _probe = _H(string='<html><head><meta charset="utf-8"><style>' + CSS + '</style>
 # (page count is checked after building; no blank pages)
 P.append('<section class="backcover"><div class="glow"></div><img class="blogo" src="cairn-men-logo-cream.svg" alt="Cairn, a gathering of men">'
   '<div class="bhead">The trail <em>keeps going.</em></div><div class="brule"></div>'
-  '<p class="btext">Twelve weeks ends. What you built with these men doesn&rsquo;t have to. Base Camp stays open, so you can keep checking in with the guys you walked with, long after the last gathering.</p>'
+  '<p class="btext">Ten weeks ends. What you built with these men doesn&rsquo;t have to. Base Camp stays open, so you can keep checking in with the guys you walked with, long after the last gathering.</p>'
   '<p class="btext">If something from these pages comes back to you, open to it and see what you notice now. And if you know a man who could use a room like this, send him our way.</p>'
   '<div class="burl">cairnmen.com</div>'
   '<div class="cfoot">&copy; 2026 CAIRN &middot; ALL RIGHTS RESERVED</div></section>')

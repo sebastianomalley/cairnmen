@@ -2135,3 +2135,11 @@ html.fwait .c-land-lede, html.fwait .c-land-sub { visibility: hidden; }
 /* One quiet line pointing to this week's books in the library */
 .c-booklink { margin-top: 26px; font-size: .98rem; opacity: .85; }
 .c-booklink a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+/* About: short version with a door to the full story */
+.c-about-text .c-lede-big { font-family: var(--serif); font-size: clamp(1.35rem, 2.2vw, 1.6rem); line-height: 1.45; }
+.c-story-link { margin: 28px 0 8px; }
+.c-story-link a { font-weight: 600; letter-spacing: .04em; color: #B0713E; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+.c-story-link a:hover { color: #8A5A30; }
+.c-wheel-pointer { padding-block: 48px; text-align: center; }
+.c-wheel-go { font-family: var(--serif); font-size: 1.2rem; }
+.c-wheel-go a { color: #B0713E; }

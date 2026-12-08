@@ -13,13 +13,14 @@ def _smooth(pts):
     return d
 
 def trail_map(titles):
-    """A switchback trail up the page: 12 stops, the overlook halfway, labels on the outside."""
+    """A switchback trail up the page: one stop a week, the overlook halfway, labels on the outside."""
     W, H = 500, 640
+    N = len(titles); half = N // 2; step = 47 * 12 / N
     xs = [170, 330]
     pts = [(250, H - 18)]
     stops = []
-    for i in range(12):
-        y = H - 62 - i * 47 - (14 if i >= 6 else 0)
+    for i in range(N):
+        y = H - 62 - i * step - (14 if i >= half else 0)
         x = xs[i % 2] + random.Random(i).uniform(-12, 12)
         stops.append((x, y)); pts.append((x, y))
     out = [f'<svg viewBox="0 0 {W} {H}" width="100%" xmlns="http://www.w3.org/2000/svg">',
@@ -31,7 +32,7 @@ def trail_map(titles):
         out.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="11" ry="7" fill="#FFFFFF" stroke="#B0713E" stroke-width="1.5"/>')
         out.append(f'<text x="{tx:.1f}" y="{y-4:.1f}" text-anchor="{anchor}" font-family="DM Sans" font-size="7" letter-spacing="1.6" fill="#B0713E">WEEK {i+1:02d}</text>')
         out.append(f'<text x="{tx:.1f}" y="{y+10:.1f}" text-anchor="{anchor}" font-family="Crimson Text" font-size="13.5" fill="#1F2823">{titles[i]}</text>')
-    oy = (stops[5][1] + stops[6][1]) / 2
+    oy = (stops[half - 1][1] + stops[half][1]) / 2
     out.append(f'<line x1="70" y1="{oy:.1f}" x2="430" y2="{oy:.1f}" stroke="#E2D6C5" stroke-width="1" stroke-dasharray="3 4"/>')
     out.append(f'<path d="M 244 {oy+6:.1f} L 250 {oy-5:.1f} L 256 {oy+6:.1f} Z" fill="#B0713E"/>')
     out.append(f'<text x="436" y="{oy+4:.1f}" font-family="Crimson Text" font-style="italic" font-size="13" fill="#8A5A30">Aid station</text>')
@@ -57,16 +58,17 @@ def _stone(cx, cy, rx, ry, rnd):
          f"C {cx-l*K:.1f} {cy+bt:.1f} {cx-l:.1f} {cy+bt*K:.1f} {cx-l:.1f} {cy:.1f} Z")
     return f'<path transform="rotate({tilt:.1f} {cx:.1f} {cy:.1f})" d="{d}" fill="#FFFFFF" stroke="#B0713E" stroke-width="1.4"/>'
 
-def cairn_tracker():
-    """Twelve outlined stones stacked into a cairn, numbered from the bottom, ready to color in."""
+def cairn_tracker(n=10):
+    """Outlined stones, one per week, stacked into a cairn, numbered from the bottom, ready to color in."""
     rnd = random.Random(11)
     W, H = 380, 600
     out = [f'<svg viewBox="0 0 {W} {H}" width="100%" xmlns="http://www.w3.org/2000/svg">',
            f'<line x1="40" y1="{H-14}" x2="{W-40}" y2="{H-14}" stroke="#D9CFBF" stroke-width="1.2"/>']
     y = H - 14
-    for i in range(12):
-        rx = 120 - i * 7.2 + rnd.uniform(-9, 9)
-        ry = 21 - i * 0.6
+    k = 12 / n
+    for i in range(n):
+        rx = 120 - i * 7.2 * k + rnd.uniform(-9, 9)
+        ry = (21 - i * 0.6 * k) * k ** 0.5
         cx = W / 2 + rnd.uniform(-10, 10)
         y -= ry
         out.append(_stone(cx, y, rx, ry, rnd))
@@ -75,13 +77,13 @@ def cairn_tracker():
     out.append('</svg>')
     return "".join(out)
 
-def progress(i):
-    """A little trail of 12 dots with this week marked."""
+def progress(i, n=10):
+    """A little trail of dots, one per week, with this week marked."""
     dots = []
-    for k in range(1, 13):
+    for k in range(1, n + 1):
         cls = "on" if k == i else ("past" if k < i else "")
         dots.append(f'<span class="pd {cls}"></span>')
-        if k == 6:
+        if k == n // 2:
             dots.append('<span class="pov">&#9650;</span>')
     return '<div class="prog">' + "".join(dots) + '</div>'
 

@@ -145,45 +145,62 @@ Failing to fetch me at first keep encouraged,
 Missing me one place search another,
 I stop somewhere waiting for you."""
 
+SLANT = """Tell all the truth but tell it slant —
+Success in Circuit lies
+Too bright for our infirm Delight
+The Truth's superb surprise
+As Lightning to the Children eased
+With explanation kind
+The Truth must dazzle gradually
+Or every man be blind —"""
+
 POEMS = {
-  "Presence": ("To You", "Walt Whitman", "https://whitmanarchive.org/item/ppp.00707_00730",
+  "Awareness": ("To You", "Walt Whitman", "https://whitmanarchive.org/item/ppp.00707_00730",
     "Two lines for a room full of strangers.", TO_YOU),
-  "Play": ("When I Heard the Learn'd Astronomer", "Walt Whitman", "https://poets.org/poem/when-i-heard-learnd-astronomer",
-    "All the charts and figures, and then a man walks outside and looks up.", ASTRONOMER),
-  "Roots": ("The Lanyard", "Billy Collins", "https://www.poetryfoundation.org/poems/50975/the-lanyard",
+  "Lineage": ("The Lanyard", "Billy Collins", "https://www.poetryfoundation.org/poems/50975/the-lanyard",
     "A summer camp gift, and everything we can never repay. Funny until it isn't.", None),
-  "Becoming": ("O Me! O Life!", "Walt Whitman", "https://www.poetryfoundation.org/poems/51568/o-me-o-life",
-    "The one from Dead Poets Society.", O_ME),
-  "Worth": ("I'm Nobody! Who are you?", "Emily Dickinson", "https://poets.org/poem/im-nobody-who-are-you-260",
-    "On being nobody, and finding someone else who is too.", NOBODY),
-  "Brotherhood": ("A Noiseless Patient Spider", "Walt Whitman", "https://poets.org/poem/noiseless-patient-spider",
-    "Throwing out thread after thread, hoping one catches.", SPIDER),
+  "Emotion": ("A Poison Tree", "William Blake", "https://www.poetryfoundation.org/poems/45952/a-poison-tree",
+    "Anger we talk about, and anger we feed in silence. Written in 1794 and still true.", POISON),
+  "Fear": ("If&mdash;", "Rudyard Kipling", "https://www.poetryfoundation.org/poems/46473/if---",
+    "A father's advice to his son on keeping your head when everything's coming apart.", IF),
   "Body": ("Song of Myself, 1", "Walt Whitman", "https://poets.org/anthology/song-myself",
     "Permission to slow down.", SONG_1),
-  "Anger": ("A Poison Tree", "William Blake", "https://www.poetryfoundation.org/poems/45952/a-poison-tree",
-    "Anger we talk about, and anger we feed in silence. Written in 1794 and still true.", POISON),
-  "Courage": ("If&mdash;", "Rudyard Kipling", "https://www.poetryfoundation.org/poems/46473/if---",
-    "A father's advice to his son on keeping your head and your word.", IF),
+  "Nature": ("When I Heard the Learn'd Astronomer", "Walt Whitman", "https://poets.org/poem/when-i-heard-learnd-astronomer",
+    "All the charts and figures, and then a man walks outside and looks up.", ASTRONOMER),
+  "Truth": ("Tell all the truth but tell it slant", "Emily Dickinson", "https://www.poetryfoundation.org/poems/56824/tell-all-the-truth-but-tell-it-slant-1263",
+    "Eight lines on telling the truth in a way people can actually take in.", SLANT),
   "Love": ("Aimless Love", "Billy Collins", "https://www.poetryfoundation.org/poetrymagazine/poems/41392/aimless-love",
     "Falling in love with ordinary things. Light, and it sneaks up on you.", None),
-  "Release": ("Forgetfulness", "Billy Collins", "https://poets.org/poem/forgetfulness",
-    "Everything we lose along the way, told with a grin.", None),
-  "Mortality": ("Song of Myself, 52", "Walt Whitman", "https://poets.org/poem/song-myself-52",
-    "The barbaric yawp from Dead Poets Society, and Whitman's goodbye.", SONG_52),
+  "Power": ("O Me! O Life!", "Walt Whitman", "https://www.poetryfoundation.org/poems/51568/o-me-o-life",
+    "The one from Dead Poets Society. What will your verse be?", O_ME),
+  "Legacy": ("Song of Myself, 52", "Walt Whitman", "https://poets.org/poem/song-myself-52",
+    "The barbaric yawp, and Whitman's goodbye.", SONG_52),
+}
+
+# Poems from the 12-week version that aren't in use right now
+SPARE_POEMS = {
+  "I'm Nobody! Who are you?": ("Emily Dickinson", "https://poets.org/poem/im-nobody-who-are-you-260", NOBODY),
+  "A Noiseless Patient Spider": ("Walt Whitman", "https://poets.org/poem/noiseless-patient-spider", SPIDER),
+  "Forgetfulness": ("Billy Collins", "https://poets.org/poem/forgetfulness", None),
 }
 
 # A line to open each week. Short, and credited.
 QUOTES = {
-  "Presence": ("Not to lean, per se, or put all our shit on another man, but to charge through the fucking storm together, shoulder to shoulder, breath to breath.", "Jason, Cairn"),
-  "Play": ("I wanted to live deep and suck out all the marrow of life.", "Henry David Thoreau, Walden"),
-  "Roots": ("Not everything that is faced can be changed, but nothing can be changed until it is faced.", "James Baldwin"),
-  "Becoming": ("You are in danger of living a life so comfortable and soft, that you will die without ever realizing your true potential.", "David Goggins, Can't Hurt Me"),
-  "Worth": ("No matter what anybody tells you, words and ideas can change the world.", "John Keating, Dead Poets Society"),
-  "Brotherhood": ("Friendship is born at the moment when one man says to another, &lsquo;What! You too? I thought that no one but myself&hellip;&rsquo;", "C.S. Lewis, The Four Loves"),
-  "Body": ("Feelings come and go like clouds in a windy sky. Conscious breathing is my anchor.", "Thich Nhat Hanh"),
-  "Anger": ("You should be angry. You must not be bitter.", "Maya Angelou"),
-  "Courage": ("Rather than love, than money, than fame, give me truth.", "Henry David Thoreau, Walden"),
+  "Awareness": ("I wanted to live deep and suck out all the marrow of life.", "Henry David Thoreau, Walden"),
+  "Lineage": ("Not everything that is faced can be changed, but nothing can be changed until it is faced.", "James Baldwin"),
+  "Emotion": ("Feelings come and go like clouds in a windy sky. Conscious breathing is my anchor.", "Thich Nhat Hanh"),
+  "Fear": ("You are in danger of living a life so comfortable and soft, that you will die without ever realizing your true potential.", "David Goggins, Can't Hurt Me"),
+  "Body": ("And if the body were not the soul, what is the soul?", "Walt Whitman, I Sing the Body Electric"),
+  "Nature": ("In every walk with nature one receives far more than he seeks.", "John Muir, Steep Trails"),
+  "Truth": ("Rather than love, than money, than fame, give me truth.", "Henry David Thoreau, Walden"),
   "Love": ("You can stand in the light. And you can set a positive example. But you simply cannot make someone change.", "Rich Roll, Finding Ultra"),
-  "Release": ("The more you try to keep something, the more you push it away.", "Jay Shetty, Think Like a Monk"),
-  "Mortality": ("Tell me, what is it you plan to do with your one wild and precious life?", "Mary Oliver, The Summer Day"),
+  "Power": ("No matter what anybody tells you, words and ideas can change the world.", "John Keating, Dead Poets Society"),
+  "Legacy": ("Tell me, what is it you plan to do with your one wild and precious life?", "Mary Oliver, The Summer Day"),
 }
+
+# Opening lines from the 12-week version that aren't in use right now
+SPARE_QUOTES = [
+  ("Friendship is born at the moment when one man says to another, &lsquo;What! You too? I thought that no one but myself&hellip;&rsquo;", "C.S. Lewis, The Four Loves"),
+  ("You should be angry. You must not be bitter.", "Maya Angelou"),
+  ("The more you try to keep something, the more you push it away.", "Jay Shetty, Think Like a Monk"),
+]

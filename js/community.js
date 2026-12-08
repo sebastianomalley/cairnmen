@@ -735,7 +735,7 @@ function paintHostBadge() {
 }
 
 // Shown only when it matters: a switcher if he's in more than one group,
-// and a quiet line once his group has finished the twelve weeks.
+// and a quiet line once his group has finished the ten weeks.
 const groupName = g => (g && g.name) || "Your group";
 function groupBar() {
   const many = S.groups.length > 1;
@@ -1748,7 +1748,7 @@ function renderToolbox() {
   shelf.setAttribute("data-needs-profiles", ""); shelf.addEventListener("profiles", paint);
 }
 
-// ---------------------------------------------------------------- SURVEY (anonymous, after Week 12)
+// ---------------------------------------------------------------- SURVEY (anonymous, after the last week)
 function paintSurveyBanner() {
   const el = document.getElementById("cm-svbanner");
   if (!el) return;
@@ -1806,7 +1806,7 @@ function renderSurvey() {
     h("h1", {}, "Add your ", h("em", {}, "stone.")),
     h("p", { class: "cm-lead" }, "Every cairn is built by the people who passed through before. Tell me what worked, what didn't and what you'd change, and the next group walks a better trail because of you."));
   shell("spaces", h("div", { class: "cm-main" }, spaceChips("survey"), head,
-    S.admin ? h("div", { class: "cm-note" }, h("p", {}, S.surveyOpen ? "This is what the guys see. It's a preview for you, so the button won't send anything." : "Only you can see this for now. Open it for the group from the Host tab after Week 12.")) : null,
+    S.admin ? h("div", { class: "cm-note" }, h("p", {}, S.surveyOpen ? "This is what the guys see. It's a preview for you, so the button won't send anything." : "Only you can see this for now. Open it for the group from the Host tab after the last week.")) : null,
     wrap));
   setTimeout(() => { const on = document.querySelector(".cm-spaces .on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
   // The moment: his stone lands right where he's looking. Nothing scrolls.
@@ -3046,7 +3046,7 @@ function renderHost() {
         h("p", { class: "cm-sv-line" }, h("b", {}, "Gear "), `Gatherings ${P("gatherings")} · Workbook ${P("workbook")} · Weekly pages ${P("pages")} · Base Camp ${P("basecamp")}`),
         h("p", { class: "cm-sv-line" }, h("b", {}, "Stayed with them "), wk("stayed")),
         h("p", { class: "cm-sv-line" }, h("b", {}, "Didn't land "), wk("missed")),
-        line("Twelve weeks", tally(rows, "length")), line("Each gathering", tally(rows, "meeting")), line("Group size", tally(rows, "size")),
+        line("Ten weeks", tally(rows, "length")), line("Each gathering", tally(rows, "meeting")), line("Group size", tally(rows, "size")),
         line("Send a friend", tally(rows, "friend")), line("Next", nx),
         ...texts.map(([k, t]) => {
           const said = rows.filter(r => r[k]);
@@ -3068,7 +3068,7 @@ function renderHost() {
     h("h2", {}, "Add your stone"),
     h("p", { class: "cm-small" }, S.surveyOpen
       ? "The survey is open. You'll see who's laid a stone so you can nudge the rest, but answers stay anonymous. You never see who said what."
-      : "The anonymous survey for the end of the twelve weeks. Open it from the card above once Week 12 is open."),
+      : "The anonymous survey for the end of the ten weeks. Open it from the card above once the last week is open."),
     S.surveyOpen ? h("div", { class: "cm-weekbtns" }, h("button", { class: "cm-btn sm", onclick: nudge }, "Send a reminder"), copyText) : null,
     S.nudgeAt ? h("p", { class: "cm-small" }, `Last reminder ${when_({ toMillis: () => S.nudgeAt, toDate: () => new Date(S.nudgeAt) })}.`) : null,
     h("a", { class: "cm-small-link", href: "#s=survey" }, "Preview the survey →"),
@@ -3107,7 +3107,7 @@ function renderHost() {
     catch (x) { toast(niceError(x)); }
   };
   const finishCard = h("div", { class: "cm-card flat" },
-    h("h2", {}, S.group.finishedAt ? "This group has finished" : "When the twelve weeks wrap"),
+    h("h2", {}, S.group.finishedAt ? "This group has finished" : "When the ten weeks wrap"),
     h("p", { class: "cm-small" }, S.group.finishedAt
       ? "Every week stays open and the men keep their access for life. They can sign in, read back through everything, post in Base Camp and message each other anytime. Their weeks, readings, books and workbook stay exactly as they were when they finished, even as you update things for future groups."
       : "Mark the group finished once you're done. Every week opens for good and the survey closes, but nobody loses access. The men keep everything for life, and their weeks, readings, books and workbook are saved just as they walked them."),
