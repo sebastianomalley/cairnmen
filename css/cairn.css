@@ -2150,3 +2150,6 @@ html.fwait .c-land-lede, html.fwait .c-land-sub { visibility: hidden; }
 .c-practice { margin: 34px auto 6px; max-width: 640px; text-align: center; border-top: 1px solid rgba(217,163,111,.35); padding-top: 26px; }
 .c-practice .mini-h { color: #D9A36F; }
 .c-practice p:last-child { font-family: var(--serif); font-size: clamp(1.15rem, 1.8vw, 1.35rem); line-height: 1.5; margin: 8px 0 0; }
+/* A quiet pointer to the week's thread, at the very end of the week */
+.c-share-end { padding-block: 44px 56px; text-align: center; }
+.c-share-end p { margin: 0 auto 16px; max-width: 560px; }

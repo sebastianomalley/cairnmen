@@ -215,21 +215,20 @@ def week_body(i, c, r):
     <div class="steps three reveal">{"".join(f'<div class="step"><p class="c-q">{q}</p></div>' for q in qs)}</div>
     <div class="c-practice reveal"><p class="mini-h">One thing to try this week</p><p>{rd["try"][0] if rd["try"] else ""}</p></div>
     <p class="c-note">There's space for these on pages {6+2*i+(2 if i>5 else 0)} and {7+2*i+(2 if i>5 else 0)} of your workbook. <a href="{r}{WORKBOOK}" download style="color:inherit">Download it here</a>.</p>
-    {SHARE(wid(c[0]), r)}
   </div>
 </section>
 {wheel}
 {deeper}
 {walk}
+{SHARE(wid(c[0]), r)}
 {poem}
 '''
 
-SHARE = lambda sl, r: f'''<div class="c-share">
-  <p class="mini-h">Share a reflection</p>
-  <p>Read something, tried something, noticed something? Share it with the group. What stood out, what it stirred up, what you're sitting with.</p>
-  <p>If it feels right, end with a question for the other men. It's an invitation, not homework. If nothing comes, that's fine too. It's a muscle, and it gets easier.</p>
-  <p><a class="btn btn-stone" href="{r}community/#s={sl}">Share in the group</a></p>
-</div>'''
+SHARE = lambda sl, r: f'''<section class="sec c-share-end" hidden><div class="wrap">
+  <p>Something from this week stick with you? Bring it to this week's thread in the group.</p>
+  <a class="btn" href="{r}community/#s={sl}">Go to this week's thread</a>
+</div></section>
+<script>try{{if(localStorage.getItem("cairnMember")==="1")document.querySelector(".c-share-end").hidden=false}}catch(e){{}}</script>'''
 
 PAGES = {}
 
