@@ -273,7 +273,7 @@ td input { width: 96%; border: 0; height: 18pt; background: transparent; }
 .wheelbox { text-align: center; margin-top: 8pt; padding: 14pt 0; background: #F3ECDF; border-radius: 6pt; }
 .welcome .sign { font-size: 18pt; }
 .signoff { margin: 10pt 0 0; }
-.wsig { display: block; width: 1.4in; height: 0.66in; margin: 0 0 0 -6pt; }
+.wsig { display: block; width: 1.05in; height: 0.92in; margin: 4pt 0 0 -2pt; }
 .whead { margin-bottom: 22pt !important; }
 
 .lined { position: relative; width: 100%; border-top: .5pt solid #CFC6B6; }
