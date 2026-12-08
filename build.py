@@ -746,9 +746,9 @@ _svform = f'''<template id="sv-tpl">
       <fieldset class="sv-leg"><legend><span>03</span>The route</legend>
         {_pick("stayed", "Which conversations stayed with you?", _wk, True)}
         {_pick("missed", "Any that didn&rsquo;t land?", _wk, True)}
-        {_pick("length", "Ten weeks felt...", [("long", "Too long"), ("right", "About right"), ("short", "Could&rsquo;ve gone longer")])}
-        {_pick("meeting", "Each gathering felt...", [("short", "Too short"), ("right", "About right"), ("long", "Too long")])}
-        {_pick("size", "The size of the group felt...", [("small", "Too small"), ("right", "About right"), ("big", "Too big")])}
+        {_pick("length", "How did ten weeks feel?", [("long", "Too long"), ("right", "About right"), ("short", "Could&rsquo;ve gone longer")])}
+        {_pick("meeting", "How did each gathering feel?", [("short", "Too short"), ("right", "About right"), ("long", "Too long")])}
+        {_pick("size", "How did the size of the group feel?", [("small", "Too small"), ("right", "About right"), ("big", "Too big")])}
       </fieldset>
       <fieldset class="sv-leg"><legend><span>04</span>Trail work</legend>
         {_text("worked", "What worked for you?")}

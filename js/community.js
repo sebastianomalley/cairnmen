@@ -1622,7 +1622,7 @@ function tbForm(kind, done) {
     const note = richEditor({ minRows: 2, placeholder: "What it is, and why it helped you." });
     url.addEventListener("input", () => {
       const u = cleanUrl(url.value);
-      put(check, !url.value.trim() ? null : u ? [h("span", { class: "ok" }, "✓ "), linkKind(u), " · ", siteOf(u)] : h("span", { class: "no" }, "Keep going… that doesn't look like a full link yet."));
+      put(check, !url.value.trim() ? null : u ? [h("span", { class: "ok" }, "✓ "), linkKind(u), " · ", siteOf(u)] : h("span", { class: "no" }, "Keep going. That doesn't look like a full link yet."));
     });
     const btn = h("button", { class: "cm-btn sm", onclick: async () => {
       const u = cleanUrl(url.value);

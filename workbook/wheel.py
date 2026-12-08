@@ -79,7 +79,7 @@ def wheel_svg(size="100%"):
         out.append(_label(cx, cy, (r0 + r1) / 2, a1 + seg / 2, core, 17, "#FBF8F1", 400, serif=True))
     out.append(f'<circle cx="{cx}" cy="{cy}" r="{r0 - 1}" fill="#1E2B24"/>')
     out.append(f'<text x="{cx}" y="{cy - 8}" text-anchor="middle" font-family="\'Crimson Pro\', Georgia, serif" font-size="14.5" fill="#EFE8DA">Right now</text>')
-    out.append(f'<text x="{cx}" y="{cy + 12}" text-anchor="middle" font-family="\'Crimson Pro\', Georgia, serif" font-style="italic" font-size="14.5" fill="#D9A27A">I feel...</text>')
+    out.append(f'<text x="{cx}" y="{cy + 12}" text-anchor="middle" font-family="\'Crimson Pro\', Georgia, serif" font-style="italic" font-size="14.5" fill="#D9A27A">I feel</text>')
     out.append('</svg>')
     return "".join(out)
 
