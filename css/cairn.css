@@ -2153,3 +2153,8 @@ html.fwait .c-land-lede, html.fwait .c-land-sub { visibility: hidden; }
 /* A quiet pointer to the week's thread, at the very end of the week */
 .c-share-end { padding-block: 44px 56px; text-align: center; }
 .c-share-end p { margin: 0 auto 16px; max-width: 560px; }
+/* Week pages: the hero opens on the week's quote; four questions sit two by two */
+.c-hero .lede .c-hq { display: block; font-style: italic; }
+.c-hero .lede .c-hq-by { display: block; margin-top: 14px; font-family: var(--sans, inherit); font-style: normal; font-size: .72rem; letter-spacing: .22em; text-transform: uppercase; color: #D9A36F; }
+.steps.two { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 720px) { .steps.two { grid-template-columns: 1fr; } }

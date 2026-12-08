@@ -206,13 +206,12 @@ def week_body(i, c, r):
     fj = FROM_JASON.get(title)
     fromj = ('<section class="sec c-from"><div class="wrap"><article class="c-from-card reveal"><p class="eyebrow">From Jason</p>'
              + "".join(f'<p>{t}</p>' for t in fj[:-1]) + f'<p class="c-from-q">{fj[-1]}</p></article></div></section>') if fj else ""
-    return f'''{epi}
-{fromj}
+    return f'''{fromj}
 <section class="sec c-slate">
   <div class="wrap">
     <p class="eyebrow">For you to consider</p>
     <h2>A few <em>questions</em></h2>
-    <div class="steps three reveal">{"".join(f'<div class="step"><p class="c-q">{q}</p></div>' for q in qs)}</div>
+    <div class="steps two reveal">{"".join(f'<div class="step"><p class="c-q">{q}</p></div>' for q in [opener] + list(qs))}</div>
     <div class="c-practice reveal"><p class="mini-h">One thing to try this week</p><p>{rd["try"][0] if rd["try"] else ""}</p></div>
     <p class="c-note">There's space for these on pages {6+2*i+(2 if i>5 else 0)} and {7+2*i+(2 if i>5 else 0)} of your workbook. <a href="{r}{WORKBOOK}" download style="color:inherit">Download it here</a>.</p>
   </div>
@@ -507,12 +506,17 @@ def weeknav_btn(n, way):
     return (f'<a class="wn wn-{way}" href="../{wid(t)}/">' + (arrow if way == "prev" else "")
             + f'<span class="wn-txt"><small><span class="wn-lab">{lab} &middot; </span>Week {n:02d}</small><b>{t}</b></span>' + (arrow if way == "next" else "") + '</a>')
 
+def hero_quote(title, fallback):
+    qt = QUOTES.get(title)
+    if not qt: return fallback
+    return f'<span class="c-hq">&ldquo;{qt[0]}&rdquo;</span><span class="c-hq-by">{qt[1]}</span>'
+
 def week(i, title, opener, themes, further, qs):
     r = "../../"
     prev_ = weeknav_btn(i - 1, "prev")
     next_ = weeknav_btn(i + 1, "next")
     back = f'<div class="c-memberbar" hidden><div class="wrap"><a href="{r}community/#s={wid(title)}">&larr; Back to Week {i:02d} in the group</a></div></div>\n'
-    return head(r, f"{title} | Cairn", opener) + header(r, None) + back + page_hero(f"Week {i:02d} of {N:02d}", title, opener) + week_body(i, (title, opener, themes, further, qs), r) + f'<nav class="c-weeknav"><div class="wrap">{prev_}{next_}</div></nav>\n' + footer(r)
+    return head(r, f"{title} | Cairn", opener) + header(r, None) + back + page_hero(f"Week {i:02d} of {N:02d}", title, hero_quote(title, opener)) + week_body(i, (title, opener, themes, further, qs), r) + f'<nav class="c-weeknav"><div class="wrap">{prev_}{next_}</div></nav>\n' + footer(r)
 
 for i, c in enumerate(CONVERSATIONS, 1):
     write(f"w/{wid(c[0])}/index.html", week(i, *c))
@@ -535,7 +539,7 @@ if not os.path.exists(f"{_ed}/spaces.json"):
         next_ = weeknav_btn(i + 1, "next")
         back = f'<div class="c-memberbar" hidden><div class="wrap"><a href="{r}community/#s={wid(title)}">&larr; Back to Week {i:02d} in the group</a></div></div>\n'
         return (head(r, f"{title} | Cairn", opener).replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1) + header(r, None) + back
-                + page_hero(f"Week {i:02d} of {N:02d}", title, opener) + week_body(i, (title, opener, themes, further, qs), r).replace(r + WORKBOOK, "../../workbook.pdf")
+                + page_hero(f"Week {i:02d} of {N:02d}", title, hero_quote(title, opener)) + week_body(i, (title, opener, themes, further, qs), r).replace(r + WORKBOOK, "../../workbook.pdf")
                 + f'<nav class="c-weeknav"><div class="wrap">{prev_}{next_}</div></nav>\n' + footer(r))
     for i, c in enumerate(CONVERSATIONS, 1):
         write(f"{_ed}/w/{wid(c[0])}/index.html", _frozen_week(i, *c))
