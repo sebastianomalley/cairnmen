@@ -154,6 +154,25 @@ With explanation kind
 The Truth must dazzle gradually
 Or every man be blind —"""
 
+OPEN_ROAD = """Afoot and light-hearted I take to the open road,
+Healthy, free, the world before me,
+The long brown path before me leading wherever I choose.
+
+Henceforth I ask not good-fortune, I myself am good-fortune,
+Henceforth I whimper no more, postpone no more, need nothing,
+Done with indoor complaints, libraries, querulous criticisms,
+Strong and content I travel the open road.
+
+The earth, that is sufficient,
+I do not want the constellations any nearer,
+I know they are very well where they are,
+I know they suffice for those who belong to them.
+
+(Still here I carry my old delicious burdens,
+I carry them, men and women, I carry them with me wherever I go,
+I swear it is impossible for me to get rid of them,
+I am fill'd with them, and I will fill them in return.)"""
+
 POEMS = {
   "Awareness": ("To You", "Walt Whitman", "https://whitmanarchive.org/item/ppp.00707_00730",
     "Two lines for a room full of strangers.", TO_YOU),
@@ -165,20 +184,21 @@ POEMS = {
     "A father's advice to his son on keeping your head when everything's coming apart.", IF),
   "Body": ("Song of Myself, 1", "Walt Whitman", "https://poets.org/anthology/song-myself",
     "Permission to slow down.", SONG_1),
-  "Nature": ("When I Heard the Learn'd Astronomer", "Walt Whitman", "https://poets.org/poem/when-i-heard-learnd-astronomer",
-    "All the charts and figures, and then a man walks outside and looks up.", ASTRONOMER),
-  "Truth": ("Tell all the truth but tell it slant", "Emily Dickinson", "https://www.poetryfoundation.org/poems/56824/tell-all-the-truth-but-tell-it-slant-1263",
+  "Integrity": ("Tell all the truth but tell it slant", "Emily Dickinson", "https://www.poetryfoundation.org/poems/56824/tell-all-the-truth-but-tell-it-slant-1263",
     "Eight lines on telling the truth in a way people can actually take in.", SLANT),
   "Love": ("Aimless Love", "Billy Collins", "https://www.poetryfoundation.org/poetrymagazine/poems/41392/aimless-love",
     "Falling in love with ordinary things. Light, and it sneaks up on you.", None),
-  "Power": ("O Me! O Life!", "Walt Whitman", "https://www.poetryfoundation.org/poems/51568/o-me-o-life",
+  "Leadership": ("O Me! O Life!", "Walt Whitman", "https://www.poetryfoundation.org/poems/51568/o-me-o-life",
     "The one from Dead Poets Society. What will your verse be?", O_ME),
-  "Legacy": ("Song of Myself, 52", "Walt Whitman", "https://poets.org/poem/song-myself-52",
+  "Death": ("Song of Myself, 52", "Walt Whitman", "https://poets.org/poem/song-myself-52",
     "The barbaric yawp, and Whitman's goodbye.", SONG_52),
+  "Purpose": ("Song of the Open Road, 1", "Walt Whitman", "https://rpo.library.utoronto.ca/poems/song-open-road",
+    "The trail keeps going. A send-off for the last night.", OPEN_ROAD),
 }
 
 # Poems from the 12-week version that aren't in use right now
 SPARE_POEMS = {
+  "When I Heard the Learn'd Astronomer": ("Walt Whitman", "https://poets.org/poem/when-i-heard-learnd-astronomer", ASTRONOMER),
   "I'm Nobody! Who are you?": ("Emily Dickinson", "https://poets.org/poem/im-nobody-who-are-you-260", NOBODY),
   "A Noiseless Patient Spider": ("Walt Whitman", "https://poets.org/poem/noiseless-patient-spider", SPIDER),
   "Forgetfulness": ("Billy Collins", "https://poets.org/poem/forgetfulness", None),
@@ -191,15 +211,16 @@ QUOTES = {
   "Emotion": ("Feelings come and go like clouds in a windy sky. Conscious breathing is my anchor.", "Thich Nhat Hanh"),
   "Fear": ("You are in danger of living a life so comfortable and soft, that you will die without ever realizing your true potential.", "David Goggins, Can't Hurt Me"),
   "Body": ("And if the body were not the soul, what is the soul?", "Walt Whitman, I Sing the Body Electric"),
-  "Nature": ("In every walk with nature one receives far more than he seeks.", "John Muir, Steep Trails"),
-  "Truth": ("Rather than love, than money, than fame, give me truth.", "Henry David Thoreau, Walden"),
+  "Integrity": ("Rather than love, than money, than fame, give me truth.", "Henry David Thoreau, Walden"),
   "Love": ("You can stand in the light. And you can set a positive example. But you simply cannot make someone change.", "Rich Roll, Finding Ultra"),
-  "Power": ("No matter what anybody tells you, words and ideas can change the world.", "John Keating, Dead Poets Society"),
-  "Legacy": ("Tell me, what is it you plan to do with your one wild and precious life?", "Mary Oliver, The Summer Day"),
+  "Leadership": ("No matter what anybody tells you, words and ideas can change the world.", "John Keating, Dead Poets Society"),
+  "Death": ("As a well-spent day brings happy sleep, so a life well spent brings happy death.", "Leonardo da Vinci"),
+  "Purpose": ("Tell me, what is it you plan to do with your one wild and precious life?", "Mary Oliver, The Summer Day"),
 }
 
 # Opening lines from the 12-week version that aren't in use right now
 SPARE_QUOTES = [
+  ("In every walk with nature one receives far more than he seeks.", "John Muir, Steep Trails"),
   ("Friendship is born at the moment when one man says to another, &lsquo;What! You too? I thought that no one but myself&hellip;&rsquo;", "C.S. Lewis, The Four Loves"),
   ("You should be angry. You must not be bitter.", "Maya Angelou"),
   ("The more you try to keep something, the more you push it away.", "Jay Shetty, Think Like a Monk"),

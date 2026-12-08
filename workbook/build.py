@@ -50,13 +50,10 @@ P.append('''<section class="page welcome">
     <img class="wphoto" src="jason-bw.jpg" alt="Jason">
     <div class="wtitle"><h1>Welcome <em>in.</em></h1></div>
   </div>
-  <p>I&rsquo;m really glad you&rsquo;re here. Saying yes to something like this takes guts.</p>
-  <p>Most of us were never taught how to talk about what&rsquo;s going on inside, or we learned it wasn&rsquo;t safe to. I know I did. So the fact that you&rsquo;re holding this means something.</p>
-  <p>Over the next ten weeks we&rsquo;ll talk about how we run, where we come from, what we feel, what scares us, our bodies, the outdoors, telling the truth, love, power, and what we want to leave behind. Each conversation builds on the last, and each one brings us a little closer.</p>
-  <p>This workbook is yours. Each week gets two pages. The left page is for when we meet, with the question we&rsquo;ll start with and room for notes. The right page is for the days after, once it&rsquo;s had time to settle. Write in it before we meet, during, or a few days later. Scribble, skip pages, whatever helps.</p>
-  <p>Don&rsquo;t feel buried by any of it. The readings and the things to try are invitations, not homework, and not getting to everything is fine. The real work happens when you show up for yourself, for the group and for the men next to you.</p>
-  <p>Wherever you are right now is exactly where you&rsquo;re supposed to be. You&rsquo;re perfect as you are, and as you&rsquo;re not. And to be alive means to take the next step.</p>
-  <p>Go slow. You can&rsquo;t do this work slow enough.</p>
+  <p>I&rsquo;m really glad you&rsquo;re here. You may have a clear reason for coming, or you may just be curious about what happens when a few men keep making time to talk. Either is a good place to start.</p>
+  <p>This workbook is yours. The first page of each week is for the conversation. The second is there for whatever stays with you afterward. Write a line, fill the margins or leave a page blank and come back to it.</p>
+  <p>There&rsquo;s an optional practice each week. If you try one and something comes of it, jot it down under &ldquo;A stone I laid this week.&rdquo; It can be as small as catching yourself doing something you hadn&rsquo;t noticed before.</p>
+  <p>I&rsquo;m glad we get to spend these weeks together.</p>
   <p class="signoff">With love,</p>@@SIG@@
 </section>'''.replace('@@SIG@@', SIG))
 def tli(href, n, t, cls=""):
@@ -64,110 +61,79 @@ def tli(href, n, t, cls=""):
 toc = "".join(tli(f"w{i}", f"{i:02d}", c[0]) for i, c in enumerate(CONVERSATIONS, 1))
 P.append(f'<section class="page"><div class="eyebrow">Inside</div><h1>The <em>path.</em></h1><ol class="toc">{toc}</ol>'
   '<p class="toc-more">Plus a page to start, a breather halfway, and a few tools and some writing space at the back.</p></section>')
-P.append('<section class="page"><div class="eyebrow">Every week</div><h1>How a gathering <em>goes.</em></h1>'
-  '<p class="lead">About 90 minutes, with the room open ten minutes early.</p>'
-  '<ul class="themes rhythm">'
-  '<li><b>Settling in, the first 10 minutes.</b> Come say hi, grab a coffee, get settled.</li>'
-  '<li><b>Warm-up, a few minutes.</b> A short guided meditation to land in the room.</li>'
-  '<li><b>Check-in, one word each.</b> How you&rsquo;re arriving tonight, in a word. Say it or pass.</li>'
-  '<li><b>Open floor, about 25 minutes.</b> Anything worth sharing with the group this week? One at a time, and the conversation builds from there. If you took a small step since last time, that&rsquo;s a stone on the pile.</li>'
-  '<li><b>The conversation, about 45 minutes.</b> This week&rsquo;s topic. Maybe someone dug into the materials, maybe it opens up on its own.</li>'
-  '<li><b>Cool-down, the last few minutes.</b> We close with a poem picked for the week.</li>'
-  '</ul>'
-  '<h2 class="carry">What we <em>carry.</em></h2>'
-  '<p class="carry-note">How we look out for each other, so everyone feels safe to share.</p>'
-  '<ul class="themes rhythm">'
-  '<li><b>What&rsquo;s shared here stays here.</b> No names, no stories, nothing that points back to a man outside this group.</li>'
-  '<li><b>We&rsquo;re not here to fix each other.</b> We make space and let each man be exactly where he&rsquo;s at.</li>'
-  '<li><b>We&rsquo;re not here to compete.</b> Nobody here is ahead or behind.</li>'
-  '<li><b>Pass anytime.</b> Listening counts as showing up.</li>'
-  '<li><b>Speak from your own experience.</b> Just where you&rsquo;re at.</li>'
-  '<li><b>Ask before advice.</b> Most of the time a man just wants to be heard.</li>'
-  '<li><b>Let it be uncomfortable.</b> New muscles feel awkward at first.</li>'
-  '</ul></section>')
+P.append('<section class="page"><div class="eyebrow">Every week</div><h1>How we spend <em>the time.</em></h1>'
+  '<p class="lead">The room opens ten minutes early. Once we start, we&rsquo;ll take a few minutes to settle, check in and make space for anything someone is carrying into the room. Then we&rsquo;ll turn to the week&rsquo;s conversation and close with a reading.</p>'
+  '<h2 class="carry">How we look out <em>for each other.</em></h2>'
+  '<p class="lead">Keep other men&rsquo;s stories private. Speak from your own experience, give each other time to finish and ask before offering advice. You can pass at any point. If something lands badly, we can make room to talk about it.</p>'
+  '</section>')
 P.append('<section class="page" id="start"><div class="eyebrow">Before we start</div><h1>Where I&rsquo;m <em>starting.</em></h1><p class="lead">Come back to this page at the end and see what&rsquo;s changed.</p>'
-  + area("How am I doing right now, honestly?", 1.6)
-  + area("What brought me here?", 1.6)
-  + area("What am I hoping for, if anything?", 1.6) + '</section>')
+  + area("What brought me here?", 2.6)
+  + area("What would I like to make room for over these ten weeks?", 2.6) + '</section>')
 P.append('<section class="page" id="trail"><div class="eyebrow">The trail</div><h1>Where we&rsquo;re <em>headed.</em></h1><p class="lead">Ten conversations, with a stop halfway to catch our breath.</p><div class="map">' + trail_map([c[0] for c in CONVERSATIONS]) + '</div></section>')
 for i, (title, opener, themes, further, qs) in enumerate(CONVERSATIONS, 1):
-    bridge, follow, reflect, tryit = WORKBOOK[title]
+    bridge, _, reflect, tryit = WORKBOOK[title]
     P.append(f'<section class="page" id="w{i}"><div class="band"><div class="bnum">WEEK {i:02d}</div><div class="btitle">{title}</div>{progress(i)}</div>'
       f'<div class="warm"><span class="mini">To warm up</span> {WARMUP[title]}</div>'
       f'<p class="bridge">{bridge}</p><p class="opener">{opener}</p>'
-      f'<div class="follow"><span class="mini">Follow-up</span><br>{follow}</div>'
-      + area("Notes from our gathering", 3.3) + '</section>')
+      + area("Notes from our gathering", 4.6) + '</section>')
     P.append(f'<section class="page"><div class="eyebrow">{i:02d} &middot; {title} &middot; After we meet</div>'
       + area(reflect, 4.6).replace('<div class="q">', '<div class="q big">')
-      + '<div class="tryit"><div class="mini">If you want to try something</div>' + checks(tryit if isinstance(tryit, list) else [tryit]) + '</div>'
+      + '<div class="tryit"><div class="mini">Optional practice</div>' + checks(tryit if isinstance(tryit, list) else [tryit]) + '</div>'
       + area("A stone I laid this week", 1.0) + f'<p class="aside">{ASIDE[title]}</p></section>')
     if i == len(CONVERSATIONS) // 2:
         P.append('<section class="page" id="overlook"><div class="aid">' + aid_scene() + '<div class="aidtxt"><div class="anum">MILE 5 &middot; HALFWAY</div><div class="atitle">The aid station</div><div class="atag">Refuel &middot; Regroup &middot; Keep going</div></div></div>'
-          '<p class="lead">In an ultra, you don\'t stop at the aid station. You refuel, check in with your crew and get back out on the trail. Halfway through, we do the same.</p>'
-          + area("What has helped me feel at home here so far?", 1.6)
-          + area("What would make it easier to speak or to listen in the second half?", 1.6)
-          + area("How do I want to show up for these men in the miles ahead?", 1.6) + '</section>')
-        P.append('<section class="page"><div class="aid slim">' + aid_scene(slim=True) + '<div class="aidtxt"><div class="anum">HALFWAY &middot; THE AID STATION</div></div></div><h2>Looking back <em>down the trail.</em></h2>'
-          + area("What moment from these five weeks stayed with me?", 2.4)
-          + area("Notes", 3.6) + '</section>')
-P.append('<section class="page" id="lookback"><div class="eyebrow">Looking back</div><h1>What I&rsquo;m <em>carrying forward.</em></h1><p class="lead">Read your first pages again, and flip back through your notes, before you write.</p>'
-  + area("What have I learned over these ten weeks, about myself and about the men next to me?", 1.0)
-  + area("What has shifted in how I see myself and the people in my life?", 1.0)
-  + area("What do I want to keep doing, and what am I making more room for?", 1.0)
-  + area("What support will I need going forward, and who will I reach out to?", 1.0)
+          '<p class="lead">In an ultra, the aid station is where you get some water, see how you&rsquo;re doing and head back out. Halfway through our ten weeks, we&rsquo;ll take a few minutes to check how the group is doing and make any adjustments we need.</p>'
+          + area("What&rsquo;s helping you take part in the group?", 2.4)
+          + area("What could we do differently for the next five weeks?", 2.4) + '</section>')
+        P.append('<section class="page"><div class="aid slim">' + aid_scene(slim=True) + '<div class="aidtxt"><div class="anum">HALFWAY &middot; THE AID STATION</div></div></div><h2>Anything you want <em>to bring back to the group.</em></h2>'
+          + lined(560, "dump") + '</section>')
+P.append('<section class="page" id="lookback"><div class="eyebrow">Looking back</div><h1>What I&rsquo;m <em>carrying forward.</em></h1><p class="lead">Go back to page 6 and read what you wrote before the first gathering. Take a minute to look through any notes you want to keep.</p>'
+  + area("What do I understand differently now?", 2.0)
+  + area("What would help me keep showing up for what matters?", 2.0)
   + '<p class="closer">Take what mattered to you here and make a little more room for it in your life.</p><p class="closer-sign">With love, Jason</p></section>')
 
 # ---------- Tools at the back
-P.append('<section class="page" id="tools"><div class="eyebrow">Tools &middot; Where it started</div><h2>What home taught me <em>about no.</em></h2>'
-  + '<p>Before we learn how to hold a line, it helps to see where we learned not to. Go easy. Write what comes.</p>'
-  + area("Growing up, what happened when I spoke up or said no?", 0.85)
-  + area("What did I see the adults around me do when someone crossed a line?", 0.85)
-  + area("What did I learn I had to do to stay safe, or to be loved?", 0.85)
-  + area("Where do I still do that today?", 0.85)
-  + area("What would I tell the boy I was, knowing what I know now?", 0.85) + '</section>')
-P.append('<section class="page"><div class="eyebrow">Tools &middot; What I&rsquo;m available for</div><h2>Here&rsquo;s what <em>I&rsquo;m available for.</em></h2>'
-  + '<p>Instead of making a list of everything someone does wrong, get clear on what you want. Then make the invitation, and let them choose whether to meet you there.</p>'
-  + area("The relationship, and what I value most in it", 0.45)
-  + area("What I'm available for", 0.65)
-  + area("What I'm not available for anymore", 0.65)
-  + area("The invitation I want to make, in my own words", 0.65)
-  + area("However they respond, how I'll take care of myself", 0.55) + '</section>')
-rows3 = "".join(f'<tr><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td></tr>' for _ in range(9))
-P.append('<section class="page"><div class="eyebrow">Tools &middot; Complaint to need</div><h2>What bugs me, <em>and what&rsquo;s under it.</em></h2>'
-  + '<p>Most complaints are a need in disguise. "He never calls" might be a need for connection. "She always cuts me off" might be a need to be heard. Write the complaint, find the need, then think about what you could actually ask for. The feelings wheel a few pages on can help.</p>'
-  + f'<table><thead><tr><th style="width:36%">What bugs me</th><th style="width:28%">What I need</th><th>What I could ask for</th></tr></thead><tbody>{rows3}</tbody></table>'
-  + area("What I noticed doing this", 1.0) + '</section>')
-P.append('<section class="page"><div class="eyebrow">Tools &middot; Before a hard step</div><h2>Set yourself <em>up.</em></h2>'
-  + '<p>Some steps are harder than others. Sharing something you&rsquo;ve kept quiet, setting a boundary, having the conversation you&rsquo;ve been putting off. It&rsquo;s easy to psych yourself out and bail. That&rsquo;s biology. We&rsquo;re wired to fit in. A plan helps you follow through, and take care of yourself after.</p>'
-  + area("The step I want to take, and when and where I'll do it", 0.5)
-  + area("What I'm afraid will happen", 0.6)
-  + area("Who I can tell before or after, if I want support", 0.45)
-  + area("How I'll take care of myself right after, like a walk, a run, time alone or my phone on silent", 0.6)
-  + area("However it goes, what I want to remember", 0.55) + '</section>')
+P.append('<section class="page" id="tools"><div class="eyebrow">Tools &middot; Where it started</div><h2>What I learned <em>about saying no.</em></h2>'
+  + '<p>Think about a time you spoke up growing up. Who made room for what you said? Whose reaction still comes to mind today?</p>'
+  + area("What I remember", 1.6)
+  + area("What I learned to do in that situation", 1.6)
+  + area("What I&rsquo;d like to try now", 1.6) + '</section>')
+P.append('<section class="page" id="offer"><div class="eyebrow">Tools &middot; What I can offer</div><h2>What I can <em>offer.</em></h2>'
+  + '<p>Pick one relationship and name what matters to you about it. Then write down what you can offer, what you need and what you&rsquo;d like to say. Give the other person room to answer in their own time.</p>'
+  + area("The relationship and what I value", 0.65)
+  + area("What I can offer", 0.65)
+  + area("What I need", 0.65)
+  + area("What I want to say", 0.65)
+  + area("How I&rsquo;ll look after myself afterward", 0.65) + '</section>')
+rows3 = "".join(f'<tr><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td></tr>' for _ in range(12))
+P.append('<section class="page"><div class="eyebrow">Tools &middot; What I could ask for</div><h2>What I could <em>ask for.</em></h2>'
+  + '<p>A complaint can point to something you need. &ldquo;He never calls&rdquo; might mean &ldquo;I miss hearing from him.&rdquo; See whether you can make one request the other person can answer.</p>'
+  + f'<table><thead><tr><th style="width:36%">What&rsquo;s bothering me</th><th style="width:28%">What I might need</th><th>What I could ask for</th></tr></thead><tbody>{rows3}</tbody></table>'
+  + '</section>')
+P.append('<section class="page" id="hardstep"><div class="eyebrow">Tools &middot; Before a hard step</div><h2>Before a <em>hard step.</em></h2>'
+  + '<p>If there&rsquo;s a conversation you&rsquo;d like to have or a change you want to make, sketch out one step here. Think about what would help before and after.</p>'
+  + area("The step and when I might take it", 0.85)
+  + area("What feels uncertain", 0.85)
+  + area("Who I could talk to", 0.85)
+  + area("What would help afterward", 0.85) + '</section>')
 P.append('<section class="page"><div class="eyebrow">Tools &middot; Help someone feel seen</div><h2>Let people know <em>they matter.</em></h2>'
-  + '<p>Here&rsquo;s something I do. Feel free to try it on. Anywhere someone&rsquo;s wearing a name tag, the grocery store, a restaurant, Home Depot, I work their name into the conversation. If I can, I read the tag without them noticing. The end works, like &ldquo;Thanks, Mike, have a great day.&rdquo; Even better is early, like &ldquo;Hey Maria, how&rsquo;s your day going?&rdquo;</p>'
-  + '<p>Then pay attention to what comes after. You can watch people come back online. They&rsquo;re not just someone at the register nobody gives a shit about. Notice how it feels compared to the times you don&rsquo;t use someone&rsquo;s name. Strangers are the point, people who might feel invisible most of their day at work. Nine times out of ten, it has an impact.</p>'
-  + '<p>It took me a while to get fluent with it. The first few times will probably feel awkward. Expect that, so it doesn&rsquo;t catch you off guard. Keep it simple, and don&rsquo;t get attached to how it&rsquo;s supposed to look.</p>'
-  + '<p>This is just my version. I&rsquo;ve been building on it for years. If you come up with your own, or using names doesn&rsquo;t feel like you, find something small that does. We can come up with ideas together in group.</p>'
-  + area("Small ways I could help someone feel seen", 1.0)
-  + area("What I tried, and what happened", 1.1)
-  + area("What it felt like for me", 0.9) + '</section>')
-P.append('<section class="page" id="wheel"><div class="eyebrow">Tools &middot; The feelings wheel</div><h2>Name it <em>a little closer.</em></h2>'
-  + f'<p>{WHEEL_HOW}</p><div class="wheelbox">' + wheel_svg("7in") + '</div></section>')
+  + '<p>Sometimes I use someone&rsquo;s name when I thank them. Other times I mention something specific they did that made my day easier. If it feels natural, try one small way of letting someone know you noticed them. Give them room to take it however they take it.</p>'
+  + area("What I tried", 2.4)
+  + area("What I noticed", 2.4) + '</section>')
+P.append('<section class="page" id="wheel"><div class="eyebrow">Tools &middot; The feelings wheel</div><h2>Find a word <em>that fits.</em></h2>'
+  + '<p>Start near the middle and work your way out. Try a word on and see if it fits what you&rsquo;re feeling. More than one might make sense.</p><div class="wheelbox">' + wheel_svg("7in") + '</div></section>')
 # ---------- Brain dump pages at the very end
 P.append('<section class="page" id="dump"><div class="eyebrow">Brain dump</div><h1>Get it all <em>out.</em></h1>'
-  '<p class="lead">This one comes from a book called <i>The Artist&rsquo;s Way</i> by Julia Cameron. You don&rsquo;t need to read it. Some of you might already know it.</p>'
-  '<p>One of the big things I took from it was what she calls morning pages. The way I use it, you just write down everything that&rsquo;s on your mind, unedited. It doesn&rsquo;t have to make sense or line up. No perfect sentences, no worrying about spelling or punctuation. Whatever thought comes, dump it on the page. Keep going until you feel like you&rsquo;ve got nothing left.</p>'
-  '<p>I get the most out of it first thing in the morning. I&rsquo;ll be honest, I don&rsquo;t do it as often as I know I should. But every time I do, I feel lighter.</p>'
-  '<p>I&rsquo;d invite you to try it at least once during our weeks together. Morning, night, in the car before you walk in somewhere. Whenever feels right. Nobody reads these but you.</p>'
+  '<p class="lead">I picked this up from Julia Cameron&rsquo;s morning pages in <i>The Artist&rsquo;s Way</i>. My version is simple. I write whatever&rsquo;s on my mind for a few minutes and leave it as it comes. Some mornings I repeat myself for half a page before I hear what I&rsquo;ve been trying to say.</p>'
+  '<p>Try it whenever you want a little space to think. These pages are yours to keep.</p>'
   '<p class="signoff">With love,</p>' + SIG
   + area("", 2.6) + '</section>')
 for i in range(2):
     P.append(f'<section class="page"><div class="eyebrow">Brain dump</div>' + area("Date:", 0.3).replace('style="height:0.3in"', 'style="height:0.3in;width:40%"') + lined(540, "dump") + '</section>')
 rows = "".join(f'<tr><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td><td><input type="text" name="{fid()}"></td></tr>' for _ in range(12))
-P.append(f'<section class="page" id="men"><div class="eyebrow">Keep in touch</div><h1>The men <em>in my group.</em></h1>'
-  '<p class="lead">Write their names down at our first gathering, and use them. Add a way to reach each other whenever you&rsquo;re ready.</p>'
-  f'<table><thead><tr><th style="width:30%">Name</th><th style="width:32%">Phone or email</th><th>Something I learned about him</th></tr></thead><tbody>{rows}</tbody></table>'
+P.append(f'<section class="page" id="men"><div class="eyebrow">Keep in touch</div><h1>Keep <em>in touch.</em></h1>'
+  '<p class="lead">If you&rsquo;d like to stay in touch with someone from the group, ask how they&rsquo;d like to be reached and write it here with their permission.</p>'
+  f'<table><thead><tr><th style="width:30%">Name</th><th style="width:32%">How to reach him</th><th>Something I want to remember</th></tr></thead><tbody>{rows}</tbody></table>'
   '</section>')
 P.append('<section class="page" id="notes"><div class="eyebrow">Notes</div>' + lined(600, "dump") + '<p class="end" style="margin-top:10pt">Cairn &middot; A gathering of men &middot; cairnmen.com</p></section>')
 
@@ -297,8 +263,8 @@ _probe = _H(string='<html><head><meta charset="utf-8"><style>' + CSS + '</style>
 # (page count is checked after building; no blank pages)
 P.append('<section class="backcover"><div class="glow"></div><img class="blogo" src="cairn-men-logo-cream.svg" alt="Cairn, a gathering of men">'
   '<div class="bhead">The trail <em>keeps going.</em></div><div class="brule"></div>'
-  '<p class="btext">Ten weeks ends. What you built with these men doesn&rsquo;t have to. Base Camp stays open, so you can keep checking in with the guys you walked with, long after the last gathering.</p>'
-  '<p class="btext">If something from these pages comes back to you, open to it and see what you notice now. And if you know a man who could use a room like this, send him our way.</p>'
+  '<p class="btext">The ten weeks are up. You can still check in with the men you met here. Base Camp stays open after the last gathering.</p>'
+  '<p class="btext">If something from these pages comes back to you, open the book and see what you notice now.</p>'
   '<div class="burl">cairnmen.com</div>'
   '<div class="cfoot">&copy; 2026 CAIRN &middot; ALL RIGHTS RESERVED</div></section>')
 

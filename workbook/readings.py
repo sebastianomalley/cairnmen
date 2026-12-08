@@ -9,7 +9,7 @@ BS = "https://bookshop.org/a/132116/"
 
 READINGS = {
   'Awareness': {
-    "try": ["Three times a day, stop and name what you're feeling and what you're doing."],
+    "try": ['Pick one routine moment this week, like getting home or opening your phone. Pause for a breath and notice what you were about to do.'],
     "items": [
       ('How to Stop Screwing Yourself Over', 'Mel Robbins, TEDxSF', 'Watch', 'https://www.ted.com/talks/mel_robbins_how_to_stop_screwing_yourself_over', "You're never going to feel like it. A funny, blunt talk on doing the thing anyway."),
       ("It's Not About the Nail", 'Jason Headley', 'Watch', 'https://www.youtube.com/watch?v=-4EDhdAHrOg', 'Two minutes. Funny, and a little too familiar.'),
@@ -22,7 +22,7 @@ READINGS = {
       ('How to Be More Spiritually Aware', 'Tris Thorp, Chopra', 'Read', 'https://chopra.com/blogs/meditation/how-to-be-more-spiritually-aware', "A beginner's way into stillness."),
     ]},
   'Lineage': {
-    "try": ["Write down one pattern from home you want to keep, and one you're done with."],
+    "try": ['Think of a person who showed you a different way to be a man. Write down one thing you saw him do.'],
     "items": [
       ('How Childhood Trauma Affects Health Across a Lifetime', 'Nadine Burke Harris, TEDMED', 'Watch', 'https://www.ted.com/talks/nadine_burke_harris_how_childhood_trauma_affects_health_across_a_lifetime', 'Heavy but important. Why where we come from stays in the body.'),
       ('Breaking Family Patterns', 'Vienna Pharaon, Pulling the Thread', 'Listen', 'https://omny.fm/shows/pulling-the-thread-with-elise-loehnen/breaking-family-patterns-vienna-pharaon', 'A family therapist on spotting the patterns we picked up at home, and loosening their grip.'),
@@ -30,7 +30,7 @@ READINGS = {
     "more": [
     ]},
   'Emotion': {
-    "try": ['Once a day, use the feelings wheel and get more exact than fine.'],
+    "try": ['Open the feelings wheel when you catch yourself saying "I\'m fine." See whether a more specific word fits.'],
     "items": [
       ("Why We Get Mad, and Why It's Healthy", 'Ryan Martin, TEDx', 'Watch', 'https://www.ted.com/talks/ryan_martin_why_we_get_mad_and_why_it_s_healthy', 'An anger researcher on why we need it.'),
       ('How to Increase Your Emotional Intelligence & Never Get Angry or Bothered by Anyone', 'Dr. Marc Brackett, The Mel Robbins Podcast', 'Watch', 'https://www.melrobbins.com/episode/episode-415/', "The Yale emotions researcher behind this week's book. Why feelings pile up like a debt, and how naming them changes what you do with them. About an hour, and worth it."),
@@ -41,37 +41,31 @@ READINGS = {
       ('Why Do We Need Anger?', 'Ryan Martin, NPR TED Radio Hour', 'Listen', 'https://www.npr.org/2019/10/18/769450162/ryan-martin-why-do-we-need-anger', "The same idea if you'd rather listen."),
     ]},
   'Fear': {
-    "try": ['Try one thing this week that scares you, or that you have some fear around.'],
+    "try": ["If there's a step you want to take, make it small enough to try."],
     "items": [
       ('Rebrand Stage Fright to Overcome It', 'Tori Rodriguez, Scientific American', 'Read', 'https://www.scientificamerican.com/article/rebrand-stage-fright-to-overcome-it/', 'A short read on the Harvard research behind calling your nerves excitement instead of trying to calm down.'),
       ('How to Learn to Embrace Your Anxiety (and Turn It Into Excitement)', 'Aytekin Tank, Fast Company', 'Read', 'https://www.fastcompany.com/90399444/how-to-learn-to-embrace-your-anxiety-and-turn-it-into-excitement', 'A five-minute read on why anxiety and excitement feel the same in the body, and how to use that.'),
       ('Dead Poets Society', 'Peter Weir, 1989', 'Watch', 'https://www.primevideo.com/detail/0TMOOG2FSH7P4NV1GONKS8LSKN/', 'A movie night pick. Robin Williams plays a teacher who gets a room of young men to stop playing it safe and think for themselves.'),
-      ('Go With Your Gut Feeling', 'Magnus Walker, TEDxUCLA', 'Watch', 'https://www.youtube.com/watch?v=KDQrMoksJ4Q', '19 minutes on following your gut instead of the expected path.'),
     ],
     "more": [
+      ('Go With Your Gut Feeling', 'Magnus Walker, TEDxUCLA', 'Watch', 'https://www.youtube.com/watch?v=KDQrMoksJ4Q', '19 minutes on following your gut instead of the expected path.'),
       ('The Power of Vulnerability', 'Brené Brown, TEDxHouston', 'Watch', 'https://www.ted.com/talks/brene_brown_the_power_of_vulnerability', "20 minutes on why being seen takes courage, and why it's worth it."),
     ]},
   'Body': {
-    "try": ['Take one class that asks something of your body. Boxing, jiu-jitsu, climbing, a trail run.'],
+    "try": ['Spend a few minutes outside at a pace that feels right for you.'],
     "items": [
       ('The History of Fitness', 'Lance Dalleck and Len Kravitz, University of New Mexico', 'Read', 'https://www.unm.edu/~lkravitz/Article%20folder/history.html', "From hunter-gatherers to the modern gym. How far we've drifted from moving every day."),
+      ('How to Take an Awe Walk', 'Dacher Keltner, Mindful', 'Read', 'https://www.mindful.org/how-to-take-an-awe-walk/', 'The science behind awe, from the researcher who studies it.'),
+      ('Beau Miles on YouTube', 'Beau Miles', 'Watch', 'https://www.youtube.com/@BeauMiles', "Small, odd, everyday adventures near home. Pick any video and you'll want to go outside."),
     ],
     "more": [
       ('Physical, Mental, Emotional, and Spiritual Health Are One', 'Murray Blehart', 'Read', '', 'Health is more than the body, and none of it needs religion.'),
       ('Kristin Neff on the Power of Self-Compassion', 'Greater Good Podcast', 'Listen', 'https://greatergood.berkeley.edu/podcasts/item/kristin_neff_on_the_power_of_self_compassion', "The same idea in conversation, if you'd rather listen."),
-    ]},
-  'Nature': {
-    "try": ['Spend one hour outside with no phone.'],
-    "items": [
-      ('Beau Miles on YouTube', 'Beau Miles', 'Watch', 'https://www.youtube.com/@BeauMiles', "Small, odd, everyday adventures near home. Pick any video and you'll want to go outside."),
-      ('How to Take an Awe Walk', 'Dacher Keltner, Mindful', 'Read', 'https://www.mindful.org/how-to-take-an-awe-walk/', 'The science behind awe, from the researcher who studies it.'),
       ('Green Peace', 'Greater Good', 'Read', 'https://greatergood.berkeley.edu/article/item/green_peace', 'Trees and green space around Chicago public housing, and what researchers found about crime and calm.'),
-    ],
-    "more": [
       ('The Adventure We Long For Lies in Our Childlike Heart', '', 'Read', '', 'Kids feel life instead of thinking it. Getting some of that back.'),
     ]},
-  'Truth': {
-    "try": ["Say one true thing you've been holding back."],
+  'Integrity': {
+    "try": ['Try "Let me think about it and get back to you" once this week.'],
     "items": [
       ('The Anatomy of Trust', 'Brené Brown, SuperSoul Sessions', 'Watch', 'https://brenebrown.com/videos/anatomy-trust-video/', 'About 22 minutes. Trust gets built in small moments, and she breaks it into seven parts you can actually work on.'),
       ("Why All Your Little White Lies Aren't as Harmless as You Think", 'Fast Company', 'Read', 'https://www.fastcompany.com/3027541/why-all-your-little-white-lies-arent-as-harmless-as-you-think', "Five ways even small, kind lies chip away at trust. You don't have to agree with all of it to find it useful."),
@@ -83,7 +77,7 @@ READINGS = {
       ('Five Ways to Be Fully Authentic', 'Greater Good', 'Read', 'https://greatergood.berkeley.edu/article/item/five_ways_to_be_fully_authentic', 'Most of us were raised to people-please. What it looks like to tell the truth, kindly.'),
     ]},
   'Love': {
-    "try": ['Send a real thank-you card to someone who gave you their time. A small token if you want, ten bucks or less. The card is plenty.'],
+    "try": ['Thank someone for one specific thing they did that mattered to you.'],
     "items": [
       ('Why Self-Compassion Trumps Self-Esteem', 'Kristin Neff, Greater Good', 'Read', 'https://greatergood.berkeley.edu/article/item/try_selfcompassion', "Being kind to yourself isn't soft. It's what keeps you going when you fall short."),
       ('What Makes a Good Life?', 'Robert Waldinger, TEDxBeaconStreet', 'Watch', 'https://www.ted.com/talks/robert_waldinger_what_makes_a_good_life_lessons_from_the_longest_study_on_happiness', "75 years of research on what keeps people happy and healthy. Spoiler, it's our relationships."),
@@ -102,8 +96,8 @@ READINGS = {
       ('Recognizing When Friendship Is Lopsided', 'Psychology Today', 'Read', 'https://www.psychologytoday.com/us/blog/emotional-nourishment/202106/recognizing-when-friendship-is-lopsided', 'When one of you is carrying the friendship, and what to do about it.'),
       ('Six Signs of a Strong Friendship', 'Alain de Botton, Mindful', 'Read', 'https://www.mindful.org/six-signs-of-a-strong-friendship', "A philosopher on what a good friend actually does for us, especially when we're low."),
     ]},
-  'Power': {
-    "try": ['Ask someone you trust how you come across, and just listen.'],
+  'Leadership': {
+    "try": ["Ask someone you trust what you're like to be around when things get tense."],
     "items": [
       ('How to Find Your Power and Avoid Abusing It', 'Dacher Keltner, Greater Good', 'Read', 'https://greatergood.berkeley.edu/article/item/how_to_find_your_power_avoid_abusing_it', 'Real power is given to us by others, and it can be lost.'),
       ('What the World Needs From Men', 'Dan Doty, TEDxBozeman', 'Watch', 'https://www.youtube.com/watch?v=DdAHdbULmNg', '20 minutes on why men need to come together.'),
@@ -112,24 +106,30 @@ READINGS = {
       ('Why the Secret to Gaining Power Is Different Today', 'PBS NewsHour', 'Read', 'https://www.pbs.org/newshour/making-sense/why-the-secret-to-gaining-power-is-different-today/', 'Real strength brings people with you instead of pushing them.'),
       ('How to Solve the Education Crisis for Boys and Men', 'Richard Reeves, TED', 'Watch', 'https://www.ted.com/talks/richard_reeves_how_to_solve_the_education_crisis_for_boys_and_men', "The author of Of Boys and Men on why so many men are struggling, and why it doesn't have to be a fight."),
     ]},
-  'Legacy': {
-    "try": ["Write down the one thing you'll start, and the date you'll start it."],
+  'Death': {
+    "try": ['If you feel drawn to it, write down a memory you want to keep.'],
     "items": [
       ('The Conversation Project', 'Institute for Healthcare Improvement', 'Read', 'https://theconversationproject.org/', "Free guides for talking with the people you love about what you'd want. A good place to start."),
       ('What Really Matters at the End of Life', 'BJ Miller, TED', 'Watch', 'https://www.ted.com/talks/bj_miller_what_really_matters_at_the_end_of_life', 'A hospice doctor who nearly died young, on comfort, dignity and what we actually want. About 19 minutes.'),
       ('Being Mortal', 'Atul Gawande, FRONTLINE', 'Watch', 'https://www.pbs.org/video/frontline-being-mortal/', 'A surgeon on why even doctors struggle to talk about dying. Free on PBS, under an hour.'),
-      ('More from my doula training', 'Jason', 'Watch', '', 'A few videos that stayed with me. Coming soon.'),
     ],
     "more": [
-      ('Seven Ways to Find Your Purpose in Life', 'Jill Suttie, Greater Good', 'Read', 'https://greatergood.berkeley.edu/article/item/seven_ways_to_find_your_purpose_in_life', 'Practical, research-backed ways in.'),
+      ('More from my doula training', 'Jason', 'Watch', '', 'A few videos that stayed with me. Coming soon.'),
       ('Flight From Death: The Quest for Immortality', 'Narrated by Gabriel Byrne', 'Watch', 'https://www.justwatch.com/us/movie/flight-from-death-the-quest-for-immortality', 'A 1.5 hour documentary on how fear of death shapes us. Some violent scenes. Free on Tubi at times, otherwise about $3 to rent.'),
       ('What is Death Cafe?', 'Death Cafe', 'Read', 'https://deathcafe.com/what/', 'Strangers sharing tea, cake and talk about death. There may be one near you.'),
       ('Why You Need to Get to Know Your Shadow Self', 'Psychology Today', 'Read', 'https://www.psychologytoday.com/us/blog/buddhist-psychology-east-meets-west/202407/why-you-need-to-get-to-know-your-shadow-self', "Jung's shadow, explained plainly."),
-      ('The Book of Awakening', 'Mark Nepo', 'Book', 'https://bookshop.org/search?keywords=the+book+of+awakening+mark+nepo', 'A short reading for every day of the year. A good way to practice sitting with it, one morning at a time.'),
       ('Synchronicity', 'Psychology Today', 'Read', 'https://www.psychologytoday.com/us/basics/synchronicity', "Jung's meaningful coincidences, with the believers and the skeptics both heard out."),
       ('Do Coincidences Mean Anything?', 'TheCollector', 'Read', 'https://www.thecollector.com/do-coincidences-mean-anything-carl-jung/', 'A deeper look at where the idea came from.'),
       ('The Existence and Journey of the Soul', 'Daaji, Heartfulness', 'Read', 'https://www.daaji.org/existence-and-journey-of-soul-in-human-body', 'Where the soul comes from and how it travels, from the Heartfulness guide.'),
       ('Spiritual Beings Having a Human Experience', 'Scott Alpert', 'Read', '', 'A therapist on spirit, for believers and skeptics alike.'),
+    ]},
+  'Purpose': {
+    "try": ['Choose one small action and put it on your calendar.'],
+    "items": [
+      ('Seven Ways to Find Your Purpose in Life', 'Jill Suttie, Greater Good', 'Read', 'https://greatergood.berkeley.edu/article/item/seven_ways_to_find_your_purpose_in_life', 'Practical, research-backed ways in.'),
+    ],
+    "more": [
+      ('The Book of Awakening', 'Mark Nepo', 'Book', 'https://bookshop.org/search?keywords=the+book+of+awakening+mark+nepo', 'A short reading for every day of the year. A good way to practice sitting with it, one morning at a time.'),
     ]},
 }
 
@@ -141,10 +141,10 @@ BOOKS = {
   'Lineage': ['Iron John', 'How to Do the Work'],
   'Emotion': ['Dealing with Feeling', 'No Bad Parts'],
   'Fear': ['Finding Ultra', 'Daring Greatly'],
-  'Body': ['Breath'],
-  'Nature': ['The Backyard Adventurer'],
-  'Truth': [],
+  'Body': ['Breath', 'The Backyard Adventurer'],
+  'Integrity': [],
   'Love': ['Fight Right', 'Mating in Captivity', 'Platonic', 'The Let Them Theory'],
-  'Power': ['King, Warrior, Magician, Lover', 'Dare to Lead', 'Of Boys and Men'],
-  'Legacy': ['Swallowed by a Snake', 'Final Gifts', 'The Five Invitations', "Man's Search for Meaning", 'When Things Fall Apart', 'Let Your Life Speak', 'The Book of Awakening', 'The Universe Has Your Back'],
+  'Leadership': ['King, Warrior, Magician, Lover', 'Dare to Lead', 'Of Boys and Men'],
+  'Death': ['Swallowed by a Snake', 'Final Gifts', 'The Five Invitations', 'When Things Fall Apart'],
+  'Purpose': ["Man's Search for Meaning", 'Let Your Life Speak', 'The Book of Awakening', 'The Universe Has Your Back'],
 }
