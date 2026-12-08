@@ -2183,3 +2183,5 @@ html.fwait .c-land-lede, html.fwait .c-land-sub { visibility: hidden; }
 .c-hero-plain h1::after { width: min(300px, 72%); }
 .c-hero-plain .inner { padding-block: clamp(76px, 10vw, 116px) clamp(40px, 5vw, 64px); }
 .hero.small.c-hero-plain .inner { padding-block: clamp(76px, 10vw, 116px) clamp(40px, 5vw, 64px); }
+.c-note-wb { text-align: center; margin-top: 34px; }
+.c-note-wb a { color: #D9A27A; white-space: nowrap; }

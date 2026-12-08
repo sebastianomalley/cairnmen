@@ -41,7 +41,7 @@ READINGS = {
       ('Why Do We Need Anger?', 'Ryan Martin, NPR TED Radio Hour', 'Listen', 'https://www.npr.org/2019/10/18/769450162/ryan-martin-why-do-we-need-anger', "The same idea if you'd rather listen."),
     ]},
   'Fear': {
-    "try": ['Do one small thing that scares you, and tell the group how it went.'],
+    "try": ['Try one thing this week that scares you, or that you have some fear around.'],
     "items": [
       ('Rebrand Stage Fright to Overcome It', 'Tori Rodriguez, Scientific American', 'Read', 'https://www.scientificamerican.com/article/rebrand-stage-fright-to-overcome-it/', 'A short read on the Harvard research behind calling your nerves excitement instead of trying to calm down.'),
       ('How to Learn to Embrace Your Anxiety (and Turn It Into Excitement)', 'Aytekin Tank, Fast Company', 'Read', 'https://www.fastcompany.com/90399444/how-to-learn-to-embrace-your-anxiety-and-turn-it-into-excitement', 'A five-minute read on why anxiety and excitement feel the same in the body, and how to use that.'),

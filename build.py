@@ -223,8 +223,7 @@ def week_body(i, c, r):
     <p class="eyebrow">For you to consider</p>
     <h2>A few <em>questions</em></h2>
     <div class="steps {"two" if len(qs) == 3 else "three"} reveal">{"".join(f'<div class="step"><p class="c-q">{q}</p></div>' for q in [opener] + list(qs))}</div>
-    <div class="c-practice reveal"><p class="mini-h">One thing to try this week</p><p>{rd["try"][0] if rd["try"] else ""}</p></div>
-    <p class="c-note">There's space for these on pages {6+2*i+(2 if i>5 else 0)} and {7+2*i+(2 if i>5 else 0)} of your workbook. <a href="{r}{WORKBOOK}" download style="color:inherit">Download it here</a>.</p>
+    <p class="c-note c-note-wb">Write about these on pages {6+2*i+(2 if i>5 else 0)} and {7+2*i+(2 if i>5 else 0)} of your workbook, where you'll also find one thing to try this week. <a href="{r}{WORKBOOK}" download>Download the workbook</a></p>
   </div>
 </section>
 {wheel}
