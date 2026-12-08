@@ -2158,3 +2158,5 @@ html.fwait .c-land-lede, html.fwait .c-land-sub { visibility: hidden; }
 .c-hero .lede .c-hq-by { display: block; margin-top: 14px; font-family: var(--sans, inherit); font-style: normal; font-size: .72rem; letter-spacing: .22em; text-transform: uppercase; color: #D9A36F; }
 .steps.two { grid-template-columns: repeat(2, 1fr); }
 @media (max-width: 720px) { .steps.two { grid-template-columns: 1fr; } }
+/* Week pages: a clean header, no glow */
+.c-hero.c-hero-plain { background: linear-gradient(160deg, #1B2620 0%, #24302A 100%); }

@@ -99,13 +99,15 @@ def footer(r):
 </html>
 '''
 
-def page_hero(eyebrow, h1, lede):
-    return f'''<section class="hero small c-hero">
-  <div class="orbs c-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+def page_hero(eyebrow, h1, lede, orbs=True):
+    glow = '<div class="orbs c-orbs" aria-hidden="true"><span></span><span></span><span></span></div>' if orbs else ''
+    lp = f'<p class="lede">{lede}</p>' if lede else ''
+    return f'''<section class="hero small c-hero{"" if orbs else " c-hero-plain"}">
+  {glow}
   <div class="inner">
     <p class="eyebrow">{eyebrow}</p>
     <h1>{h1}</h1>
-    <p class="lede">{lede}</p>
+    {lp}
   </div>
 </section>
 '''
@@ -126,7 +128,7 @@ def item(t, who, kind, url, note):
     if url:
         u = url.lower()
         if "youtube.com" in u or "youtu.be" in u: act = "Watch on YouTube"
-        elif "imdb.com" in u: act = "See it on IMDb"
+        elif "primevideo.com" in u or "amazon.com" in u: act = "Rent it on Prime Video"
         elif u.endswith(".pdf"): act = "Open the PDF"
         elif kind == "Watch": act = "Watch it"
         elif kind == "Listen": act = "Listen"
@@ -213,12 +215,13 @@ def week_body(i, c, r):
     fj = FROM_JASON.get(title)
     fromj = ('<section class="sec c-from"><div class="wrap"><article class="c-from-card reveal"><p class="eyebrow">From Jason</p>'
              + "".join(f'<p>{t}</p>' for t in fj[:-1]) + f'<p class="c-from-q">{fj[-1]}</p></article></div></section>') if fj else ""
-    return f'''{fromj}
+    return f'''{epi}
+{fromj}
 <section class="sec c-slate">
   <div class="wrap">
     <p class="eyebrow">For you to consider</p>
     <h2>A few <em>questions</em></h2>
-    <div class="steps two reveal">{"".join(f'<div class="step"><p class="c-q">{q}</p></div>' for q in [opener] + list(qs))}</div>
+    <div class="steps {"two" if len(qs) == 3 else "three"} reveal">{"".join(f'<div class="step"><p class="c-q">{q}</p></div>' for q in [opener] + list(qs))}</div>
     <div class="c-practice reveal"><p class="mini-h">One thing to try this week</p><p>{rd["try"][0] if rd["try"] else ""}</p></div>
     <p class="c-note">There's space for these on pages {6+2*i+(2 if i>5 else 0)} and {7+2*i+(2 if i>5 else 0)} of your workbook. <a href="{r}{WORKBOOK}" download style="color:inherit">Download it here</a>.</p>
   </div>
@@ -523,7 +526,7 @@ def week(i, title, opener, themes, further, qs):
     prev_ = weeknav_btn(i - 1, "prev")
     next_ = weeknav_btn(i + 1, "next")
     back = f'<div class="c-memberbar" hidden><div class="wrap"><a href="{r}community/#s={wid(title)}">&larr; Back to Week {i:02d} in the group</a></div></div>\n'
-    return head(r, f"{title} | Cairn", opener) + header(r, None) + back + page_hero(f"Week {i:02d} of {N:02d}", title, hero_quote(title, opener)) + week_body(i, (title, opener, themes, further, qs), r) + f'<nav class="c-weeknav"><div class="wrap">{prev_}{next_}</div></nav>\n' + footer(r)
+    return head(r, f"{title} | Cairn", opener) + header(r, None) + back + page_hero(f"Week {i:02d} of {N:02d}", title, "", orbs=False) + week_body(i, (title, opener, themes, further, qs), r) + f'<nav class="c-weeknav"><div class="wrap">{prev_}{next_}</div></nav>\n' + footer(r)
 
 for i, c in enumerate(CONVERSATIONS, 1):
     write(f"w/{wid(c[0])}/index.html", week(i, *c))
@@ -546,7 +549,7 @@ if not os.path.exists(f"{_ed}/spaces.json"):
         next_ = weeknav_btn(i + 1, "next")
         back = f'<div class="c-memberbar" hidden><div class="wrap"><a href="{r}community/#s={wid(title)}">&larr; Back to Week {i:02d} in the group</a></div></div>\n'
         return (head(r, f"{title} | Cairn", opener).replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1) + header(r, None) + back
-                + page_hero(f"Week {i:02d} of {N:02d}", title, hero_quote(title, opener)) + week_body(i, (title, opener, themes, further, qs), r).replace(r + WORKBOOK, "../../workbook.pdf")
+                + page_hero(f"Week {i:02d} of {N:02d}", title, "", orbs=False) + week_body(i, (title, opener, themes, further, qs), r).replace(r + WORKBOOK, "../../workbook.pdf")
                 + f'<nav class="c-weeknav"><div class="wrap">{prev_}{next_}</div></nav>\n' + footer(r))
     for i, c in enumerate(CONVERSATIONS, 1):
         write(f"{_ed}/w/{wid(c[0])}/index.html", _frozen_week(i, *c))
