@@ -304,9 +304,9 @@ PAGES["index.html"] = ("", "Cairn | A gathering of men",
 ''')
 
 # ---------------------------------------------------------------- THE PATH
-OVERLOOK = "Halfway through, we hit the aid station. In an ultra, you don't stop there. You refuel, check in with your crew and get back out on the trail. After Week 5, we take a few minutes to do the same and talk about how the group is going."
+OVERLOOK = "Halfway through, we hit the aid station for a quick check-in on how things are going."
 COMMIT = "We ask every man to make room for all ten gatherings and to be there on time. In ultras they say time on feet is what builds you. Same here. That's how trust gets built. Life happens, though. If you have to miss a week, just let me know. We'll be glad to see you when you're back."
-RHYTHM = "Each gathering runs about 90 minutes. The room opens ten minutes early so you can say hi and settle in. We begin with a short guided meditation and a one-word check-in, open the floor for anything worth sharing, then settle into the week's conversation. We close with a poem."
+RHYTHM = "We open with a hello and a short meditation, talk about the week's topic or whatever's going on, and close with a short reading."
 OVERLOOK_LI = '<li class="c-overlook"><span class="n"><img src="../img/cairn-men-mark.svg" alt=""></span><div><b>The aid station</b><span>' + OVERLOOK + '</span></div></li>'
 topics = "".join(f'<li><span class="n">{i:02d}</span><div><b>{c[0]}</b><span>{c[1]}</span></div></li>' + (OVERLOOK_LI if i == 5 else "") for i, c in enumerate(CONVERSATIONS, 1))
 PAGES["path/index.html"] = ("path/", "The Path | Cairn",
@@ -455,7 +455,7 @@ PAGES["join/index.html"] = ("join/", "Join | Cairn",
     <div class="main reveal c-price">
       <p>The men in the first Cairn group are its founding members. What they bring to the room helps shape what Cairn becomes.</p>
       <ul class="fit-list one">
-        <li>10 weekly gatherings, about 90 minutes each, with an aid station at the halfway point to refuel and look back</li>
+        <li>10 weekly gatherings, about 90 minutes each, with a check-in at the halfway point</li>
         <li>Up to 20 men</li>
         <li>The Cairn workbook and weekly pages included</li>
       </ul>
