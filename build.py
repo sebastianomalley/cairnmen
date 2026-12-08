@@ -525,7 +525,7 @@ def week(i, title, opener, themes, further, qs):
     r = "../../"
     prev_ = weeknav_btn(i - 1, "prev")
     next_ = weeknav_btn(i + 1, "next")
-    back = f'<div class="c-memberbar" hidden><div class="wrap"><a href="{r}community/#s={wid(title)}">&larr; Back to Week {i:02d} in the group</a></div></div>\n'
+    back = ''
     return head(r, f"{title} | Cairn", opener) + header(r, None) + back + page_hero(f"Week {i:02d} of {N:02d}", title, "", orbs=False) + week_body(i, (title, opener, themes, further, qs), r) + f'<nav class="c-weeknav"><div class="wrap">{prev_}{next_}</div></nav>\n' + footer(r)
 
 for i, c in enumerate(CONVERSATIONS, 1):
@@ -547,7 +547,7 @@ if not os.path.exists(f"{_ed}/spaces.json"):
         r = "../../../../"
         prev_ = weeknav_btn(i - 1, "prev")
         next_ = weeknav_btn(i + 1, "next")
-        back = f'<div class="c-memberbar" hidden><div class="wrap"><a href="{r}community/#s={wid(title)}">&larr; Back to Week {i:02d} in the group</a></div></div>\n'
+        back = ''
         return (head(r, f"{title} | Cairn", opener).replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1) + header(r, None) + back
                 + page_hero(f"Week {i:02d} of {N:02d}", title, "", orbs=False) + week_body(i, (title, opener, themes, further, qs), r).replace(r + WORKBOOK, "../../workbook.pdf")
                 + f'<nav class="c-weeknav"><div class="wrap">{prev_}{next_}</div></nav>\n' + footer(r))
