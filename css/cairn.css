@@ -2143,3 +2143,6 @@ html.fwait .c-land-lede, html.fwait .c-land-sub { visibility: hidden; }
 .c-wheel-pointer { padding-block: 48px; text-align: center; }
 .c-wheel-go { font-family: var(--serif); font-size: 1.2rem; }
 .c-wheel-go a { color: #B0713E; }
+/* Path: the workbook's call to action sits under the sample pages, centered */
+.c-wb .c-wb-cta { grid-column: 1 / -1; text-align: center; margin-top: 0; }
+.c-wb .c-wb-cta .btn { display: inline-flex; }
