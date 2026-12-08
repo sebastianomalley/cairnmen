@@ -2159,4 +2159,10 @@ html.fwait .c-land-lede, html.fwait .c-land-sub { visibility: hidden; }
 .steps.two { grid-template-columns: repeat(2, 1fr); }
 @media (max-width: 720px) { .steps.two { grid-template-columns: 1fr; } }
 /* Week pages: a clean header, no glow */
-.c-hero.c-hero-plain { background: linear-gradient(160deg, #1B2620 0%, #24302A 100%); }
+.c-hero.c-hero-plain { background: linear-gradient(160deg, #1B2620 0%, #24302A 100%) !important; }
+/* Week titles: cream title, copper eyebrow, and the long copper line under it like the section heads */
+.c-hero-plain .eyebrow { color: #D9A36F; }
+.c-hero-plain h1 { color: #EFE8DA; letter-spacing: .01em; }
+.c-hero-plain h1::after { content: ""; display: block; width: min(320px, 70%); height: 2px; margin-top: 24px; border-radius: 2px;
+  background: linear-gradient(90deg, #D9A27A 0%, #C9895A 40%, rgba(201,137,90,0) 100%); }
+.c-hero-plain .inner { padding-block: clamp(72px, 9vw, 120px) clamp(56px, 7vw, 96px); }
