@@ -2203,3 +2203,9 @@ html.fwait .c-land-lede, html.fwait .c-land-sub { visibility: hidden; }
 .c-about-text .c-story-link a { font-size: .8rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #D9A36F; border-bottom: 0; padding-bottom: 0; }
 .c-about-text .c-story-link a:hover { color: #EFE8DA; }
 .c-about-text .c-story-link + .c-about-join { margin-top: 26px; }
+
+/* Real hand signature: traced from Jason's pen, revealed with a wipe the first time */
+.c-sig .sig-svg.sig-real { width: clamp(130px, 36vw, 170px); margin-top: 8px; }
+.c-sig .sig-real.sig-wait .sig-ink { clip-path: inset(0 100% 0 0); }
+.c-sig .sig-real.sig-go .sig-ink { animation: sigWipe 1.6s cubic-bezier(.45,.05,.55,.95) .1s both; }
+@keyframes sigWipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
