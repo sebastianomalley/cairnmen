@@ -208,25 +208,14 @@ def week_body(i, c, r):
              + "".join(f'<p>{t}</p>' for t in fj[:-1]) + f'<p class="c-from-q">{fj[-1]}</p></article></div></section>') if fj else ""
     return f'''{epi}
 {fromj}
-<section class="sec c-sand">
-  <div class="wrap split">
-    <div class="side"><div class="stick"><p class="eyebrow">When we gather</p><h2>What we might <em>talk about</em></h2><p class="side-note">Starting points, not answers. Come at it from wherever you are.</p></div></div>
-    <ul class="main fit-list one reveal">{"".join(f"<li>{t}</li>" for t in themes)}</ul>
-  </div>
-</section>
 <section class="sec c-slate">
   <div class="wrap">
-    <p class="eyebrow">To sit with</p>
+    <p class="eyebrow">For you to consider</p>
     <h2>A few <em>questions</em></h2>
     <div class="steps three reveal">{"".join(f'<div class="step"><p class="c-q">{q}</p></div>' for q in qs)}</div>
+    <div class="c-practice reveal"><p class="mini-h">One thing to try this week</p><p>{rd["try"][0] if rd["try"] else ""}</p></div>
     <p class="c-note">There's space for these on pages {6+2*i+(2 if i>5 else 0)} and {7+2*i+(2 if i>5 else 0)} of your workbook. <a href="{r}{WORKBOOK}" download style="color:inherit">Download it here</a>.</p>
     {SHARE(wid(c[0]), r)}
-  </div>
-</section>
-<section class="sec c-moss">
-  <div class="wrap split">
-    <div class="side"><div class="stick"><p class="eyebrow">Between gatherings</p><h2>Things to <em>try on</em></h2><p class="side-note">Pick one, or none. They're here if you want them.</p></div></div>
-    <ul class="main fit-list one reveal">{tries}</ul>
   </div>
 </section>
 {wheel}
