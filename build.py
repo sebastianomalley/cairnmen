@@ -116,10 +116,17 @@ def write(path, html):
     open(path, "w").write(html)
 
 
+def ordered(items):
+    """Lighter first: articles, then listens, then videos, and a full-length film last."""
+    film = lambda x: x[2] == "Watch" and bool(re.search(r"\b(19|20)\d\d$", x[1] or ""))
+    rank = {"Read": 0, "Book": 0, "Listen": 1, "Watch": 2}
+    return sorted(items, key=lambda x: (film(x), rank.get(x[2], 1)))
+
 def item(t, who, kind, url, note):
     if url:
         u = url.lower()
         if "youtube.com" in u or "youtu.be" in u: act = "Watch on YouTube"
+        elif "imdb.com" in u: act = "See it on IMDb"
         elif u.endswith(".pdf"): act = "Open the PDF"
         elif kind == "Watch": act = "Watch it"
         elif kind == "Listen": act = "Listen"
@@ -136,7 +143,7 @@ def week_body(i, c, r):
     title, opener, themes, further, qs = c
     rd = READINGS.get(title, {"try": [], "items": []})
     tries = "".join(f"<li>{t}</li>" for t in rd["try"])
-    items = "".join(item(*x) for x in rd["items"])
+    items = "".join(item(*x) for x in ordered(rd["items"]))
     bt = BOOKS.get(title, [])
     bk = f'''<section class="sec c-steel">
   <div class="wrap">
@@ -560,7 +567,7 @@ for i, c in enumerate(CONVERSATIONS, 1):
     <p class="c-wk-open">{c[1]}</p>
     <div class="c-wk-grid">
       <div><p class="mini-h">Things to try on</p><ul class="fit-list one">{"".join(f"<li>{t}</li>" for t in rd["try"])}</ul></div>
-      <div><p class="mini-h">Read, watch or listen</p><ul class="c-reads">{"".join(item(*x) for x in rd["items"])}</ul></div>
+      <div><p class="mini-h">Read, watch or listen</p><ul class="c-reads">{"".join(item(*x) for x in ordered(rd["items"]))}</ul></div>
     </div>
     {booklink(BOOKS.get(c[0], []), "../")}
     {SHARE(wid(c[0]), "../")}

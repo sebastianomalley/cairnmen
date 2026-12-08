@@ -43,7 +43,9 @@ READINGS = {
   'Fear': {
     "try": ['Do one small thing that scares you, and tell the group how it went.'],
     "items": [
-      ('Dead Poets Society', 'Peter Weir, 1989', 'Watch', 'https://www.justwatch.com/us/movie/dead-poets-society', 'Just for fun, and not just. Robin Williams, Whitman and Thoreau, and a room of young men learning to think for themselves.'),
+      ('Rebrand Stage Fright to Overcome It', 'Tori Rodriguez, Scientific American', 'Read', 'https://www.scientificamerican.com/article/rebrand-stage-fright-to-overcome-it/', 'A short read on the Harvard research behind calling your nerves excitement instead of trying to calm down.'),
+      ('How to Learn to Embrace Your Anxiety (and Turn It Into Excitement)', 'Aytekin Tank, Fast Company', 'Read', 'https://www.fastcompany.com/90399444/how-to-learn-to-embrace-your-anxiety-and-turn-it-into-excitement', 'A five-minute read on why anxiety and excitement feel the same in the body, and how to use that.'),
+      ('Dead Poets Society', 'Peter Weir, 1989', 'Watch', 'https://www.imdb.com/title/tt0097165/', 'Just for fun, and not just. Robin Williams, Whitman and Thoreau, and a room of young men learning to think for themselves.'),
       ('Go With Your Gut Feeling', 'Magnus Walker, TEDxUCLA', 'Watch', 'https://www.youtube.com/watch?v=KDQrMoksJ4Q', '19 minutes on following your gut instead of the expected path.'),
     ],
     "more": [
