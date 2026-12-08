@@ -2194,3 +2194,5 @@ html.fwait .c-land-lede, html.fwait .c-land-sub { visibility: hidden; }
   .cairn .nav a:not(.btn):hover { color: #B0713E; transform: scale(1.06); }
 }
 .cairn .nav a:not(.btn):active { color: #B0713E; transform: scale(1.06); transition-duration: .08s; }
+/* About: every paragraph the same size, "See you inside" included */
+.c-about-text .c-inside { font-size: inherit; }

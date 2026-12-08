@@ -372,7 +372,8 @@ PAGES["about/index.html"] = ("about/", "About | Cairn",
 <section class="sec c-about-sec">
   <div class="wrap c-about-one">
     <div class="reveal c-about-text">
-      <p class="c-lede-big">I'm Jason. I run ultramarathons, I sit with people at the end of their lives as an end-of-life doula, and I started Cairn because I needed something like it long before I ever built it.</p>
+      <p>I'm Jason. I run ultramarathons, I sit with people at the end of their lives as an end-of-life doula, and I started Cairn because I needed something like it long before I ever built it.</p>
+      <p>By trade I run <a href="https://adigitalmediastudio.com" target="_blank" rel="noopener">A Digital Media Studio</a>, and at heart I'm a documentary filmmaker drawn to stories of adventure and perseverance.</p>
       <p>I grew up an athlete. Then I lost someone close to me, and I didn't have the tools to carry it, so I numbed out. First it was a prescription I didn't know could hook me, then it was drinking, and eventually I hit bottom.</p>
       <p>The climb back was slow, and a lot of it was physical. Running and boxing, therapy, and every book I could get my hands on. Cairn is the room I wish I'd had along the way.</p>
       <p class="c-story-link"><a href="../story/">Read my full story <span aria-hidden="true">&rarr;</span></a></p>
