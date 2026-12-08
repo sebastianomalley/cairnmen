@@ -2185,3 +2185,12 @@ html.fwait .c-land-lede, html.fwait .c-land-sub { visibility: hidden; }
 .hero.small.c-hero-plain .inner { padding-block: clamp(76px, 10vw, 116px) clamp(40px, 5vw, 64px); }
 .c-note-wb { text-align: center; margin-top: 34px; }
 .c-note-wb a { color: #D9A27A; white-space: nowrap; }
+/* Menu links: no underline. The page you're on is copper. With a mouse, hovering turns a link copper and lifts it a touch.
+   On a phone, the tap itself shows it: copper and a small press. */
+.cairn .nav a:not(.btn)::after { display: none; }
+.cairn .nav a:not(.btn) { display: inline-block; transition: color .25s ease, transform .25s ease; transform-origin: left center; -webkit-tap-highlight-color: transparent; }
+.cairn .nav a[aria-current="page"]:not(.btn) { color: #B0713E; }
+@media (hover: hover) and (pointer: fine) {
+  .cairn .nav a:not(.btn):hover { color: #B0713E; transform: scale(1.06); }
+}
+.cairn .nav a:not(.btn):active { color: #B0713E; transform: scale(1.06); transition-duration: .08s; }
