@@ -376,7 +376,6 @@ PAGES["about/index.html"] = ("about/", "About | Cairn",
       <p>By trade I run <a href="https://adigitalmediastudio.com" target="_blank" rel="noopener">A Digital Media Studio</a>, and at heart I'm a documentary filmmaker drawn to stories of adventure and perseverance.</p>
       <p>I grew up an athlete. Then I lost someone close to me, and I didn't have the tools to carry it, so I numbed out. First it was a prescription I didn't know could hook me, then it was drinking, and eventually I hit bottom.</p>
       <p>The climb back was slow, and a lot of it was physical. Running and boxing, therapy, and every book I could get my hands on. Cairn is the room I wish I'd had along the way.</p>
-      <p class="c-story-link"><a href="../story/">Read my full story <span aria-hidden="true">&rarr;</span></a></p>
       <p class="c-inside">See you inside.</p>
       <p class="c-with">With love,</p>
       <p class="c-sig"><svg class="sig-svg" viewBox="40 20 500 235" role="img" aria-label="Jason"><g class="sig-pen" transform="skewX(-8) translate(30 0)" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" style="--d:0.45s;--t:0.00s" d="M92 66 C135 44 205 30 262 36"/><path pathLength="1" style="--d:0.85s;--t:0.50s" d="M214 38 C200 108 178 168 146 204 C118 236 72 242 62 216 C52 190 98 172 152 168 C200 164 232 170 252 160"/><path pathLength="1" style="--d:1.35s;--t:1.40s" d="M252 160 C264 150 270 132 256 128 C238 124 222 146 229 160 C235 172 254 165 263 150 C265 160 267 168 277 166 C288 160 296 142 299 128 C302 146 314 158 302 168 C294 174 283 170 285 163 C300 168 313 150 326 145 C341 142 346 160 334 168 C322 174 312 162 322 150 C331 144 341 150 349 152 C357 149 361 140 363 132 C365 150 363 160 361 168 C367 150 377 134 389 134 C399 136 395 156 399 166 C404 174 430 166 470 140 C500 120 518 104 526 92"/></g></svg></p>
@@ -397,6 +396,7 @@ PAGES["about/index.html"] = ("about/", "About | Cairn",
         io.observe(el.parentNode);
       })();
       </script>
+      <p class="c-story-link"><a href="../story/">Read my full story <span aria-hidden="true">&rarr;</span></a></p>
       <p class="c-about-join"><a class="btn" href="../join/">Join the next group</a></p>
     </div>
   </div>

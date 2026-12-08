@@ -2196,3 +2196,10 @@ html.fwait .c-land-lede, html.fwait .c-land-sub { visibility: hidden; }
 .cairn .nav a:not(.btn):active { color: #B0713E; transform: scale(1.06); transition-duration: .08s; }
 /* About: every paragraph the same size, "See you inside" included */
 .c-about-text p.c-inside { font-size: 16.5px; font-size: clamp(16.5px, 1.1vw, 18px); }
+
+/* About close: one voice for the sign-off, then the story link as a quiet centered door above Join */
+.c-about-text p.c-inside { margin: 0 0 18px; font-family: inherit; font-style: normal; color: #EFE8DA; }
+.c-about-text .c-story-link { margin: 52px 0 0; text-align: center; }
+.c-about-text .c-story-link a { font-size: .8rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #D9A36F; border-bottom: 0; padding-bottom: 0; }
+.c-about-text .c-story-link a:hover { color: #EFE8DA; }
+.c-about-text .c-story-link + .c-about-join { margin-top: 26px; }
