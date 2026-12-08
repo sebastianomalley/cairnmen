@@ -24,7 +24,7 @@ CONVERSATIONS = [
     "Feeling all of it without letting it drive"],
    [],
    ["Which feeling do you have the least practice with?", "What tends to set you off?", "Who can you tell how you really feel?"]),
-  ("Fear", "What would you do if you weren't scared?",
+  ("Fear", "What would you do, and what would your life look like, if you weren't scared?",
    ["Anxiety as a signal. It's pointing at something real, but it only shows you half the picture",
     "Flipping it. If anxiety says you're about to screw it up, ask what brilliant would look like instead",
     "Getting comfortable being uncomfortable, because that's where change happens and where trust in myself gets built",
