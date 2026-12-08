@@ -115,13 +115,13 @@ READINGS = {
   'Legacy': {
     "try": ["Write down the one thing you'll start, and the date you'll start it."],
     "items": [
+      ('The Conversation Project', 'Institute for Healthcare Improvement', 'Read', 'https://theconversationproject.org/', "Free guides for talking with the people you love about what you'd want. A good place to start."),
       ('What Really Matters at the End of Life', 'BJ Miller, TED', 'Watch', 'https://www.ted.com/talks/bj_miller_what_really_matters_at_the_end_of_life', 'A hospice doctor who nearly died young, on comfort, dignity and what we actually want. About 19 minutes.'),
       ('Being Mortal', 'Atul Gawande, FRONTLINE', 'Watch', 'https://www.pbs.org/video/frontline-being-mortal/', 'A surgeon on why even doctors struggle to talk about dying. Free on PBS, under an hour.'),
-      ('Seven Ways to Find Your Purpose in Life', 'Jill Suttie, Greater Good', 'Read', 'https://greatergood.berkeley.edu/article/item/seven_ways_to_find_your_purpose_in_life', 'Practical, research-backed ways in.'),
       ('More from my doula training', 'Jason', 'Watch', '', 'A few videos that stayed with me. Coming soon.'),
     ],
     "more": [
-      ('The Conversation Project', 'Institute for Healthcare Improvement', 'Read', 'https://theconversationproject.org/', "Free guides for talking with the people you love about what you'd want. A good place to start."),
+      ('Seven Ways to Find Your Purpose in Life', 'Jill Suttie, Greater Good', 'Read', 'https://greatergood.berkeley.edu/article/item/seven_ways_to_find_your_purpose_in_life', 'Practical, research-backed ways in.'),
       ('Flight From Death: The Quest for Immortality', 'Narrated by Gabriel Byrne', 'Watch', 'https://www.justwatch.com/us/movie/flight-from-death-the-quest-for-immortality', 'A 1.5 hour documentary on how fear of death shapes us. Some violent scenes. Free on Tubi at times, otherwise about $3 to rent.'),
       ('What is Death Cafe?', 'Death Cafe', 'Read', 'https://deathcafe.com/what/', 'Strangers sharing tea, cake and talk about death. There may be one near you.'),
       ('Why You Need to Get to Know Your Shadow Self', 'Psychology Today', 'Read', 'https://www.psychologytoday.com/us/blog/buddhist-psychology-east-meets-west/202407/why-you-need-to-get-to-know-your-shadow-self', "Jung's shadow, explained plainly."),
