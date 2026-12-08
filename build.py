@@ -99,11 +99,12 @@ def footer(r):
 </html>
 '''
 
-def page_hero(eyebrow, h1, lede, orbs=True):
+def page_hero(eyebrow, h1, lede, orbs=True, top=""):
     glow = '<div class="orbs c-orbs" aria-hidden="true"><span></span><span></span><span></span></div>' if orbs else ''
     lp = f'<p class="lede">{lede}</p>' if lede else ''
     return f'''<section class="hero small c-hero{"" if orbs else " c-hero-plain"}">
   {glow}
+  {top}
   <div class="inner">
     <p class="eyebrow">{eyebrow}</p>
     <h1>{h1}</h1>
@@ -516,6 +517,11 @@ def weeknav_btn(n, way):
     return (f'<a class="wn wn-{way}" href="../{wid(t)}/">' + (arrow if way == "prev" else "")
             + f'<span class="wn-txt"><small><span class="wn-lab">{lab} &middot; </span>Week {n:02d}</small><b>{t}</b></span>' + (arrow if way == "next" else "") + '</a>')
 
+def hero_back(r):
+    # Members go back to the group; anyone else goes back to The Path
+    return (f'<a class="c-hero-back" href="{r}path/" data-member-href="{r}community/">&larr; <span>The Path</span></a>'
+            '<script>try{if(localStorage.getItem("cairnMember")==="1"){var a=document.currentScript.previousElementSibling;a.href=a.dataset.memberHref;a.lastChild.textContent="The group"}}catch(e){}</script>')
+
 def hero_quote(title, fallback):
     qt = QUOTES.get(title)
     if not qt: return fallback
@@ -526,7 +532,7 @@ def week(i, title, opener, themes, further, qs):
     prev_ = weeknav_btn(i - 1, "prev")
     next_ = weeknav_btn(i + 1, "next")
     back = ''
-    return head(r, f"{title} | Cairn", opener) + header(r, None) + back + page_hero(f"Week {i:02d} of {N:02d}", title, "", orbs=False) + week_body(i, (title, opener, themes, further, qs), r) + f'<nav class="c-weeknav"><div class="wrap">{prev_}{next_}</div></nav>\n' + footer(r)
+    return head(r, f"{title} | Cairn", opener) + header(r, None) + back + page_hero(f"Week {i:02d} of {N:02d}", title, "", orbs=False, top=hero_back(r)) + week_body(i, (title, opener, themes, further, qs), r) + f'<nav class="c-weeknav"><div class="wrap">{prev_}{next_}</div></nav>\n' + footer(r)
 
 for i, c in enumerate(CONVERSATIONS, 1):
     write(f"w/{wid(c[0])}/index.html", week(i, *c))
@@ -549,7 +555,7 @@ if not os.path.exists(f"{_ed}/spaces.json"):
         next_ = weeknav_btn(i + 1, "next")
         back = ''
         return (head(r, f"{title} | Cairn", opener).replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1) + header(r, None) + back
-                + page_hero(f"Week {i:02d} of {N:02d}", title, "", orbs=False) + week_body(i, (title, opener, themes, further, qs), r).replace(r + WORKBOOK, "../../workbook.pdf")
+                + page_hero(f"Week {i:02d} of {N:02d}", title, "", orbs=False, top=hero_back(r)) + week_body(i, (title, opener, themes, further, qs), r).replace(r + WORKBOOK, "../../workbook.pdf")
                 + f'<nav class="c-weeknav"><div class="wrap">{prev_}{next_}</div></nav>\n' + footer(r))
     for i, c in enumerate(CONVERSATIONS, 1):
         write(f"{_ed}/w/{wid(c[0])}/index.html", _frozen_week(i, *c))

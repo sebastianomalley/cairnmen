@@ -2176,3 +2176,10 @@ html.fwait .c-land-lede, html.fwait .c-land-sub { visibility: hidden; }
 .cairn .hero.small.c-hero-plain h1, .hero.small.c-hero-plain h1 { font-size: clamp(3.6rem, 12vw, 6.6rem); line-height: 1; }
 /* the title's line already sets up the quote, so the quote drops its own */
 .c-hero-plain + .c-epi blockquote::before, .c-hero-plain ~ .c-epi blockquote::before { display: none; }
+/* Week header: a quiet way back, top left */
+.c-hero-plain { position: relative; }
+.c-hero-back { position: absolute; top: 22px; left: clamp(20px, 4vw, 48px); z-index: 2; color: #D9A27A; text-decoration: none; font-size: .82rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+.c-hero-back:hover { color: #EFE8DA; }
+.c-hero-plain h1::after { width: min(300px, 72%); }
+.c-hero-plain .inner { padding-block: clamp(76px, 10vw, 116px) clamp(40px, 5vw, 64px); }
+.hero.small.c-hero-plain .inner { padding-block: clamp(76px, 10vw, 116px) clamp(40px, 5vw, 64px); }
