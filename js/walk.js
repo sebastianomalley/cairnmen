@@ -154,6 +154,8 @@ if (box && member) {
     }
     if (drop) sfx(n);
     if (drop && n >= TOTAL) setTimeout(celebrate, 560);
+    // Each stone before the last glows a little brighter: faint at 1, a real flare by TOTAL - 1
+    pile.style.setProperty("--g", n >= TOTAL || n < 1 ? 0 : (0.08 + 0.82 * (n - 1) / Math.max(1, TOTAL - 2)).toFixed(3));
     pile.classList.toggle("whole", n >= TOTAL);
     count.classList.toggle("whole", n >= TOTAL);
     count.textContent = n >= TOTAL ? "Ten stones. You walked the whole path." : n ? (n === 1 ? "Your first stone" : `${n} stones on your cairn`) : "Your cairn starts here";

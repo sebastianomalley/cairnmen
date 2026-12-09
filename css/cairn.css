@@ -2209,3 +2209,15 @@ html.fwait .c-land-lede, html.fwait .c-land-sub { visibility: hidden; }
 .c-sig .sig-real.sig-wait .sig-ink { clip-path: inset(0 100% 0 0); }
 .c-sig .sig-real.sig-go .sig-ink { animation: sigWipe 1.6s cubic-bezier(.45,.05,.55,.95) .1s both; }
 @keyframes sigWipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* Building glow: each stone before the last lands a little brighter (--g runs from about .08 to .9).
+   The tenth stone and its finale are untouched. */
+.c-cairn:not(.whole) .c-cstone { box-shadow: inset 0 -4px 6px rgba(0,0,0,.28), inset 0 3px 4px rgba(255,255,255,.18), 0 3px 5px rgba(0,0,0,.35), 0 0 calc(4px + 12px * var(--g, 0)) calc(-5px + 2px * var(--g, 0)) rgba(217,163,111, calc(.15 + .4 * var(--g, 0))); }
+.c-cairn:not(.whole) .c-cstone.drop { animation: c-drop .62s cubic-bezier(.35,0,.6,1) both, c-flare 1.9s ease-out .43s both; }
+@keyframes c-flare {
+  0% { filter: drop-shadow(0 0 0 rgba(232,164,106,0)) brightness(1); }
+  14% { filter: drop-shadow(0 0 calc(4px + 22px * var(--g, 0)) rgba(232,164,106, calc(.35 + .6 * var(--g, 0)))) brightness(calc(1 + .3 * var(--g, 0))); }
+  100% { filter: drop-shadow(0 0 0 rgba(232,164,106,0)) brightness(1); }
+}
+.c-cairn.land:not(.whole)::before { width: calc(130px + 140px * var(--g, 0)); height: calc(22px + 22px * var(--g, 0)); background: radial-gradient(ellipse, rgba(217,163,111, calc(.3 + .45 * var(--g, 0))), transparent 70%); }
+@media (prefers-reduced-motion: reduce) { .c-cairn:not(.whole) .c-cstone.drop { animation: none; } }
